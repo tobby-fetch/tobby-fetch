@@ -60,6 +60,69 @@ Each milestone train has a raw acceptance report; they are published under
 lives in the repository
 ([CHANGELOG.md](https://github.com/tobby-fetch/tobby-fetch/blob/main/CHANGELOG.md)).
 
+### v0.7.0 — 2026-11-23 (milestone 7)
+
+Finishing, documentation and acceptance: the aids that make a zone
+registry consumable, the kit to supervise and support an instance, bounded
+vulnerability exceptions, and the complete bilingual documentation. A
+regular minor release; 1.0.0 follows once the code, maintainability and
+security audits are done and their main findings fixed.
+
+**Read before upgrading from v0.6.0** — this release has breaking changes,
+listed in full in the changelog:
+
+- The recipe API group is now **`recipe.tobbyfetch.dev`** (it was
+  `recipe.tobby.dev`), with no compatibility window: rewrite every recipe,
+  cookbook and Retriever, re-sign the recipes, and promote file sets and
+  vendored charts again.
+- Every instance-level `scan.exceptions[]` entry needs `expires` and
+  `justification`, or the instance refuses to start.
+- A trust root listed by a scope verifies only inside that scope (B-057).
+- API bodies must be declared `Content-Type: application/json` and are
+  decoded strictly; `GET /api/v1/policy` requires the admin role.
+- One instance per state directory: a second `tobby serve`, or
+  `tobby user add|passwd`, refuses while an instance runs.
+
+What is new:
+
+- **Consumption aids** (FR-065): the source→destination
+  [mapping table](../../passthrough/consumption-aids/) of the store, as
+  CSV, JSON or Markdown, and a deterministic K3s/RKE2 `registries.yaml`
+  generated from it — on screen, through the API and with
+  `tobby consumption`.
+- **Diagnostic bundle** (R-30): one local archive for support, redacted
+  as `tobby config dump` redacts, where **redaction fails closed** — a
+  known secret found in any file aborts the bundle. Never sent anywhere.
+- **Supervision kit** (R-11): synchronization and certificate-expiry
+  metrics, a generated metrics reference, a signed OpenAPI document, and in
+  the chart, off by default, alert rules and a Grafana dashboard.
+- **Scoped, bounded vulnerability exceptions and OpenVEX input** (R-15):
+  an exception narrows to a digest, a repository or a recipe and expires
+  visibly; local OpenVEX documents become scoped exceptions; the
+  effective policy is stated by `tobby scan exceptions`, the
+  `/admin/policy` screen and the API.
+- **Provenance per repository** (R-17): every repository says whether a
+  recipe, a unit import or a seed push put it there, with two hardening
+  switches, off by default, to forbid unit imports or make the registry
+  read-only.
+- **Normative state directory** (R-27) with a documented and tested backup
+  and rebuild, and a **clock plausibility check** (R-32) that warns about
+  an implausible local clock without changing any verdict.
+- **Opt-in ingredient signatures** (FR-033):
+  `trust.requireIngredientSignatures` blocks a recipe whose ingredients the
+  trust roots do not verify.
+- **The embedded registry serves the OCI 1.1 Referrers API**, and passes
+  the upstream conformance suite unfiltered in CI.
+- **Hardening (7.3)** from two adversarial reviews: the media gate serves
+  only the set the verification cleared, read-only; forged referrers are no
+  longer served; FileSet extraction checks what it reads; security headers
+  on every response, CSRF and origin checks on every cookie-authenticated
+  change, strictly bounded inputs.
+- **The complete bilingual documentation** (7.2): checked statement by
+  statement against the code, every page in English and French, two
+  tutorials, a generated error reference, and new pages on the security
+  model, troubleshooting, the emergency path and the advanced operations.
+
 ### v0.6.0 — 2026-11-12 (milestone 6)
 
 Hardened controls and enterprise identity: every image is scanned for
