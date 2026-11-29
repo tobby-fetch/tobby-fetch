@@ -60,6 +60,76 @@ Chaque train de jalon a un rapport de recette brut ; ils sont publiés sous
 vit dans le dépôt
 ([CHANGELOG.md](https://github.com/tobby-fetch/tobby-fetch/blob/main/CHANGELOG.md)).
 
+### v0.7.0 — 2026-11-23 (jalon 7)
+
+Finitions, documentation et recette : les aides qui rendent un registre de
+zone consommable, le nécessaire pour superviser et dépanner une instance, des
+exceptions de vulnérabilités bornées, et la documentation bilingue complète.
+Une release mineure ordinaire ; la 1.0.0 suit, une fois les audits de code,
+de maintenabilité et de sécurité menés et leurs principaux constats corrigés.
+
+**À lire avant de passer de v0.6.0** — cette release contient des changements
+incompatibles, détaillés dans le changelog :
+
+- Le groupe d'API des recipes est désormais **`recipe.tobbyfetch.dev`**
+  (c'était `recipe.tobby.dev`), sans fenêtre de compatibilité : réécrire
+  chaque recipe, cookbook et Retriever, re-signer les recipes, et promouvoir
+  à nouveau les file sets et les charts embarqués.
+- Chaque entrée `scan.exceptions[]` de l'instance exige `expires` et
+  `justification`, faute de quoi l'instance refuse de démarrer.
+- Une racine de confiance listée par un scope ne vérifie qu'à l'intérieur de
+  ce scope (B-057).
+- Les corps de requête de l'API doivent être déclarés
+  `Content-Type: application/json` et sont décodés strictement ;
+  `GET /api/v1/policy` exige le rôle admin.
+- Une instance par répertoire d'état : un second `tobby serve`, ou
+  `tobby user add|passwd`, refuse tant qu'une instance tourne.
+
+Les nouveautés :
+
+- **Aides à la consommation** (FR-065) : la
+  [table de correspondance](../../passthrough/consumption-aids/)
+  source→destination du store, en CSV, JSON ou Markdown, et un
+  `registries.yaml` K3s/RKE2 déterministe généré à partir d'elle — à l'écran,
+  par l'API et avec `tobby consumption`.
+- **Bundle de diagnostic** (R-30) : une archive locale pour le support,
+  expurgée comme `tobby config dump` expurge, où **l'expurgation échoue
+  fermée** — un secret connu trouvé dans un fichier interrompt le bundle.
+  Jamais envoyé nulle part.
+- **Kit de supervision** (R-11) : métriques de synchronisation et
+  d'expiration du certificat, une référence des métriques générée, un
+  document OpenAPI signé, et dans le chart, désactivés par défaut, des règles
+  d'alerte et un tableau de bord Grafana.
+- **Exceptions de vulnérabilités ciblées et bornées, entrée OpenVEX**
+  (R-15) : une exception se restreint à un digest, un dépôt ou une recipe et
+  expire de façon visible ; des documents OpenVEX locaux deviennent des
+  exceptions ciblées ; la politique effective est exposée par
+  `tobby scan exceptions`, l'écran `/admin/policy` et l'API.
+- **Provenance par dépôt** (R-17) : chaque dépôt indique si une recipe, un
+  import unitaire ou un push d'amorçage l'a créé, avec deux interrupteurs de
+  durcissement, désactivés par défaut, pour interdire les imports unitaires
+  ou rendre le registre en lecture seule.
+- **Répertoire d'état normatif** (R-27) avec une sauvegarde et une
+  reconstruction documentées et testées, et un **contrôle de plausibilité de
+  l'horloge** (R-32) qui signale une horloge locale invraisemblable sans
+  changer aucun verdict.
+- **Signatures d'ingrédients sur option** (FR-033) :
+  `trust.requireIngredientSignatures` bloque une recipe dont les racines de
+  confiance ne vérifient pas les ingrédients.
+- **Le registre embarqué sert l'API Referrers d'OCI 1.1** et passe la suite
+  de conformité amont sans filtre en CI.
+- **Durcissement (7.3)** issu de deux revues adverses : la porte média ne
+  sert que l'ensemble validé par la vérification, en lecture seule ; les
+  referrers forgés ne sont plus servis ; l'extraction des FileSets contrôle
+  ce qu'elle lit ; en-têtes de sécurité sur chaque réponse, contrôles CSRF et
+  d'origine sur chaque modification authentifiée par cookie, entrées
+  strictement bornées.
+- **La documentation bilingue complète** (7.2) : vérifiée affirmation par
+  affirmation contre le code, chaque page en anglais et en français, deux
+  tutoriels, une référence des erreurs générée, et de nouvelles pages sur le
+  modèle de sécurité, le dépannage, le chemin d'urgence et les opérations
+  avancées.
+
 ### v0.6.0 — 2026-11-12 (jalon 6)
 
 Contrôles renforcés et identité d'entreprise : chaque image est analysée pour
