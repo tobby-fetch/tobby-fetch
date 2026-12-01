@@ -87,6 +87,12 @@ func minimalEnv(home string) []string {
 // environment, a deadline, and bounded outputs. The returned stdout is
 // complete or the call fails.
 func run(ctx context.Context, bin string, args []string, home string, timeout time.Duration) ([]byte, error) {
+	// The process runs from home: a relative binary or home would resolve
+	// against it, not against Tobby's own working directory (B-101). New
+	// makes every path absolute; this is the contract, checked.
+	if !filepath.IsAbs(bin) || !filepath.IsAbs(home) {
+		return nil, fmt.Errorf("the scanner is run with absolute paths only (binary %q, home %q)", bin, home)
+	}
 	if err := os.MkdirAll(home, 0o700); err != nil {
 		return nil, err
 	}

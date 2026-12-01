@@ -44,6 +44,7 @@
     <summary><span class="t-chip t-chip--code" translate="no">{{.Code}}</span> {{.What}}</summary>
     {{template "error-block" (withErr $ .)}}
   </details>
+  {{with .Detail}}<p class="t-note t-scan-detail" data-scan-detail><span>{{$.T "scan.reason_detail"}}</span> <code translate="no">{{.}}</code></p>{{end}}
   {{end}}
   {{if $r.Applied}}
   <p class="t-note">{{.T "scan.exceptions_applied"}} :

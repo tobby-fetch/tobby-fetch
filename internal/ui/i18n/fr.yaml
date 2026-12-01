@@ -868,6 +868,7 @@
 "scan.th_fixed": "Corrigé en"
 "scan.finding_violates": "enfreint"
 "scan.finding_excepted": "exception"
+"scan.reason_detail": "Cause rapportée :"
 "scan.findings_more": "{{.Count}} autres vulnérabilités, moins graves, dans le document de la tâche servi par l'API."
 "scan.exceptions_expired": "Exceptions expirées (plus appliquées)"
 "scan.status_title": "Analyse de vulnérabilités"

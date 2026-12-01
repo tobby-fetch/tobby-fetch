@@ -89,7 +89,12 @@ func image(c conf, args []string) {
 	if flag(args, "--format") != "json" || flag(args, "--scanners") != "vuln" || flag(args, "--cache-backend") != "memory" {
 		die("unexpected --format, --scanners or --cache-backend")
 	}
-	input := flag(args, "--input")
+	input, cache := flag(args, "--input"), flag(args, "--cache-dir")
+	// The process runs from its private home: a relative path would be
+	// read from there, not from where the adapter wrote it (B-101).
+	if !filepath.IsAbs(input) || !filepath.IsAbs(cache) {
+		die("--input %q and --cache-dir %q must be absolute", input, cache)
+	}
 	var idx struct {
 		Manifests []struct{ Digest string } `json:"manifests"`
 	}
@@ -104,7 +109,6 @@ func image(c conf, args []string) {
 	if _, err := os.Stat(man); err != nil {
 		die("the layout lacks its manifest blob")
 	}
-	cache := flag(args, "--cache-dir")
 	for _, f := range []string{"trivy.db", "metadata.json"} {
 		if _, err := os.Stat(filepath.Join(cache, "db", f)); err != nil {
 			die("--cache-dir %s has no db/%s", cache, f)
