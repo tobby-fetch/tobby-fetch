@@ -119,14 +119,11 @@ func VerifyChart(img v1.Image) ([]tasks.ChartDependency, error) {
 // stored bit-exactly (the media type is not an OCI-gzip layer, so no
 // transparent decompression applies) — bounded by maxChartBytes.
 func chartLayerBytes(img v1.Image) ([]byte, error) {
-	layers, err := img.Layers()
+	layer, err := chartContentLayer(img)
 	if err != nil {
 		return nil, err
 	}
-	if len(layers) == 0 {
-		return nil, errors.New("chart has no content layer")
-	}
-	rc, err := layers[0].Compressed()
+	rc, err := layer.Compressed()
 	if err != nil {
 		return nil, fmt.Errorf("opening chart archive: %w", err)
 	}
@@ -139,6 +136,41 @@ func chartLayerBytes(img v1.Image) ([]byte, error) {
 		return nil, fmt.Errorf("chart archive exceeds the %d-byte bound", int64(maxChartBytes))
 	}
 	return data, nil
+}
+
+// chartContentLayer selects the chart's content layer by media type (B-097).
+// A chart artifact may carry other layers beside it — `helm push` of a
+// signed chart lists the provenance file
+// (application/vnd.cncf.helm.chart.provenance.v1.prov) FIRST, as
+// cert-manager does — so the content is never assumed to be layers[0].
+// Exactly one content layer is required: none or several leave the archive
+// ambiguous, and the chart is refused rather than guessed.
+func chartContentLayer(img v1.Image) (v1.Layer, error) {
+	layers, err := img.Layers()
+	if err != nil {
+		return nil, err
+	}
+	var content v1.Layer
+	found := 0
+	for _, l := range layers {
+		mt, err := l.MediaType()
+		if err != nil {
+			return nil, err
+		}
+		if string(mt) != helmChartContentMediaType {
+			continue
+		}
+		content = l
+		found++
+	}
+	switch found {
+	case 0:
+		return nil, fmt.Errorf("chart has no content layer (%s) among its %d layer(s)", helmChartContentMediaType, len(layers))
+	case 1:
+		return content, nil
+	default:
+		return nil, fmt.Errorf("chart has %d content layers (%s), exactly one is expected", found, helmChartContentMediaType)
+	}
 }
 
 // scanChartArchive walks the chart tgz once: Chart.yaml (raw and parsed),
