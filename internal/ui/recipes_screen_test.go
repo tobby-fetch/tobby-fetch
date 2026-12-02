@@ -36,7 +36,7 @@ func newTestUIWithOptions(t *testing.T, opts *Options, logw io.Writer) *UI {
 	// This file's screens exercise the operator floor, so it adds the one
 	// account the shared fixture leaves out — admin_screen_test creates
 	// "op" itself and must not find it already there.
-	if err := accounts.AddAccount("op", auth.RoleOperator, "pw-op", t0); err != nil {
+	if err := accounts.AddAccount("op", auth.RoleOperator, "Tb.2026_pw-0p-ok", t0); err != nil {
 		t.Fatal(err)
 	}
 	logger := slog.New(slog.DiscardHandler)
@@ -144,7 +144,7 @@ func TestRecipesListEmptyState(t *testing.T) {
 	u := newTestUIWithOptions(t, &Options{RetrieverSource: "oci://cookbook.example/retriever:1"}, nil)
 	mux := mount(u)
 
-	c := login(t, mux, "op", "pw-op")
+	c := login(t, mux, "op", "Tb.2026_pw-0p-ok")
 	w := get(t, mux, c, "/recipes", nil)
 	if w.Code != http.StatusOK {
 		t.Fatalf("/recipes = %d", w.Code)
@@ -162,7 +162,7 @@ func TestRecipesListEmptyState(t *testing.T) {
 
 	// Viewer: the trigger is disabled with the role explanation (UI-SPEC
 	// §7: never hidden).
-	cv := login(t, mux, "lecteur", "pw-view")
+	cv := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 	w = get(t, mux, cv, "/recipes", nil)
 	body = w.Body.String()
 	if strings.Contains(body, `action="/recipes/sync"`) {
@@ -179,7 +179,7 @@ func TestRecipesListEmptyState(t *testing.T) {
 func TestRecipesListNoSource(t *testing.T) {
 	u := newTestUIWithOptions(t, &Options{}, nil)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	w := get(t, mux, c, "/recipes", nil)
 	body := w.Body.String()
@@ -202,7 +202,7 @@ func TestRecipesListPopulated(t *testing.T) {
 	seedRecipeRecords(t, st)
 	u := newTestUIWithOptions(t, &Options{Store: st, RetrieverSource: "oci://cookbook.example/retriever:1"}, nil)
 	mux := mount(u)
-	c := login(t, mux, "lecteur", "pw-view")
+	c := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 
 	w := get(t, mux, c, "/recipes", nil)
 	if w.Code != http.StatusOK {
@@ -242,7 +242,7 @@ func TestRecipeMappingScreen(t *testing.T) {
 	seedRecipeRecords(t, st)
 	u := newTestUIWithOptions(t, &Options{Store: st}, nil)
 	mux := mount(u)
-	c := login(t, mux, "lecteur", "pw-view")
+	c := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 
 	w := get(t, mux, c, "/recipes/wordpress/mapping", nil)
 	if w.Code != http.StatusOK {
@@ -285,7 +285,7 @@ func TestRecipesSyncTrigger(t *testing.T) {
 	u := newTestUIWithOptions(t, &Options{Queue: queue, RetrieverSource: source}, nil)
 	mux := mount(u)
 
-	c := login(t, mux, "op", "pw-op")
+	c := login(t, mux, "op", "Tb.2026_pw-0p-ok")
 	w := postForm(t, mux, c, "/recipes/sync", "csrf="+csrfOf(t, u, c), map[string]string{"HX-Request": "true"})
 	if w.Code != http.StatusOK || !strings.HasPrefix(w.Header().Get("HX-Redirect"), "/tasks/") {
 		t.Fatalf("htmx sync: code=%d hx-redirect=%q", w.Code, w.Header().Get("HX-Redirect"))
@@ -305,7 +305,7 @@ func TestRecipesSyncTrigger(t *testing.T) {
 	}
 
 	// Viewer: taxonomized role denial (TBY-AUTH-003).
-	cv := login(t, mux, "lecteur", "pw-view")
+	cv := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 	w = postForm(t, mux, cv, "/recipes/sync", "csrf="+csrfOf(t, u, cv), nil)
 	if w.Code != http.StatusForbidden || !strings.Contains(w.Body.String(), "TBY-AUTH-003") {
 		t.Errorf("viewer sync: code=%d, want 403 TBY-AUTH-003", w.Code)
@@ -314,7 +314,7 @@ func TestRecipesSyncTrigger(t *testing.T) {
 	// No source configured: the coded configuration refusal.
 	u2 := newTestUIWithOptions(t, &Options{Queue: newTestQueue(t)}, nil)
 	mux2 := mount(u2)
-	c2 := login(t, mux2, "alexis", "pw-admin")
+	c2 := login(t, mux2, "alexis", "Tb.2026_pw-4dm1n-ok")
 	w = postForm(t, mux2, c2, "/recipes/sync", "csrf="+csrfOf(t, u2, c2), nil)
 	if !strings.Contains(w.Body.String(), "TBY-CFG-001") {
 		t.Errorf("sync without source: code=%d body misses TBY-CFG-001", w.Code)
@@ -333,7 +333,7 @@ func TestAdminRetrieverScreen(t *testing.T) {
 		AnonymousFileSets:  []string{"drivers"},
 	}, nil)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	w := get(t, mux, c, "/admin/retriever", nil)
 	if w.Code != http.StatusOK {
@@ -369,7 +369,7 @@ func TestAdminRetrieverScreen(t *testing.T) {
 	}
 
 	// Operator and viewer: the admin gate answers the taxonomized 403.
-	co := login(t, mux, "op", "pw-op")
+	co := login(t, mux, "op", "Tb.2026_pw-0p-ok")
 	w = get(t, mux, co, "/admin/retriever", nil)
 	if w.Code != http.StatusForbidden || !strings.Contains(w.Body.String(), "TBY-AUTH-003") {
 		t.Errorf("operator /admin/retriever: code=%d, want 403 TBY-AUTH-003", w.Code)
@@ -385,7 +385,7 @@ func TestSecurityBanners(t *testing.T) {
 		AnonymousFileSets:  []string{"drivers"},
 	}, nil)
 	mux := mount(u)
-	c := login(t, mux, "lecteur", "pw-view")
+	c := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 
 	for _, page := range []string{"/", "/content", "/recipes"} {
 		body := get(t, mux, c, page, nil).Body.String()
@@ -403,7 +403,7 @@ func TestSecurityBanners(t *testing.T) {
 	// Without any relaxation: no security banner.
 	u2 := newTestUIWithOptions(t, &Options{}, nil)
 	mux2 := mount(u2)
-	c2 := login(t, mux2, "lecteur", "pw-view")
+	c2 := login(t, mux2, "lecteur", "Tb.2026_pw-v13w-ok")
 	body := get(t, mux2, c2, "/", nil).Body.String()
 	if strings.Contains(body, "t-banner--danger") ||
 		strings.Contains(body, "FileSets served without authentication") {
@@ -417,7 +417,7 @@ func TestSecurityBanners(t *testing.T) {
 func TestRecipesNavEntry(t *testing.T) {
 	u := newTestUIWithOptions(t, &Options{ShowUpcoming: true}, nil)
 	mux := mount(u)
-	c := login(t, mux, "lecteur", "pw-view")
+	c := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 
 	body := get(t, mux, c, "/", nil).Body.String()
 	if !strings.Contains(body, `href="/recipes"`) {
@@ -460,7 +460,7 @@ func TestStoreOccupancyBanner(t *testing.T) {
 	monitor := store.NewOccupancyMonitor(st, 1, slog.New(slog.DiscardHandler))
 	u := newTestUIWithOptions(t, &Options{Store: st, Occupancy: monitor}, nil)
 	mux := mount(u)
-	c := login(t, mux, "lecteur", "pw-view")
+	c := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 
 	// An empty store is under any threshold: no banner.
 	monitor.Refresh(context.Background())
@@ -528,7 +528,7 @@ func TestPruneConfirmationAtTriggerTime(t *testing.T) {
 		PrunesToRetriever: true, Projector: projector,
 	}, nil)
 	mux := mount(u)
-	c := login(t, mux, "op", "pw-op")
+	c := login(t, mux, "op", "Tb.2026_pw-0p-ok")
 
 	body := get(t, mux, c, "/recipes/prune-preview", nil).Body.String()
 	if !strings.Contains(body, "host_5000/ingredients/beta:2.0.0") {
@@ -588,7 +588,7 @@ func TestPruneConfirmationRefusesWhatItCannotProject(t *testing.T) {
 		Projector:         fakeProjector{err: errors.New("the cookbook did not answer")},
 	}, nil)
 	mux := mount(u)
-	c := login(t, mux, "op", "pw-op")
+	c := login(t, mux, "op", "Tb.2026_pw-0p-ok")
 
 	w := get(t, mux, c, "/recipes/prune-preview", nil)
 	body := w.Body.String()
@@ -608,7 +608,7 @@ func TestConsumptionAidsScreens(t *testing.T) {
 	seedRecipeRecords(t, st)
 	aids := consume.New(st, &consume.Settings{Registry: "reg.zone.example", Version: "v0"})
 	mux := mount(newTestUIWithOptions(t, &Options{Store: st, Aids: aids}, nil))
-	c := login(t, mux, "lecteur", "pw-view")
+	c := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 
 	body := get(t, mux, c, "/recipes/wordpress/mapping", nil).Body.String()
 	for _, want := range []string{
@@ -642,7 +642,7 @@ func TestConsumptionAidsScreens(t *testing.T) {
 
 	// No registry known: the screens say so, and the downloads refuse with the code.
 	bare := mount(newTestUIWithOptions(t, &Options{Store: st}, nil))
-	c2 := login(t, bare, "lecteur", "pw-view")
+	c2 := login(t, bare, "lecteur", "Tb.2026_pw-v13w-ok")
 	if b := get(t, bare, c2, "/consumption", nil).Body.String(); !strings.Contains(b, "No zone registry is configured") {
 		t.Error("the unconfigured state is not stated")
 	}

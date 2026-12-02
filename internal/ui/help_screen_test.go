@@ -22,7 +22,7 @@ import (
 func TestHelpAnchorsMatchTaxonomy(t *testing.T) {
 	u := newTestUI(t, false)
 	mux := mount(u)
-	c := login(t, mux, "lecteur", "pw-view") // readable by every role
+	c := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok") // readable by every role
 
 	r := httptest.NewRequest(http.MethodGet, "/help", http.NoBody)
 	r.AddCookie(c)
@@ -70,7 +70,7 @@ func genericParams(en taxonomy.Entry) taxonomy.Params {
 func TestHelpLocalizedTriptych(t *testing.T) {
 	u := newTestUI(t, false)
 	mux := mount(u)
-	c := login(t, mux, "lecteur", "pw-view")
+	c := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 
 	r := httptest.NewRequest(http.MethodGet, "/help", http.NoBody)
 	r.Header.Set("Accept-Language", "fr-FR,fr;q=0.9")
@@ -102,7 +102,7 @@ func TestHelpLocalizedTriptych(t *testing.T) {
 func TestHelpHomeCarriesTheGuideNavigation(t *testing.T) {
 	u := newTestUI(t, false)
 	mux := mount(u)
-	c := login(t, mux, "lecteur", "pw-view")
+	c := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 
 	for _, lang := range []string{"en", "fr"} {
 		r := httptest.NewRequest(http.MethodGet, "/help", http.NoBody)
@@ -129,7 +129,7 @@ func TestHelpHomeCarriesTheGuideNavigation(t *testing.T) {
 func TestHelpPageServesTheEmbeddedGuide(t *testing.T) {
 	u := newTestUI(t, false)
 	mux := mount(u)
-	c := login(t, mux, "lecteur", "pw-view")
+	c := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 
 	for _, lang := range []string{"en", "fr"} {
 		for _, key := range help.Load().Keys() {
@@ -167,7 +167,7 @@ func TestHelpPageServesTheEmbeddedGuide(t *testing.T) {
 func TestHelpPageRejectsTraversal(t *testing.T) {
 	u := newTestUI(t, false)
 	mux := mount(u)
-	c := login(t, mux, "lecteur", "pw-view")
+	c := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 
 	for _, path := range []string{
 		"/help/../go.mod",
@@ -201,7 +201,7 @@ func TestHelpPageRejectsTraversal(t *testing.T) {
 func TestHelpAssetIsServedAndRevalidated(t *testing.T) {
 	u := newTestUI(t, false)
 	mux := mount(u)
-	c := login(t, mux, "lecteur", "pw-view")
+	c := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 
 	names := help.Load().AssetNames()
 	if len(names) == 0 {
@@ -260,7 +260,7 @@ func TestHelpPageFallsBackAndSaysSo(t *testing.T) {
 	}
 	u := newTestUI(t, false)
 	mux := mount(u)
-	cookie := login(t, mux, "lecteur", "pw-view")
+	cookie := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 
 	r := httptest.NewRequest(http.MethodGet, "/help/"+untranslated, http.NoBody)
 	r.Header.Set("Accept-Language", "fr")

@@ -91,6 +91,20 @@ func (f *userFlags) stateRoot(cmd *cobra.Command) (string, error) {
 	return cfg.State.Root, nil
 }
 
+// applyPasswordPolicy sets the configured auth.password policy on store.
+func (f *userFlags) applyPasswordPolicy(cmd *cobra.Command, store *auth.Store) error {
+	cfg, err := f.loadFor(cmd, config.ScopeState)
+	if err != nil {
+		return err
+	}
+	policy, err := cfg.Auth.Password.PasswordPolicy()
+	if err != nil {
+		return taxonomy.New(taxonomy.CodeConfigInvalid, taxonomy.Params{"detail": err.Error()}).WithCause(err)
+	}
+	store.SetPasswordPolicy(policy)
+	return nil
+}
+
 // stateStore opens the account store for reading.
 func (f *userFlags) stateStore(cmd *cobra.Command) (*auth.Store, error) {
 	root, err := f.stateRoot(cmd)
@@ -131,6 +145,12 @@ func (f *userFlags) lockedStateStore(cmd *cobra.Command, instead string) (store 
 	release = func() { _ = lock.Release() }
 	store, err = auth.Open(root)
 	if err != nil {
+		release()
+		return nil, nil, err
+	}
+	// The host commands set passwords too: they enforce the same policy
+	// as the running instance would (auth.password, FR-075).
+	if err := f.applyPasswordPolicy(cmd, store); err != nil {
 		release()
 		return nil, nil, err
 	}
@@ -203,6 +223,9 @@ instance first.`,
 				case errors.Is(err, auth.ErrExists):
 					return taxonomy.New(taxonomy.CodeAccountExists, taxonomy.Params{"name": name})
 				}
+				if e, ok := auth.PolicyProblem(err); ok {
+					return e
+				}
 				return err
 			}
 			auditLocal(cmd, &audit.Event{
@@ -262,6 +285,9 @@ POST /api/v1/account/password.`,
 			if err := store.SetPassword(args[0], password, time.Now()); err != nil {
 				if errors.Is(err, auth.ErrNotFound) {
 					return taxonomy.New(taxonomy.CodeAccountUnknown, taxonomy.Params{"name": args[0]})
+				}
+				if e, ok := auth.PolicyProblem(err); ok {
+					return e
 				}
 				return err
 			}

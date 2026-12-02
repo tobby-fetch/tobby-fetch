@@ -79,6 +79,10 @@
 "TBY-AUTH-019.cause": "Le caractère « : » est réservé aux identités fédérées, dont la clé est `oidc:<sujet>` ou `saml:<NameID>` ; un compte ou un token local nommé comme l'une d'elles s'en distinguerait mal dans la piste d'audit."
 "TBY-AUTH-019.action": "Choisissez un nom sans « : » (par exemple un tiret ou un point à la place)."
 
+"TBY-AUTH-020.what": "Le mot de passe ne respecte pas la politique de mots de passe de cette instance."
+"TBY-AUTH-020.cause": "{{if .short}}Il compte moins de {{.short}} caractères. {{end}}{{if .long}}Il compte plus de {{.long}} caractères. {{end}}{{if .classes}}Il mélange moins de {{.classes}} des quatre classes de caractères — minuscules, majuscules, chiffres, symboles{{if .passphrase}} — et reste sous les {{.passphrase}} caractères qui dispensent une phrase de passe de cette règle{{end}}. {{end}}{{if .unique}}Il utilise moins de {{.unique}} caractères différents. {{end}}{{if .name}}Il contient le nom du compte {{.name}}. {{end}}{{if .forbidden}}Il figure dans la liste de mots de passe interdits {{.forbidden}}. {{end}}Un compte local est un facteur unique : qui détient le mot de passe détient le rôle."
+"TBY-AUTH-020.action": "Choisissez un mot de passe d'au moins {{.minLength}} caractères qui respecte chacune des règles ci-dessus — une phrase de passe de plusieurs mots sans lien{{if .passphrase}}, de {{.passphrase}} caractères ou plus,{{end}} est la plus facile à retenir — puis soumettez à nouveau. Les règles sont fixées par l'administrateur sous auth.password dans le fichier de configuration."
+
 "TBY-CFG-001.what": "La configuration est invalide."
 "TBY-CFG-001.cause": "{{.detail}}"
 "TBY-CFG-001.action": "Corrigez le réglage indiqué (précédence : drapeaux, puis variables d'environnement TOBBY_*, puis fichier YAML), vérifiez le résultat avec `tobby config dump`, puis redémarrez."

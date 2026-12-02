@@ -145,7 +145,7 @@ container it refuses to guess and prints the flag-driven equivalent; the
 same setup non-interactively is:
 
 ```sh
-echo 'choose-a-password' | tobby quickstart --mode passthrough --password-stdin
+echo 'choose-a-long-passphrase-here' | tobby quickstart --mode passthrough --password-stdin
 tobby serve --config ./tobby.yaml
 ```
 

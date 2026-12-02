@@ -133,6 +133,36 @@ l'outil — aucune surface n'accepte un hash précalculé. Tout compte authentif
 peut changer son propre mot de passe en fournissant l'actuel ; le succès comme
 l'échec sont consignés à l'audit (FR-077 — livré en v0.3.0).
 
+### Politique de mots de passe
+
+Tout mot de passe défini sur un compte local — `tobby user add | passwd`,
+`tobby quickstart`, `/admin/accounts`, `/account` et leurs miroirs d'API —
+doit respecter la politique de mots de passe de l'instance, configurée sous
+`auth.password`. Un compte local est un facteur d'authentification unique
+(qui détient le mot de passe détient le rôle, et la registry comme l'API
+l'acceptent à chaque requête) ; le défaut est donc celui qu'appelle un
+secret à facteur unique :
+
+| Règle | Défaut | Pourquoi |
+|---|---|---|
+| Longueur minimale | 15 caractères | Le plancher que fixe le NIST SP 800-63B rév. 4 pour un mot de passe utilisé comme seul facteur. C'est la longueur qui met en échec le cassage hors ligne. |
+| Longueur maximale | 128 caractères | Les longues phrases de passe passent toujours ; argon2id hache toute longueur au même coût. |
+| Classes de caractères | 3 sur 4 (minuscules, majuscules, chiffres, symboles) | Encore pondérées par le guide de l'ANSSI sur les mots de passe et par la plupart des grilles d'audit. |
+| Dispense phrase de passe | 24 caractères | À partir de cette longueur, la règle des classes ne s'applique plus : la longueur seule apporte plus d'entropie que la composition. |
+| Caractères distincts | 6 | Refuse `aaaaaaaaaaaaaaa` et `abababababababab`, qui satisfont une règle de longueur et rien d'autre. |
+| Nom du compte | refusé dans le mot de passe | Sans tenir compte de la casse ; les noms de moins de 3 caractères ne sont pas recherchés. |
+| Liste d'interdits | aucune | Pointez `auth.password.forbiddenFile` vers un corpus de mots de passe compromis (un par ligne) ; rien n'est téléchargé. |
+
+Un mot de passe refusé répond `TBY-AUTH-020`, en nommant chaque règle
+enfreinte, sur toutes les surfaces ; rien n'est écrit. La politique
+s'applique quand un mot de passe est défini : les mots de passe existants
+restent valides jusqu'à leur prochain changement. Abaisser une règle sous
+son défaut est accepté, jusqu'à des planchers fixes (8 caractères minimum,
+64 caractères toujours acceptés), et signalé par un avertissement à chaque
+démarrage — jamais en silence (FR-075). Il n'y a volontairement pas
+d'expiration périodique : le NIST comme l'ANSSI déconseillent la rotation
+forcée.
+
 Les tokens d'API portent leur propre rôle, ne sont montrés qu'une fois à la
 création, ne sont stockés que sous forme de hash et sont révocables
 immédiatement (FR-072). Ils peuvent porter une expiration (R-14), affichée dans

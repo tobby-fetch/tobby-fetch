@@ -55,7 +55,7 @@ func TestRecipeDocumentShownOnManifestPage(t *testing.T) {
 	repo, tag, _ := seedRecipeDocument(t, st)
 	u := newTestUIWithStore(t, false, st)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	w := get(t, mux, c, "/content/"+repo+"/-/tags/"+tag, nil)
 	if w.Code != http.StatusOK {
@@ -88,7 +88,7 @@ func TestRecipeDocumentDownload(t *testing.T) {
 	repo, tag, doc := seedRecipeDocument(t, st)
 	u := newTestUIWithStore(t, false, st)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	w := get(t, mux, c, "/content/"+repo+"/-/tags/"+tag+"/recipe.yaml", nil)
 	if w.Code != http.StatusOK {
@@ -114,7 +114,7 @@ func TestRecipeDocumentOnlyForRecipes(t *testing.T) {
 	st := seedContentStore(t)
 	u := newTestUIWithStore(t, false, st)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	const imageRepo = "docker.io/bitnami/wordpress"
 	w := get(t, mux, c, "/content/"+imageRepo+"/-/tags/6.4.2", nil)

@@ -102,7 +102,7 @@ func TestCSPShape(t *testing.T) {
 func TestRenderedInlineScriptsAreHashAllowed(t *testing.T) {
 	u := newTestUI(t, false)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	for _, path := range []string{"/", "/import", "/recipes/publish", "/admin/accounts"} {
 		r := httptest.NewRequest(http.MethodGet, path, http.NoBody)
@@ -185,7 +185,7 @@ func TestCookiesSecureBehindTLSTerminatingProxy(t *testing.T) {
 	}
 	loginRec := func(mux *http.ServeMux) *httptest.ResponseRecorder {
 		r := httptest.NewRequest(http.MethodPost, "/login",
-			strings.NewReader("username=alexis&password=pw-admin&next=%2F"))
+			strings.NewReader("username=alexis&password=Tb.2026_pw-4dm1n-ok&next=%2F"))
 		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 		w := httptest.NewRecorder()
 		mux.ServeHTTP(w, r)

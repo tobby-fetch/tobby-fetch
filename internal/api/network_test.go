@@ -122,8 +122,8 @@ func newNetworkAPI(t *testing.T, o *api.NetworkOptions, p api.Publisher) (*http.
 		role auth.Role
 		pass string
 	}{
-		{"root", auth.RoleAdmin, "pw-admin"},
-		{"op", auth.RoleOperator, "pw-op"},
+		{"root", auth.RoleAdmin, "Tb.2026_pw-4dm1n-ok"},
+		{"op", auth.RoleOperator, "Tb.2026_pw-0p-ok"},
 	} {
 		if err := accounts.AddAccount(a.name, a.role, a.pass, apiNow); err != nil {
 			t.Fatal(err)
@@ -170,7 +170,7 @@ func TestNetworkGetExposesThePublicIdentityOnly(t *testing.T) {
 		Egress: apiEgress{},
 	}, nil)
 
-	w := call(t, mux, http.MethodGet, "/api/v1/network", "root", "pw-admin", "")
+	w := call(t, mux, http.MethodGet, "/api/v1/network", "root", "Tb.2026_pw-4dm1n-ok", "")
 	if w.Code != http.StatusOK {
 		t.Fatalf("GET /api/v1/network = %d: %s", w.Code, w.Body.String())
 	}
@@ -199,7 +199,7 @@ func TestNetworkGetExposesThePublicIdentityOnly(t *testing.T) {
 // the document says so rather than omitting the question.
 func TestNetworkGetOnAPlainHTTPInstance(t *testing.T) {
 	mux, _ := newNetworkAPI(t, &api.NetworkOptions{}, nil)
-	w := call(t, mux, http.MethodGet, "/api/v1/network", "root", "pw-admin", "")
+	w := call(t, mux, http.MethodGet, "/api/v1/network", "root", "Tb.2026_pw-4dm1n-ok", "")
 	if w.Code != http.StatusOK {
 		t.Fatalf("= %d", w.Code)
 	}
@@ -225,7 +225,7 @@ func TestNetworkPutReplacesAndAudits(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	w := call(t, mux, http.MethodPut, "/api/v1/network/certificate", "root", "pw-admin", string(body))
+	w := call(t, mux, http.MethodPut, "/api/v1/network/certificate", "root", "Tb.2026_pw-4dm1n-ok", string(body))
 	if w.Code != http.StatusOK {
 		t.Fatalf("PUT = %d: %s", w.Code, w.Body.String())
 	}
@@ -266,7 +266,7 @@ func TestNetworkPutRefusalKeepsServing(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	w := call(t, mux, http.MethodPut, "/api/v1/network/certificate", "root", "pw-admin", string(body))
+	w := call(t, mux, http.MethodPut, "/api/v1/network/certificate", "root", "Tb.2026_pw-4dm1n-ok", string(body))
 	if w.Code != http.StatusUnprocessableEntity {
 		t.Fatalf("mismatched pair = %d, want 422", w.Code)
 	}
@@ -286,7 +286,7 @@ func TestNetworkPutRefusalKeepsServing(t *testing.T) {
 
 	// A body that is not a document at all is the same coded refusal, not
 	// a 500.
-	w = call(t, mux, http.MethodPut, "/api/v1/network/certificate", "root", "pw-admin", "not json")
+	w = call(t, mux, http.MethodPut, "/api/v1/network/certificate", "root", "Tb.2026_pw-4dm1n-ok", "not json")
 	if w.Code != http.StatusUnprocessableEntity {
 		t.Errorf("malformed body = %d, want 422", w.Code)
 	}
@@ -302,7 +302,7 @@ func TestPublishAPIMirrorsTheScreen(t *testing.T) {
 	mux, logs := newNetworkAPI(t, &api.NetworkOptions{}, pub)
 
 	body := `{"reference":"registry.example.com/cookbook/wordpress:6.8.2","document":"kind: Recipe\n"}`
-	w := call(t, mux, http.MethodPost, "/api/v1/recipes/publish", "op", "pw-op", body)
+	w := call(t, mux, http.MethodPost, "/api/v1/recipes/publish", "op", "Tb.2026_pw-0p-ok", body)
 	if w.Code != http.StatusOK {
 		t.Fatalf("publish = %d: %s", w.Code, w.Body.String())
 	}
@@ -333,7 +333,7 @@ func TestPublishAPIRefusals(t *testing.T) {
 	})
 	mux, logs := newNetworkAPI(t, &api.NetworkOptions{}, &stubPublisher{err: immutable})
 	body := `{"reference":"registry.example.com/cookbook/wordpress:6.8.2","document":"kind: Recipe\n"}`
-	w := call(t, mux, http.MethodPost, "/api/v1/recipes/publish", "op", "pw-op", body)
+	w := call(t, mux, http.MethodPost, "/api/v1/recipes/publish", "op", "Tb.2026_pw-0p-ok", body)
 	if w.Code != http.StatusConflict || !strings.Contains(w.Body.String(), string(taxonomy.CodeTagImmutable)) {
 		t.Errorf("immutability refusal = %d %s", w.Code, w.Body.String())
 	}
@@ -344,20 +344,20 @@ func TestPublishAPIRefusals(t *testing.T) {
 
 	empty := &stubPublisher{}
 	mux2, _ := newNetworkAPI(t, &api.NetworkOptions{}, empty)
-	w = call(t, mux2, http.MethodPost, "/api/v1/recipes/publish", "op", "pw-op", `{"reference":"","document":""}`)
+	w = call(t, mux2, http.MethodPost, "/api/v1/recipes/publish", "op", "Tb.2026_pw-0p-ok", `{"reference":"","document":""}`)
 	if w.Code != http.StatusUnprocessableEntity {
 		t.Errorf("empty submission = %d, want 422", w.Code)
 	}
 	if empty.gotRef != "" {
 		t.Error("the engine was called with an empty submission")
 	}
-	w = call(t, mux2, http.MethodPost, "/api/v1/recipes/publish", "op", "pw-op", "not json")
+	w = call(t, mux2, http.MethodPost, "/api/v1/recipes/publish", "op", "Tb.2026_pw-0p-ok", "not json")
 	if w.Code != http.StatusUnprocessableEntity {
 		t.Errorf("malformed body = %d, want 422", w.Code)
 	}
 
 	mux3, _ := newNetworkAPI(t, &api.NetworkOptions{}, &stubPublisher{err: errors.New("dial tcp: timeout")})
-	w = call(t, mux3, http.MethodPost, "/api/v1/recipes/publish", "op", "pw-op", body)
+	w = call(t, mux3, http.MethodPost, "/api/v1/recipes/publish", "op", "Tb.2026_pw-0p-ok", body)
 	if !strings.Contains(w.Body.String(), string(taxonomy.CodeRegistryUnreachable)) ||
 		!strings.Contains(w.Body.String(), "registry.example.com") {
 		t.Errorf("a transport failure did not name the host: %s", w.Body.String())
@@ -368,7 +368,7 @@ func TestPublishAPIRefusals(t *testing.T) {
 // side answers the taxonomized internal error rather than panicking.
 func TestPublishAPIWithoutAPublisher(t *testing.T) {
 	mux, _ := newNetworkAPI(t, &api.NetworkOptions{}, nil)
-	w := call(t, mux, http.MethodPost, "/api/v1/recipes/publish", "op", "pw-op",
+	w := call(t, mux, http.MethodPost, "/api/v1/recipes/publish", "op", "Tb.2026_pw-0p-ok",
 		`{"reference":"registry.example.com/cookbook/x:1","document":"kind: Recipe\n"}`)
 	if w.Code != http.StatusInternalServerError {
 		t.Errorf("= %d, want 500", w.Code)

@@ -17,7 +17,7 @@ import (
 func TestAboutScreen(t *testing.T) {
 	u := newTestUI(t, false)
 	mux := mount(u)
-	c := login(t, mux, "lecteur", "pw-view") // readable by every role
+	c := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok") // readable by every role
 
 	r := httptest.NewRequest(http.MethodGet, "/about", http.NoBody)
 	r.AddCookie(c)
@@ -55,7 +55,7 @@ func TestAboutScreen(t *testing.T) {
 func TestThirdPartyNotices(t *testing.T) {
 	u := newTestUI(t, false)
 	mux := mount(u)
-	c := login(t, mux, "lecteur", "pw-view")
+	c := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 
 	r := httptest.NewRequest(http.MethodGet, "/about/third-party", http.NoBody)
 	r.AddCookie(c)

@@ -48,7 +48,7 @@ func newLayoutUI(t *testing.T) (u *UI, st *store.Store, mux *http.ServeMux, sess
 		Interop: interop.New(st, nil, "", slog.New(slog.DiscardHandler)),
 	})
 	mux = mount(u)
-	return u, st, mux, login(t, mux, "alexis", "pw-admin")
+	return u, st, mux, login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 }
 
 // post submits a form as the signed-in admin, carrying the session's

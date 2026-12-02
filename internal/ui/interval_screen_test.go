@@ -28,7 +28,7 @@ func TestRetrieverScreenShowsTheDestinationAndInterval(t *testing.T) {
 		Interval:        iv,
 	}, nil)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	body := get(t, mux, c, "/admin/retriever", nil).Body.String()
 	for _, want := range []string{
@@ -61,7 +61,7 @@ func TestRetrieverIntervalForm(t *testing.T) {
 		Interval:        iv,
 	}, logs)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	w := postForm(t, mux, c, "/admin/retriever/interval",
 		"csrf="+csrfOf(t, u, c)+"&interval=45m", nil)
@@ -119,7 +119,7 @@ func TestRetrieverIntervalForm(t *testing.T) {
 
 	// Operator role: the admin gate answers the taxonomized 403, exactly
 	// as the API mirror does.
-	co := login(t, mux, "op", "pw-op")
+	co := login(t, mux, "op", "Tb.2026_pw-0p-ok")
 	w = postForm(t, mux, co, "/admin/retriever/interval", "csrf="+csrfOf(t, u, co)+"&interval=45m", nil)
 	if w.Code != http.StatusForbidden || !strings.Contains(w.Body.String(), "TBY-AUTH-003") {
 		t.Errorf("operator = %d, want 403 TBY-AUTH-003", w.Code)
@@ -135,7 +135,7 @@ func TestRetrieverIntervalWithoutAStateDirectory(t *testing.T) {
 	}
 	u := newTestUIWithOptions(t, &Options{Mode: "passthrough", Interval: iv}, nil)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	body := get(t, mux, c, "/admin/retriever", nil).Body.String()
 	if strings.Contains(body, `name="interval"`) {

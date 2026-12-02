@@ -58,7 +58,7 @@ func waitSettled(t *testing.T, q *tasks.Queue, id string) *tasks.Task {
 func TestTasksListFiltersAndPolling(t *testing.T) {
 	u, q, _ := newTestUIWithQueue(t)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	// Queue not started: the created task stays pending (active).
 	task, err := q.Create(tasks.TypeUnitImport, "docker.io/library/redis:7.2", "alexis",
@@ -136,7 +136,7 @@ func TestTasksListFiltersAndPolling(t *testing.T) {
 func TestTasksPollingStopsWhenSettled(t *testing.T) {
 	u, q, _ := newTestUIWithQueue(t)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 	ref := seedImportUpstream(t, "linux/amd64")
 	startQueue(t, q)
 
@@ -189,7 +189,7 @@ func TestTasksPollingStopsWhenSettled(t *testing.T) {
 func TestTaskDetailBodyPolling(t *testing.T) {
 	u, q, _ := newTestUIWithQueue(t)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	// Queue not started: the task stays pending (active).
 	task, err := q.Create(tasks.TypeUnitImport, "docker.io/library/redis:7.2", "alexis",
@@ -230,7 +230,7 @@ func TestTaskDetailBodyPolling(t *testing.T) {
 func TestSyncTaskDetailRetryTarget(t *testing.T) {
 	u, q, _ := newTestUIWithQueue(t)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	source := "oci://cookbook.example.com/retriever:v1"
 	created, err := q.Create(tasks.TypeSync, source, "alexis", nil)
@@ -257,7 +257,7 @@ func TestSyncTaskDetailRetryTarget(t *testing.T) {
 func TestTaskDetailStates(t *testing.T) {
 	u, q, _ := newTestUIWithQueue(t)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	// Unknown identifier: taxonomized 404 (TBY-TSK-001).
 	w := get(t, mux, c, "/tasks/tsk_ghost", nil)
@@ -349,7 +349,7 @@ func inspectRef(t *testing.T, u *UI, ref string) map[string]string {
 func TestTasksUIAPIParity(t *testing.T) {
 	u, q, st := newTestUIWithQueue(t)
 	uiMux := mount(u)
-	c := login(t, uiMux, "alexis", "pw-admin")
+	c := login(t, uiMux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	if _, err := q.Create(tasks.TypeUnitImport, "docker.io/library/redis:7.2", "alexis",
 		[]tasks.Item{{Name: "linux/amd64", Digest: "sha256:0123"}}); err != nil {
@@ -367,7 +367,7 @@ func TestTasksUIAPIParity(t *testing.T) {
 
 	const query = "?q=argocd&status=pending"
 	r := httptest.NewRequest(http.MethodGet, "/api/v1/tasks"+query, http.NoBody)
-	r.SetBasicAuth("lecteur", "pw-view")
+	r.SetBasicAuth("lecteur", "Tb.2026_pw-v13w-ok")
 	wAPI := httptest.NewRecorder()
 	apiMux.ServeHTTP(wAPI, r)
 	if wAPI.Code != http.StatusOK {
@@ -404,7 +404,7 @@ func TestTasksUIAPIParity(t *testing.T) {
 func TestTasksListPagination(t *testing.T) {
 	u, q, _ := newTestUIWithQueue(t)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	// Worker not started: 27 pending tasks, newest first.
 	for range 27 {
@@ -469,7 +469,7 @@ func TestTasksListPagination(t *testing.T) {
 func TestDashboardRecentTasks(t *testing.T) {
 	u, q, _ := newTestUIWithQueue(t)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	// Empty queue: the gated empty state stays.
 	w := get(t, mux, c, "/", nil)
@@ -533,7 +533,7 @@ func TestBlobProgressRendering(t *testing.T) {
 func TestFailedItemCauseReachesBothSurfaces(t *testing.T) {
 	u, q, st := newTestUIWithQueue(t)
 	uiMux := mount(u)
-	c := login(t, uiMux, "alexis", "pw-admin")
+	c := login(t, uiMux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	// One real platform and one digest that is simply not there: the
 	// upstream registry's own refusal is the cause under test.
@@ -564,7 +564,7 @@ func TestFailedItemCauseReachesBothSurfaces(t *testing.T) {
 	apiMux := http.NewServeMux()
 	apiMux.Handle("/api/v1/", restAPI.Handler())
 	r := httptest.NewRequest(http.MethodGet, "/api/v1/tasks/"+task.ID, http.NoBody)
-	r.SetBasicAuth("lecteur", "pw-view")
+	r.SetBasicAuth("lecteur", "Tb.2026_pw-v13w-ok")
 	wAPI := httptest.NewRecorder()
 	apiMux.ServeHTTP(wAPI, r)
 	if wAPI.Code != http.StatusOK {

@@ -98,13 +98,13 @@ func newRecipesAPI(t *testing.T, source string) (*http.ServeMux, *tasks.Queue) {
 		t.Fatal(err)
 	}
 	now := time.Now()
-	if err := accounts.AddAccount("lecteur", auth.RoleViewer, "pw-view", now); err != nil {
+	if err := accounts.AddAccount("lecteur", auth.RoleViewer, "Tb.2026_pw-v13w-ok", now); err != nil {
 		t.Fatal(err)
 	}
-	if err := accounts.AddAccount("op", auth.RoleOperator, "pw-op", now); err != nil {
+	if err := accounts.AddAccount("op", auth.RoleOperator, "Tb.2026_pw-0p-ok", now); err != nil {
 		t.Fatal(err)
 	}
-	if err := accounts.AddAccount("root", auth.RoleAdmin, "pw-admin", now); err != nil {
+	if err := accounts.AddAccount("root", auth.RoleAdmin, "Tb.2026_pw-4dm1n-ok", now); err != nil {
 		t.Fatal(err)
 	}
 	authn := &auth.Authenticator{
@@ -133,7 +133,7 @@ func newRecipesAPI(t *testing.T, source string) (*http.ServeMux, *tasks.Queue) {
 func TestRecipesListEndpoint(t *testing.T) {
 	mux, _ := newRecipesAPI(t, testSource)
 
-	w := call(t, mux, http.MethodGet, "/api/v1/recipes", "lecteur", "pw-view", "")
+	w := call(t, mux, http.MethodGet, "/api/v1/recipes", "lecteur", "Tb.2026_pw-v13w-ok", "")
 	if w.Code != http.StatusOK {
 		t.Fatalf("recipes = %d: %s", w.Code, w.Body.String())
 	}
@@ -183,7 +183,7 @@ func TestRecipesListEndpoint(t *testing.T) {
 func TestRecipeMappingEndpoint(t *testing.T) {
 	mux, _ := newRecipesAPI(t, testSource)
 
-	w := call(t, mux, http.MethodGet, "/api/v1/recipes/wordpress/mapping", "lecteur", "pw-view", "")
+	w := call(t, mux, http.MethodGet, "/api/v1/recipes/wordpress/mapping", "lecteur", "Tb.2026_pw-v13w-ok", "")
 	if w.Code != http.StatusOK {
 		t.Fatalf("mapping = %d: %s", w.Code, w.Body.String())
 	}
@@ -211,7 +211,7 @@ func TestRecipeMappingEndpoint(t *testing.T) {
 		t.Errorf("ingredients = %+v", ing)
 	}
 
-	w = call(t, mux, http.MethodGet, "/api/v1/recipes/ghost/mapping", "lecteur", "pw-view", "")
+	w = call(t, mux, http.MethodGet, "/api/v1/recipes/ghost/mapping", "lecteur", "Tb.2026_pw-v13w-ok", "")
 	if w.Code != http.StatusNotFound || !strings.Contains(w.Body.String(), "TBY-SRV-002") {
 		t.Errorf("unknown mapping: code=%d, want 404 TBY-SRV-002", w.Code)
 	}
@@ -223,7 +223,7 @@ func TestRecipeMappingEndpoint(t *testing.T) {
 func TestSyncEndpoint(t *testing.T) {
 	mux, queue := newRecipesAPI(t, testSource)
 
-	w := call(t, mux, http.MethodPost, "/api/v1/sync", "op", "pw-op", "")
+	w := call(t, mux, http.MethodPost, "/api/v1/sync", "op", "Tb.2026_pw-0p-ok", "")
 	if w.Code != http.StatusCreated {
 		t.Fatalf("sync = %d: %s", w.Code, w.Body.String())
 	}
@@ -246,14 +246,14 @@ func TestSyncEndpoint(t *testing.T) {
 	}
 
 	// Viewer: taxonomized role denial (FR-014 is operator+).
-	w = call(t, mux, http.MethodPost, "/api/v1/sync", "lecteur", "pw-view", "")
+	w = call(t, mux, http.MethodPost, "/api/v1/sync", "lecteur", "Tb.2026_pw-v13w-ok", "")
 	if w.Code != http.StatusForbidden || !strings.Contains(w.Body.String(), "TBY-AUTH-003") {
 		t.Errorf("viewer sync: code=%d, want 403 TBY-AUTH-003", w.Code)
 	}
 
 	// No source configured: the coded refusal, never a silent no-op.
 	mux2, _ := newRecipesAPI(t, "")
-	w = call(t, mux2, http.MethodPost, "/api/v1/sync", "op", "pw-op", "")
+	w = call(t, mux2, http.MethodPost, "/api/v1/sync", "op", "Tb.2026_pw-0p-ok", "")
 	if !strings.Contains(w.Body.String(), "TBY-CFG-001") {
 		t.Errorf("sync without source: code=%d body misses TBY-CFG-001", w.Code)
 	}
@@ -265,7 +265,7 @@ func TestSyncEndpoint(t *testing.T) {
 func TestRetrieverEndpoint(t *testing.T) {
 	mux, queue := newRecipesAPI(t, testSource)
 
-	w := call(t, mux, http.MethodGet, "/api/v1/retriever", "root", "pw-admin", "")
+	w := call(t, mux, http.MethodGet, "/api/v1/retriever", "root", "Tb.2026_pw-4dm1n-ok", "")
 	if w.Code != http.StatusOK {
 		t.Fatalf("retriever = %d: %s", w.Code, w.Body.String())
 	}
@@ -294,7 +294,7 @@ func TestRetrieverEndpoint(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	w = call(t, mux, http.MethodGet, "/api/v1/retriever", "root", "pw-admin", "")
+	w = call(t, mux, http.MethodGet, "/api/v1/retriever", "root", "Tb.2026_pw-4dm1n-ok", "")
 	if err := json.Unmarshal(w.Body.Bytes(), &resp); err != nil {
 		t.Fatal(err)
 	}
@@ -303,7 +303,7 @@ func TestRetrieverEndpoint(t *testing.T) {
 	}
 
 	// Below admin: the taxonomized 403 (same gate as the screen).
-	w = call(t, mux, http.MethodGet, "/api/v1/retriever", "op", "pw-op", "")
+	w = call(t, mux, http.MethodGet, "/api/v1/retriever", "op", "Tb.2026_pw-0p-ok", "")
 	if w.Code != http.StatusForbidden || !strings.Contains(w.Body.String(), "TBY-AUTH-003") {
 		t.Errorf("operator retriever: code=%d, want 403 TBY-AUTH-003", w.Code)
 	}
@@ -317,14 +317,14 @@ func TestContentDeleteEndpoint(t *testing.T) {
 	mux, _ := newRecipesAPI(t, testSource)
 
 	// Below admin: refused.
-	w := call(t, mux, http.MethodDelete, "/api/v1/content/registry.k8s.io/coredns/coredns", "op", "pw-op", "")
+	w := call(t, mux, http.MethodDelete, "/api/v1/content/registry.k8s.io/coredns/coredns", "op", "Tb.2026_pw-0p-ok", "")
 	if w.Code != http.StatusForbidden || !strings.Contains(w.Body.String(), "TBY-AUTH-003") {
 		t.Errorf("operator delete: code=%d, want 403 TBY-AUTH-003", w.Code)
 	}
 
 	// Recipe-managed: TBY-POL-002 naming the managing recipes, as a
 	// problem document.
-	w = call(t, mux, http.MethodDelete, "/api/v1/content/docker.io/bitnami/wordpress", "root", "pw-admin", "")
+	w = call(t, mux, http.MethodDelete, "/api/v1/content/docker.io/bitnami/wordpress", "root", "Tb.2026_pw-4dm1n-ok", "")
 	if w.Code != http.StatusForbidden || !strings.Contains(w.Body.String(), "TBY-POL-002") {
 		t.Errorf("recipe-managed delete: code=%d body=%s", w.Code, w.Body.String())
 	}
@@ -336,23 +336,23 @@ func TestContentDeleteEndpoint(t *testing.T) {
 	}
 
 	// Seeded: TBY-POL-003.
-	w = call(t, mux, http.MethodDelete, "/api/v1/content/docker.io/bitnamicharts/wordpress", "root", "pw-admin", "")
+	w = call(t, mux, http.MethodDelete, "/api/v1/content/docker.io/bitnamicharts/wordpress", "root", "Tb.2026_pw-4dm1n-ok", "")
 	if w.Code != http.StatusForbidden || !strings.Contains(w.Body.String(), "TBY-POL-003") {
 		t.Errorf("seeded delete: code=%d, want 403 TBY-POL-003", w.Code)
 	}
 
 	// Unknown: the shared 404, never a policy answer.
-	w = call(t, mux, http.MethodDelete, "/api/v1/content/ghost.example.com/nothing", "root", "pw-admin", "")
+	w = call(t, mux, http.MethodDelete, "/api/v1/content/ghost.example.com/nothing", "root", "Tb.2026_pw-4dm1n-ok", "")
 	if w.Code != http.StatusNotFound || !strings.Contains(w.Body.String(), "TBY-SRV-002") {
 		t.Errorf("unknown delete: code=%d, want 404 TBY-SRV-002", w.Code)
 	}
 
 	// Unit import: 204, and the repository is gone (a second DELETE 404s).
-	w = call(t, mux, http.MethodDelete, "/api/v1/content/registry.k8s.io/coredns/coredns", "root", "pw-admin", "")
+	w = call(t, mux, http.MethodDelete, "/api/v1/content/registry.k8s.io/coredns/coredns", "root", "Tb.2026_pw-4dm1n-ok", "")
 	if w.Code != http.StatusNoContent {
 		t.Fatalf("delete = %d: %s", w.Code, w.Body.String())
 	}
-	w = call(t, mux, http.MethodDelete, "/api/v1/content/registry.k8s.io/coredns/coredns", "root", "pw-admin", "")
+	w = call(t, mux, http.MethodDelete, "/api/v1/content/registry.k8s.io/coredns/coredns", "root", "Tb.2026_pw-4dm1n-ok", "")
 	if w.Code != http.StatusNotFound {
 		t.Errorf("re-delete = %d, want 404", w.Code)
 	}
@@ -379,7 +379,7 @@ func TestRetrieverReportsPruneAndOccupancy(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := accounts.AddAccount("root", auth.RoleAdmin, "pw-admin", time.Now()); err != nil {
+	if err := accounts.AddAccount("root", auth.RoleAdmin, "Tb.2026_pw-4dm1n-ok", time.Now()); err != nil {
 		t.Fatal(err)
 	}
 	authn := &auth.Authenticator{
@@ -394,7 +394,7 @@ func TestRetrieverReportsPruneAndOccupancy(t *testing.T) {
 	mux := http.NewServeMux()
 	mux.Handle("/api/v1/", a.Handler())
 
-	w := call(t, mux, http.MethodGet, "/api/v1/retriever", "root", "pw-admin", "")
+	w := call(t, mux, http.MethodGet, "/api/v1/retriever", "root", "Tb.2026_pw-4dm1n-ok", "")
 	if w.Code != http.StatusOK {
 		t.Fatalf("retriever = %d: %s", w.Code, w.Body.String())
 	}
@@ -426,7 +426,7 @@ func TestRetrieverReportsPruneAndOccupancy(t *testing.T) {
 func TestConsumptionAidsEndpoints(t *testing.T) {
 	mux, _ := newRecipesAPI(t, testSource)
 	get := func(path string) *httptest.ResponseRecorder {
-		return call(t, mux, http.MethodGet, path, "lecteur", "pw-view", "")
+		return call(t, mux, http.MethodGet, path, "lecteur", "Tb.2026_pw-v13w-ok", "")
 	}
 
 	w := get("/api/v1/mapping")

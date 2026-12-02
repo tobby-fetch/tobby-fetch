@@ -126,7 +126,7 @@ func postImportForm(t *testing.T, u *UI, mux *http.ServeMux, c *http.Cookie, for
 func TestImportScreenDeepLink(t *testing.T) {
 	u, _, _ := newTestUIWithQueue(t)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	w := get(t, mux, c, "/import?ref=docker.io/library/redis:7.2&platform=linux-amd64", nil)
 	if w.Code != http.StatusOK {
@@ -153,7 +153,7 @@ func TestImportScreenDeepLink(t *testing.T) {
 	}
 
 	// Viewer: operator+ gate, taxonomized 403 (TBY-AUTH-003).
-	cv := login(t, mux, "lecteur", "pw-view")
+	cv := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 	w = get(t, mux, cv, "/import", nil)
 	if w.Code != http.StatusForbidden || !strings.Contains(w.Body.String(), "TBY-AUTH-003") {
 		t.Errorf("viewer /import = %d, want taxonomized 403", w.Code)
@@ -166,7 +166,7 @@ func TestImportScreenDeepLink(t *testing.T) {
 func TestImportInspectFragment(t *testing.T) {
 	u, _, _ := newTestUIWithQueue(t)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 	ref := seedImportUpstream(t, "linux/amd64", "linux/arm64")
 
 	w := get(t, mux, c, "/import?ref="+url.QueryEscape(ref), map[string]string{"HX-Request": "true"})
@@ -236,7 +236,7 @@ func seedChartUpstream(t *testing.T) string {
 func TestImportVendorOptIn(t *testing.T) {
 	u, q, _ := newTestUIWithQueue(t)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	// A container image never shows the vendoring control.
 	iref := seedImportUpstream(t, "linux/amd64")
@@ -288,7 +288,7 @@ func TestImportVendorOptIn(t *testing.T) {
 func TestImportInspectErrorStatus(t *testing.T) {
 	u, _, _ := newTestUIWithQueue(t)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	w := get(t, mux, c, "/import?ref="+url.QueryEscape("127.0.0.1:1/library/x:1"),
 		map[string]string{"HX-Request": "true"})
@@ -310,7 +310,7 @@ func TestImportInspectErrorStatus(t *testing.T) {
 func TestImportSubmitCreatesTask(t *testing.T) {
 	u, q, _ := newTestUIWithQueue(t)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 	ref := seedImportUpstream(t, "linux/amd64", "linux/arm64")
 
 	form := url.Values{"ref": {ref}, "platform": {"linux/amd64", "linux/arm64"}}

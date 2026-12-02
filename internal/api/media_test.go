@@ -91,9 +91,9 @@ func newMediaAPIWithLogs(t *testing.T, v *stubVerifier) (*http.ServeMux, *tasks.
 		role auth.Role
 		pass string
 	}{
-		{"lecteur", auth.RoleViewer, "pw-view"},
-		{"op", auth.RoleOperator, "pw-op"},
-		{"chef", auth.RoleAdmin, "pw-admin"},
+		{"lecteur", auth.RoleViewer, "Tb.2026_pw-v13w-ok"},
+		{"op", auth.RoleOperator, "Tb.2026_pw-0p-ok"},
+		{"chef", auth.RoleAdmin, "Tb.2026_pw-4dm1n-ok"},
 	} {
 		if err := accounts.AddAccount(a.name, a.role, a.pass, now); err != nil {
 			t.Fatal(err)
@@ -129,7 +129,7 @@ func TestMediaVerificationMirrorsWhatTheScreenPolls(t *testing.T) {
 	v := &stubVerifier{zone: "zone-alpha", report: blockedReport()}
 	mux, _, _ := newMediaAPI(t, v)
 
-	w := mediaCall(t, mux, http.MethodGet, "/api/v1/media/verification", "lecteur", "pw-view", "")
+	w := mediaCall(t, mux, http.MethodGet, "/api/v1/media/verification", "lecteur", "Tb.2026_pw-v13w-ok", "")
 	if w.Code != http.StatusOK {
 		t.Fatalf("GET /api/v1/media/verification as viewer = %d, want 200", w.Code)
 	}
@@ -172,7 +172,7 @@ func TestMediaVerifyRefusesASecondWalkOfTheSameDisk(t *testing.T) {
 	}
 	<-started
 
-	w := mediaCall(t, mux, http.MethodPost, "/api/v1/media/verify", "op", "pw-op", "{}")
+	w := mediaCall(t, mux, http.MethodPost, "/api/v1/media/verify", "op", "Tb.2026_pw-0p-ok", "{}")
 	close(held)
 	if w.Code != http.StatusConflict {
 		t.Fatalf("a concurrent verification = %d, want 409", w.Code)
@@ -191,7 +191,7 @@ func TestMediaVerifyRefusesASecondWalkOfTheSameDisk(t *testing.T) {
 // inventing an empty document.
 func TestMediaVerificationNeedsAMedium(t *testing.T) {
 	mux, _, _ := newMediaAPI(t, nil)
-	w := mediaCall(t, mux, http.MethodGet, "/api/v1/media/verification", "lecteur", "pw-view", "")
+	w := mediaCall(t, mux, http.MethodGet, "/api/v1/media/verification", "lecteur", "Tb.2026_pw-v13w-ok", "")
 	if w.Code < 400 {
 		t.Errorf("GET /api/v1/media/verification with no medium = %d, want a refusal", w.Code)
 	}
@@ -238,7 +238,7 @@ func TestMediaVerifyAnswersTheReportWhateverTheVerdict(t *testing.T) {
 	v := &stubVerifier{zone: "zone-alpha", report: blockedReport()}
 	mux, _, _ := newMediaAPI(t, v)
 
-	w := mediaCall(t, mux, http.MethodPost, "/api/v1/media/verify", "op", "pw-op", "{}")
+	w := mediaCall(t, mux, http.MethodPost, "/api/v1/media/verify", "op", "Tb.2026_pw-0p-ok", "{}")
 	if w.Code != http.StatusOK {
 		t.Fatalf("verify = %d, want 200 with the report: %s", w.Code, w.Body)
 	}
@@ -273,7 +273,7 @@ func TestMediaWaiversAreAdministratorOnly(t *testing.T) {
 	mux, q, _ := newMediaAPI(t, v)
 
 	for _, path := range []string{"/api/v1/media/verify", "/api/v1/media/import"} {
-		w := mediaCall(t, mux, http.MethodPost, path, "op", "pw-op", `{"allowZoneMismatch":true}`)
+		w := mediaCall(t, mux, http.MethodPost, path, "op", "Tb.2026_pw-0p-ok", `{"allowZoneMismatch":true}`)
 		if w.Code != http.StatusForbidden || !strings.Contains(w.Body.String(), "TBY-AUTH-003") {
 			t.Errorf("%s waived by an operator = %d %s, want the role refusal", path, w.Code, w.Body)
 		}
@@ -287,7 +287,7 @@ func TestMediaWaiversAreAdministratorOnly(t *testing.T) {
 
 	// The same request from an administrator carries the waiver through
 	// to the engine, named.
-	w := mediaCall(t, mux, http.MethodPost, "/api/v1/media/verify", "chef", "pw-admin",
+	w := mediaCall(t, mux, http.MethodPost, "/api/v1/media/verify", "chef", "Tb.2026_pw-4dm1n-ok",
 		`{"allowZoneMismatch":true,"allowStale":true}`)
 	if w.Code != http.StatusOK {
 		t.Fatalf("admin verify = %d: %s", w.Code, w.Body)
@@ -297,7 +297,7 @@ func TestMediaWaiversAreAdministratorOnly(t *testing.T) {
 	}
 
 	// An operator without a waiver is not refused: the floor is operator.
-	w = mediaCall(t, mux, http.MethodPost, "/api/v1/media/verify", "op", "pw-op", "")
+	w = mediaCall(t, mux, http.MethodPost, "/api/v1/media/verify", "op", "Tb.2026_pw-0p-ok", "")
 	if w.Code != http.StatusOK {
 		t.Errorf("plain operator verify = %d, want 200: the floor is operator, not admin", w.Code)
 	}
@@ -310,7 +310,7 @@ func TestMediaImportEnqueuesATaskCarryingItsWaivers(t *testing.T) {
 	v := &stubVerifier{zone: "zone-alpha", report: blockedReport()}
 	mux, q, _ := newMediaAPI(t, v)
 
-	w := mediaCall(t, mux, http.MethodPost, "/api/v1/media/import", "chef", "pw-admin",
+	w := mediaCall(t, mux, http.MethodPost, "/api/v1/media/import", "chef", "Tb.2026_pw-4dm1n-ok",
 		`{"allowStale":true}`)
 	if w.Code != http.StatusCreated {
 		t.Fatalf("import = %d, want 201: %s", w.Code, w.Body)
@@ -357,7 +357,7 @@ func TestMediaSummaryNeedsOnlyAViewer(t *testing.T) {
 	v := &stubVerifier{zone: "zone-alpha"}
 	mux, _, _ := newMediaAPI(t, v)
 
-	w := mediaCall(t, mux, http.MethodGet, "/api/v1/media", "lecteur", "pw-view", "")
+	w := mediaCall(t, mux, http.MethodGet, "/api/v1/media", "lecteur", "Tb.2026_pw-v13w-ok", "")
 	if w.Code != http.StatusOK {
 		t.Fatalf("summary = %d: %s", w.Code, w.Body)
 	}
@@ -373,7 +373,7 @@ func TestMediaSummaryNeedsOnlyAViewer(t *testing.T) {
 	}
 
 	// Verifying is not: it is work, and a viewer may not start it.
-	w = mediaCall(t, mux, http.MethodPost, "/api/v1/media/verify", "lecteur", "pw-view", "{}")
+	w = mediaCall(t, mux, http.MethodPost, "/api/v1/media/verify", "lecteur", "Tb.2026_pw-v13w-ok", "{}")
 	if w.Code != http.StatusForbidden {
 		t.Errorf("viewer verify = %d, want 403", w.Code)
 	}
@@ -386,9 +386,9 @@ func TestMediaSummaryNeedsOnlyAViewer(t *testing.T) {
 func TestMediaEndpointsRefuseAnInstanceWithNoMedium(t *testing.T) {
 	mux, _, _ := newMediaAPI(t, nil)
 	for _, c := range []struct{ method, path, user, pass string }{
-		{http.MethodGet, "/api/v1/media", "lecteur", "pw-view"},
-		{http.MethodPost, "/api/v1/media/verify", "op", "pw-op"},
-		{http.MethodPost, "/api/v1/media/import", "op", "pw-op"},
+		{http.MethodGet, "/api/v1/media", "lecteur", "Tb.2026_pw-v13w-ok"},
+		{http.MethodPost, "/api/v1/media/verify", "op", "Tb.2026_pw-0p-ok"},
+		{http.MethodPost, "/api/v1/media/import", "op", "Tb.2026_pw-0p-ok"},
 	} {
 		w := mediaCall(t, mux, c.method, c.path, c.user, c.pass, "{}")
 		if w.Code == http.StatusOK || w.Code == http.StatusCreated {
@@ -407,7 +407,7 @@ func TestMediaVerifyPropagatesAnInfrastructureFailure(t *testing.T) {
 	v := &stubVerifier{zone: "zone-alpha", err: errors.New("opening the transported store: input/output error")}
 	mux, _, _ := newMediaAPI(t, v)
 
-	w := mediaCall(t, mux, http.MethodPost, "/api/v1/media/verify", "op", "pw-op", "{}")
+	w := mediaCall(t, mux, http.MethodPost, "/api/v1/media/verify", "op", "Tb.2026_pw-0p-ok", "{}")
 	if w.Code == http.StatusOK {
 		t.Fatalf("verify = 200 although the store could not be read: %s", w.Body)
 	}
@@ -454,7 +454,7 @@ func TestMediaVerifyAuditsAnAppliedWaiver(t *testing.T) {
 	v := &stubVerifier{zone: "zone-alpha", report: blockedReport()}
 	mux, _, _, logs := newMediaAPIWithLogs(t, v)
 
-	w := mediaCall(t, mux, http.MethodPost, "/api/v1/media/verify", "chef", "pw-admin",
+	w := mediaCall(t, mux, http.MethodPost, "/api/v1/media/verify", "chef", "Tb.2026_pw-4dm1n-ok",
 		`{"allowZoneMismatch":true}`)
 	if w.Code != http.StatusOK {
 		t.Fatalf("admin verify = %d: %s", w.Code, w.Body)
@@ -475,7 +475,7 @@ func TestMediaVerifyAuditsAnAppliedWaiver(t *testing.T) {
 
 	// The import under the same waiver is a second application: a second
 	// record, naming the import.
-	w = mediaCall(t, mux, http.MethodPost, "/api/v1/media/import", "chef", "pw-admin",
+	w = mediaCall(t, mux, http.MethodPost, "/api/v1/media/import", "chef", "Tb.2026_pw-4dm1n-ok",
 		`{"allowZoneMismatch":true}`)
 	if w.Code != http.StatusCreated {
 		t.Fatalf("admin import = %d: %s", w.Code, w.Body)
@@ -489,8 +489,8 @@ func TestMediaVerifyAuditsAnAppliedWaiver(t *testing.T) {
 	}
 
 	// No waiver, no record; a refused waiver, a denied record only.
-	mediaCall(t, mux, http.MethodPost, "/api/v1/media/verify", "op", "pw-op", "{}")
-	mediaCall(t, mux, http.MethodPost, "/api/v1/media/verify", "op", "pw-op", `{"allowStale":true}`)
+	mediaCall(t, mux, http.MethodPost, "/api/v1/media/verify", "op", "Tb.2026_pw-0p-ok", "{}")
+	mediaCall(t, mux, http.MethodPost, "/api/v1/media/verify", "op", "Tb.2026_pw-0p-ok", `{"allowStale":true}`)
 	recs = auditRecords(t, logs.String(), "media.override")
 	if len(recs) != 3 || recs[2]["outcome"] != "denied" {
 		t.Errorf("after a plain and a refused verification: %d records, last %v; want one more, denied",
@@ -508,7 +508,7 @@ func TestMediaImportRefusesAnInstanceWithNoZone(t *testing.T) {
 	mux, q, _, logs := newMediaAPIWithLogs(t, v)
 
 	for _, path := range []string{"/api/v1/media/import", "/api/v1/media/verify"} {
-		w := mediaCall(t, mux, http.MethodPost, path, "chef", "pw-admin", `{"allowStale":true}`)
+		w := mediaCall(t, mux, http.MethodPost, path, "chef", "Tb.2026_pw-4dm1n-ok", `{"allowStale":true}`)
 		if w.Code < 400 {
 			t.Errorf("POST %s with no zone = %d, want a refusal", path, w.Code)
 		}
@@ -530,18 +530,18 @@ func TestMediaImportRefusesAnInstanceWithNoZone(t *testing.T) {
 	}
 
 	for _, path := range []string{"/api/v1/media", "/api/v1/media/verification"} {
-		w := mediaCall(t, mux, http.MethodGet, path, "lecteur", "pw-view", "")
+		w := mediaCall(t, mux, http.MethodGet, path, "lecteur", "Tb.2026_pw-v13w-ok", "")
 		if w.Code != http.StatusOK {
 			t.Errorf("GET %s with no zone = %d, want 200 (a read reports what it knows): %s", path, w.Code, w.Body)
 		}
 	}
 	var sum engine.MediaSummary
-	w := mediaCall(t, mux, http.MethodGet, "/api/v1/media", "lecteur", "pw-view", "")
+	w := mediaCall(t, mux, http.MethodGet, "/api/v1/media", "lecteur", "Tb.2026_pw-v13w-ok", "")
 	if err := json.Unmarshal(w.Body.Bytes(), &sum); err != nil || sum.Zone != "" {
 		t.Errorf("summary = %+v (%v), want an empty zone", sum, err)
 	}
 	var st mediagate.Status
-	w = mediaCall(t, mux, http.MethodGet, "/api/v1/media/verification", "lecteur", "pw-view", "")
+	w = mediaCall(t, mux, http.MethodGet, "/api/v1/media/verification", "lecteur", "Tb.2026_pw-v13w-ok", "")
 	if err := json.Unmarshal(w.Body.Bytes(), &st); err != nil || st.Guarded || !st.Serving {
 		t.Errorf("verification = %+v (%v), want an unguarded, serving gate", st, err)
 	}
@@ -556,7 +556,7 @@ func TestMediaImportRefusesAnInstanceWithNoDestination(t *testing.T) {
 	v := &stubVerifier{zone: "zone-alpha", report: blockedReport(), noDest: true}
 	mux, q, _, logs := newMediaAPIWithLogs(t, v)
 
-	w := mediaCall(t, mux, http.MethodPost, "/api/v1/media/import", "chef", "pw-admin", `{"allowStale":true}`)
+	w := mediaCall(t, mux, http.MethodPost, "/api/v1/media/import", "chef", "Tb.2026_pw-4dm1n-ok", `{"allowStale":true}`)
 	if w.Code < 400 || !strings.Contains(w.Body.String(), "TBY-CFG-001") {
 		t.Fatalf("import with no destination = %d %s, want a TBY-CFG-001 refusal", w.Code, w.Body)
 	}
@@ -574,7 +574,7 @@ func TestMediaImportRefusesAnInstanceWithNoDestination(t *testing.T) {
 	}
 
 	// Verification still works: it pushes nothing.
-	w = mediaCall(t, mux, http.MethodPost, "/api/v1/media/verify", "op", "pw-op", "{}")
+	w = mediaCall(t, mux, http.MethodPost, "/api/v1/media/verify", "op", "Tb.2026_pw-0p-ok", "{}")
 	if w.Code != http.StatusOK {
 		t.Errorf("verify with no destination = %d, want 200: %s", w.Code, w.Body)
 	}

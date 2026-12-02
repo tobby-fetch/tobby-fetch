@@ -40,7 +40,9 @@
            autocomplete="current-password" required>
     <label for="pw-new">{{.T "account.pw_new"}}</label>
     <input id="pw-new" class="t-input" type="password" name="new"
-           autocomplete="new-password" required>
+           autocomplete="new-password" required aria-describedby="pw-rules"
+           {{with .Data.Policy.MinLength}}minlength="{{.}}"{{end}}>
+    <p class="t-muted t-note" id="pw-rules">{{.T "auth.pw_rules" "min" .Data.Policy.MinLength "classes" .Data.Policy.MinCharClasses "passphrase" .Data.Policy.PassphraseLength "noname" .Data.Policy.RejectAccountName}}</p>
     <label for="pw-confirm">{{.T "account.pw_confirm"}}</label>
     <input id="pw-confirm" class="t-input" type="password" name="confirm"
            autocomplete="new-password" required>

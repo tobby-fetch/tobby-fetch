@@ -235,7 +235,7 @@ func fetch(t *testing.T, url string) (status int, body string) {
 	req.Header.Set("Accept", "application/vnd.oci.image.manifest.v1+json,"+
 		"application/vnd.oci.image.index.v1+json,"+
 		"application/vnd.docker.distribution.manifest.v2+json")
-	req.SetBasicAuth("admin", "test-password")
+	req.SetBasicAuth("admin", "Tb.2026_t3st-p4ssw0rd-ok")
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
 		t.Fatalf("GET %s: %v", url, err)

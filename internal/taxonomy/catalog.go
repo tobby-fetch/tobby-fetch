@@ -103,6 +103,9 @@ const (
 	// "saml:<NameID>"): two principals never share a name in the audit
 	// trail (FR-094).
 	CodeLocalNameReserved Code = "TBY-AUTH-019"
+	// CodePasswordPolicy refuses a new password that breaks the instance's
+	// password policy (auth.password, FR-075), naming every broken rule.
+	CodePasswordPolicy Code = "TBY-AUTH-020" //nolint:gosec // G101: a stable error code, not a credential
 
 	// CodeConfigInvalid is a rejected configuration (FR-003 validation).
 	CodeConfigInvalid Code = "TBY-CFG-001"
@@ -579,12 +582,14 @@ var catalog = map[Code]Entry{
 	CodeLastAdmin:       {Code: CodeLastAdmin, Class: ClassPolicy, HTTPStatus: http.StatusConflict, Params: []string{"name"}},
 	CodeAuthRateLimited: {Code: CodeAuthRateLimited, Class: ClassOperational, HTTPStatus: http.StatusTooManyRequests},
 
-	CodeTokenExpired:       {Code: CodeTokenExpired, Class: ClassOperational, HTTPStatus: http.StatusUnauthorized},
-	CodeOIDCFailed:         {Code: CodeOIDCFailed, Class: ClassOperational, HTTPStatus: http.StatusUnauthorized, Params: []string{"provider"}},
-	CodeSAMLFailed:         {Code: CodeSAMLFailed, Class: ClassOperational, HTTPStatus: http.StatusUnauthorized, Params: []string{"provider"}},
-	CodeIDPUnreachable:     {Code: CodeIDPUnreachable, Class: ClassOperational, HTTPStatus: http.StatusBadGateway, Params: []string{"provider"}},
-	CodeFederatedNoRole:    {Code: CodeFederatedNoRole, Class: ClassPolicy, HTTPStatus: http.StatusForbidden, Params: []string{"provider"}},
-	CodeLocalNameReserved:  {Code: CodeLocalNameReserved, Class: ClassOperational, HTTPStatus: http.StatusUnprocessableEntity, Params: []string{"name"}},
+	CodeTokenExpired:      {Code: CodeTokenExpired, Class: ClassOperational, HTTPStatus: http.StatusUnauthorized},
+	CodeOIDCFailed:        {Code: CodeOIDCFailed, Class: ClassOperational, HTTPStatus: http.StatusUnauthorized, Params: []string{"provider"}},
+	CodeSAMLFailed:        {Code: CodeSAMLFailed, Class: ClassOperational, HTTPStatus: http.StatusUnauthorized, Params: []string{"provider"}},
+	CodeIDPUnreachable:    {Code: CodeIDPUnreachable, Class: ClassOperational, HTTPStatus: http.StatusBadGateway, Params: []string{"provider"}},
+	CodeFederatedNoRole:   {Code: CodeFederatedNoRole, Class: ClassPolicy, HTTPStatus: http.StatusForbidden, Params: []string{"provider"}},
+	CodeLocalNameReserved: {Code: CodeLocalNameReserved, Class: ClassOperational, HTTPStatus: http.StatusUnprocessableEntity, Params: []string{"name"}},
+	CodePasswordPolicy: {Code: CodePasswordPolicy, Class: ClassOperational, HTTPStatus: http.StatusUnprocessableEntity,
+		Params: []string{"minLength", "short", "long", "classes", "passphrase", "unique", "name", "forbidden"}},
 	CodeFederatedThrottled: {Code: CodeFederatedThrottled, Class: ClassOperational, HTTPStatus: http.StatusTooManyRequests, Params: []string{"provider"}},
 
 	CodeConfigInvalid: {Code: CodeConfigInvalid, Class: ClassOperational, Params: []string{"detail"}},

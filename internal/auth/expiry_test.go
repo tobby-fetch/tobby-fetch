@@ -358,7 +358,7 @@ func TestAPIExpiredSessionCookie(t *testing.T) {
 // the success record — while a token (automation) does not.
 func TestLocalUnderFederationOnMachineSurfaces(t *testing.T) {
 	s := newStore(t)
-	if err := s.AddAccount("root", RoleAdmin, "pw", t0); err != nil {
+	if err := s.AddAccount("root", RoleAdmin, "Tb.2026_pw-pass-ok", t0); err != nil {
 		t.Fatal(err)
 	}
 	secret, _, err := s.CreateToken("ci", RoleViewer, t0)
@@ -374,7 +374,7 @@ func TestLocalUnderFederationOnMachineSurfaces(t *testing.T) {
 	basic := func(origin string) {
 		r := httptest.NewRequest(http.MethodGet, "/api/v1/tasks", http.NoBody)
 		r.RemoteAddr = origin + ":4000"
-		r.SetBasicAuth("root", "pw")
+		r.SetBasicAuth("root", "Tb.2026_pw-pass-ok")
 		w := httptest.NewRecorder()
 		h.ServeHTTP(w, r)
 		if w.Code != http.StatusOK {

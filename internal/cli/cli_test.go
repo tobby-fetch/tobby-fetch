@@ -137,16 +137,16 @@ func TestUserAddFirstAccountIsAdmin(t *testing.T) {
 
 	// A non-admin first account is refused: the instance must stay
 	// administrable.
-	if _, err := run("pw\n", "user", "add", "eve", "--role", "viewer",
+	if _, err := run("Tb.2026_pw-pass-ok\n", "user", "add", "eve", "--role", "viewer",
 		"--state-root", state, "--password-stdin"); err == nil {
 		t.Fatal("first account with --role viewer must be refused")
 	}
 
-	if _, err := run("pw-admin\n", "user", "add", "alexis",
+	if _, err := run("Tb.2026_pw-4dm1n-ok\n", "user", "add", "alexis",
 		"--state-root", state, "--password-stdin"); err != nil {
 		t.Fatalf("first user add: %v", err)
 	}
-	if _, err := run("pw-view\n", "user", "add", "lecteur", "--role", "viewer",
+	if _, err := run("Tb.2026_pw-v13w-ok\n", "user", "add", "lecteur", "--role", "viewer",
 		"--state-root", state, "--password-stdin"); err != nil {
 		t.Fatalf("second user add: %v", err)
 	}
@@ -167,7 +167,7 @@ func TestUserAddFirstAccountIsAdmin(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, ok := s.VerifyPassword("alexis", "pw-admin", time.Now()); !ok {
+	if _, ok := s.VerifyPassword("alexis", "Tb.2026_pw-4dm1n-ok", time.Now()); !ok {
 		t.Error("CLI-created admin password refused")
 	}
 }
@@ -188,11 +188,11 @@ func TestUserPasswdStdin(t *testing.T) {
 		return root.Execute()
 	}
 
-	if err := run("pw-one\n", "user", "add", "alexis",
+	if err := run("Tb.2026_pw-0n3-ok\n", "user", "add", "alexis",
 		"--state-root", state, "--password-stdin"); err != nil {
 		t.Fatal(err)
 	}
-	if err := run("pw-two\n", "user", "passwd", "alexis",
+	if err := run("Tb.2026_pw-tw0-ok\n", "user", "passwd", "alexis",
 		"--state-root", state, "--password-stdin"); err != nil {
 		t.Fatalf("user passwd: %v", err)
 	}
@@ -206,10 +206,10 @@ func TestUserPasswdStdin(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, ok := s.VerifyPassword("alexis", "pw-two", time.Now()); !ok {
+	if _, ok := s.VerifyPassword("alexis", "Tb.2026_pw-tw0-ok", time.Now()); !ok {
 		t.Error("new password refused after passwd")
 	}
-	if _, ok := s.VerifyPassword("alexis", "pw-one", time.Now()); ok {
+	if _, ok := s.VerifyPassword("alexis", "Tb.2026_pw-0n3-ok", time.Now()); ok {
 		t.Error("old password still accepted after passwd")
 	}
 }

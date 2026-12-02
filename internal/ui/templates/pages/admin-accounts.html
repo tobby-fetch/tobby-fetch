@@ -101,7 +101,8 @@
       <div>
         <label for="account-password">{{.T "admin.account_password_label"}}</label>
         <input id="account-password" class="t-input" type="password" name="password"
-               required autocomplete="new-password">
+               required autocomplete="new-password" aria-describedby="account-password-rules"
+               {{with .Data.Policy.MinLength}}minlength="{{.}}"{{end}}>
       </div>
       <div>
         <label for="account-confirm">{{.T "admin.account_confirm_label"}}</label>
@@ -110,6 +111,7 @@
       </div>
       <button type="submit" class="t-btn t-btn--primary">{{.T "admin.account_create_submit"}}</button>
     </div>
+    <p class="t-muted t-note" id="account-password-rules">{{.T "auth.pw_rules" "min" .Data.Policy.MinLength "classes" .Data.Policy.MinCharClasses "passphrase" .Data.Policy.PassphraseLength "noname" .Data.Policy.RejectAccountName}}</p>
     <p class="t-muted t-note">{{.T "admin.account_create_note"}}</p>
   </form>
 

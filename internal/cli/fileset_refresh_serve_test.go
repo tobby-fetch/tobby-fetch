@@ -86,7 +86,7 @@ func call(t *testing.T, method, u string, body any) (status int, raw []byte) {
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}
-	req.SetBasicAuth("admin", "test-password")
+	req.SetBasicAuth("admin", "Tb.2026_t3st-p4ssw0rd-ok")
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
 		t.Fatalf("%s %s: %v", method, u, err)
@@ -161,7 +161,7 @@ func copyImage(t *testing.T, from, to string, auth authn.Authenticator) {
 	}
 }
 
-var adminAuth = &authn.Basic{Username: "admin", Password: "test-password"}
+var adminAuth = &authn.Basic{Username: "admin", Password: "Tb.2026_t3st-p4ssw0rd-ok"} //nolint:gosec // G101: the throwaway password of a test instance
 
 // TestServeServesAFileSetPackedThroughTheAPI: FR-048 packing through the
 // remote surface lands a declared FileSet in the store; it must be served

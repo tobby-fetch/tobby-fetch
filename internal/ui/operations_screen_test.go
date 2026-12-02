@@ -40,7 +40,7 @@ func TestDiagnosticsScreenOffersTheBundleToAnAdminAndDownloadsIt(t *testing.T) {
 	svc := &stubBundles{}
 	u := newTestUIWithOptions(t, &Options{Queue: newTestQueue(t), Diagnostics: svc}, nil)
 	mux := mount(u)
-	admin := login(t, mux, "alexis", "pw-admin")
+	admin := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	body := get(t, mux, admin, "/admin/diagnostics", nil).Body.String()
 	for _, want := range []string{`action="/admin/diagnostics/bundle"`, "Generate a diagnostic bundle", "MANIFEST.json", "TBY-DIA-002", "Tobby never sends it anywhere"} {
@@ -57,7 +57,7 @@ func TestDiagnosticsScreenOffersTheBundleToAnAdminAndDownloadsIt(t *testing.T) {
 		t.Errorf("the requester was not passed on: %v", svc.actors)
 	}
 	// Roles below admin: refused before the service is reached.
-	op := login(t, mux, "op", "pw-op")
+	op := login(t, mux, "op", "Tb.2026_pw-0p-ok")
 	if w := postForm(t, mux, op, "/admin/diagnostics/bundle", "csrf="+csrfOf(t, u, op), nil); w.Code != http.StatusForbidden {
 		t.Errorf("operator = %d, want 403", w.Code)
 	}
@@ -69,7 +69,7 @@ func TestDiagnosticsScreenOffersTheBundleToAnAdminAndDownloadsIt(t *testing.T) {
 func TestDiagnosticsRefusalRendersAnErrorPageNotAFile(t *testing.T) {
 	u := newTestUIWithOptions(t, &Options{Queue: newTestQueue(t), Diagnostics: &stubBundles{secret: "planted-secret-value"}}, nil)
 	mux := mount(u)
-	admin := login(t, mux, "alexis", "pw-admin")
+	admin := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 	w := postForm(t, mux, admin, "/admin/diagnostics/bundle", "csrf="+csrfOf(t, u, admin), nil)
 	body := w.Body.String()
 	if w.Code != http.StatusInternalServerError || !strings.Contains(body, "TBY-DIA-002") {
@@ -88,7 +88,7 @@ func TestStateScreenListsEntriesAndFlagsABroadSecret(t *testing.T) {
 	u := newTestUIWithOptions(t, &Options{Queue: newTestQueue(t),
 		State: func() (*statedir.Inventory, error) { return statedir.Inspect(root) }}, nil)
 	mux := mount(u)
-	admin := login(t, mux, "alexis", "pw-admin")
+	admin := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 	body := get(t, mux, admin, "/admin/state", nil).Body.String()
 	for _, want := range []string{"accounts.yaml", "media-imports.json", "Identity — back it up", "Discardable", "tobby state inspect"} {
 		if !strings.Contains(body, want) {
@@ -110,7 +110,7 @@ func TestStateScreenListsEntriesAndFlagsABroadSecret(t *testing.T) {
 	// Without a state directory the screen says so.
 	u2 := newTestUIWithOptions(t, &Options{Queue: newTestQueue(t)}, nil)
 	mux2 := mount(u2)
-	if body := get(t, mux2, login(t, mux2, "alexis", "pw-admin"), "/admin/state", nil).Body.String(); !strings.Contains(body, "runs without a state directory") {
+	if body := get(t, mux2, login(t, mux2, "alexis", "Tb.2026_pw-4dm1n-ok"), "/admin/state", nil).Body.String(); !strings.Contains(body, "runs without a state directory") {
 		t.Error("a state-less instance is not told so")
 	}
 }
@@ -124,7 +124,7 @@ func TestImplausibleClockShowsAPersistentBannerThatRetracts(t *testing.T) {
 	mon.Now = func() time.Time { return now }
 	u := newTestUIWithOptions(t, &Options{Queue: newTestQueue(t), Clock: mon}, nil)
 	mux := mount(u)
-	c := login(t, mux, "lecteur", "pw-view")
+	c := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 
 	if body := get(t, mux, c, "/", nil).Body.String(); strings.Contains(body, "TBY-CLK") {
 		t.Fatal("a banner with no implausible verdict")

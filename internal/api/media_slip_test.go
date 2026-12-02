@@ -42,7 +42,7 @@ func TestMediaSlipIsReadableByAViewerInEveryFormatAndLanguage(t *testing.T) {
 
 	for lang, notice := range slipNotices {
 		for _, format := range []string{"html", "text"} {
-			w := mediaCall(t, mux, http.MethodGet, "/api/v1/media/slip?format="+format+"&lang="+lang, "lecteur", "pw-view", "")
+			w := mediaCall(t, mux, http.MethodGet, "/api/v1/media/slip?format="+format+"&lang="+lang, "lecteur", "Tb.2026_pw-v13w-ok", "")
 			if w.Code != http.StatusOK {
 				t.Fatalf("GET slip format=%s lang=%s as viewer = %d: %s", format, lang, w.Code, w.Body.String())
 			}
@@ -60,7 +60,7 @@ func TestMediaSlipIsReadableByAViewerInEveryFormatAndLanguage(t *testing.T) {
 		}
 	}
 
-	w := mediaCall(t, mux, http.MethodGet, "/api/v1/media/slip?format=json", "lecteur", "pw-view", "")
+	w := mediaCall(t, mux, http.MethodGet, "/api/v1/media/slip?format=json", "lecteur", "Tb.2026_pw-v13w-ok", "")
 	var doc struct {
 		Signed bool   `json:"signed"`
 		Side   string `json:"side"`
@@ -76,7 +76,7 @@ func TestMediaSlipIsReadableByAViewerInEveryFormatAndLanguage(t *testing.T) {
 
 func TestMediaSlipHTMLCarriesAPolicyThatAllowsNothingButItsStylesheet(t *testing.T) {
 	mux, _, _ := newMediaAPI(t, &stubVerifier{zone: "zone-alpha", report: blockedReport()})
-	w := mediaCall(t, mux, http.MethodGet, "/api/v1/media/slip", "lecteur", "pw-view", "")
+	w := mediaCall(t, mux, http.MethodGet, "/api/v1/media/slip", "lecteur", "Tb.2026_pw-v13w-ok", "")
 	if got := w.Header().Get("Content-Type"); !strings.HasPrefix(got, "text/html") {
 		t.Errorf("Content-Type = %q, want HTML by default", got)
 	}
@@ -94,14 +94,14 @@ func TestMediaSlipHTMLCarriesAPolicyThatAllowsNothingButItsStylesheet(t *testing
 
 func TestMediaSlipDownloadAndLanguageNegotiation(t *testing.T) {
 	mux, _, _ := newMediaAPI(t, &stubVerifier{zone: "zone-alpha", report: blockedReport()})
-	w := mediaCall(t, mux, http.MethodGet, "/api/v1/media/slip?format=text&download=1", "lecteur", "pw-view", "")
+	w := mediaCall(t, mux, http.MethodGet, "/api/v1/media/slip?format=text&download=1", "lecteur", "Tb.2026_pw-v13w-ok", "")
 	if got := w.Header().Get("Content-Disposition"); !strings.HasPrefix(got, `attachment; filename="transfer-slip`) || !strings.HasSuffix(got, `.txt"`) {
 		t.Errorf("Content-Disposition = %q", got)
 	}
 
 	// No lang parameter: Accept-Language decides.
 	r := httptest.NewRequest(http.MethodGet, "/api/v1/media/slip?format=text", http.NoBody)
-	r.SetBasicAuth("lecteur", "pw-view")
+	r.SetBasicAuth("lecteur", "Tb.2026_pw-v13w-ok")
 	r.Header.Set("Accept-Language", "fr-FR,fr;q=0.9")
 	rec := httptest.NewRecorder()
 	mux.ServeHTTP(rec, r)
@@ -113,7 +113,7 @@ func TestMediaSlipDownloadAndLanguageNegotiation(t *testing.T) {
 func TestMediaSlipRefusesWhatItDoesNotKnow(t *testing.T) {
 	mux, _, _ := newMediaAPI(t, &stubVerifier{zone: "zone-alpha", report: blockedReport()})
 	for _, q := range []string{"?format=pdf", "?lang=de"} {
-		w := mediaCall(t, mux, http.MethodGet, "/api/v1/media/slip"+q, "lecteur", "pw-view", "")
+		w := mediaCall(t, mux, http.MethodGet, "/api/v1/media/slip"+q, "lecteur", "Tb.2026_pw-v13w-ok", "")
 		if w.Code != http.StatusBadRequest && w.Code != http.StatusUnprocessableEntity {
 			t.Errorf("GET slip%s = %d, want a validation refusal", q, w.Code)
 		}
@@ -130,7 +130,7 @@ func TestMediaSlipRefusesWhatItDoesNotKnow(t *testing.T) {
 // instance still has a medium to hand over.
 func TestMediaSlipWorksOnASourceSide(t *testing.T) {
 	mux, _, _ := newMediaAPI(t, nil)
-	w := mediaCall(t, mux, http.MethodGet, "/api/v1/media/slip?format=text&lang=en", "lecteur", "pw-view", "")
+	w := mediaCall(t, mux, http.MethodGet, "/api/v1/media/slip?format=text&lang=en", "lecteur", "Tb.2026_pw-v13w-ok", "")
 	if w.Code != http.StatusOK {
 		t.Fatalf("GET slip on a source side = %d: %s", w.Code, w.Body.String())
 	}

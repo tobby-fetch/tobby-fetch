@@ -60,7 +60,7 @@ func TestIntegrityScreenBeforeAnyVerification(t *testing.T) {
 	svc := &stubIntegrityService{}
 	mux := integrityUI(t, svc)
 
-	op := login(t, mux, "op", "pw-op")
+	op := login(t, mux, "op", "Tb.2026_pw-0p-ok")
 	body := get(t, mux, op, "/integrity", nil).Body.String()
 	for _, want := range []string{"No verification has been run", `action="/integrity/verify"`, "Verify the store"} {
 		if !strings.Contains(body, want) {
@@ -71,7 +71,7 @@ func TestIntegrityScreenBeforeAnyVerification(t *testing.T) {
 		t.Error("the screen polls with nothing running")
 	}
 
-	viewer := login(t, mux, "lecteur", "pw-view")
+	viewer := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 	body = get(t, mux, viewer, "/integrity", nil).Body.String()
 	if strings.Contains(body, `action="/integrity/verify"`) {
 		t.Error("a viewer is offered the verification")
@@ -87,7 +87,7 @@ func TestIntegrityScreenPollsOnlyWhileRunning(t *testing.T) {
 		Verification: &integrity.Report{StartedAt: time.Now(), Progress: &integrity.Progress{Stage: integrity.StageBlobs, Done: 40, Total: 100, Bytes: 4096}},
 	}}
 	mux := integrityUI(t, svc)
-	op := login(t, mux, "op", "pw-op")
+	op := login(t, mux, "op", "Tb.2026_pw-0p-ok")
 
 	body := get(t, mux, op, "/integrity", nil).Body.String()
 	for _, want := range []string{`hx-get="/integrity"`, `hx-trigger="every 2s"`, "Verification in progress", "Re-hashing blobs", "40 / 100", `value="40"`, "/tasks/tsk_verify"} {
@@ -144,7 +144,7 @@ func TestIntegrityScreenNamesEveryDefectAndReReportsTheAssurance(t *testing.T) {
 		},
 	})}
 	mux := integrityUI(t, svc)
-	c := login(t, mux, "lecteur", "pw-view")
+	c := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 
 	body := get(t, mux, c, "/integrity", nil).Body.String()
 	for _, want := range []string{
@@ -181,7 +181,7 @@ func TestIntegrityVerifyStartsOneAndRefusesASecond(t *testing.T) {
 	svc := &stubIntegrityService{afterRun: running}
 	u := newTestUIWithOptions(t, &Options{Queue: newTestQueue(t), Integrity: svc}, nil)
 	mux := mount(u)
-	c := login(t, mux, "op", "pw-op")
+	c := login(t, mux, "op", "Tb.2026_pw-0p-ok")
 
 	w := postForm(t, mux, c, "/integrity/verify", "csrf="+csrfOf(t, u, c), nil)
 	if w.Code != http.StatusOK || len(svc.starts) != 1 || !strings.HasPrefix(svc.starts[0], "op@") {
@@ -200,7 +200,7 @@ func TestIntegrityVerifyStartsOneAndRefusesASecond(t *testing.T) {
 		t.Errorf("the refusal does not name the verification in flight:\n%s", body)
 	}
 
-	viewer := login(t, mux, "lecteur", "pw-view")
+	viewer := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 	if w := postForm(t, mux, viewer, "/integrity/verify", "csrf="+csrfOf(t, u, viewer), nil); w.Code != http.StatusForbidden {
 		t.Errorf("a viewer starting a verification = %d, want 403", w.Code)
 	}
@@ -208,7 +208,7 @@ func TestIntegrityVerifyStartsOneAndRefusesASecond(t *testing.T) {
 
 func TestIntegrityScreenWithoutAServiceSaysSo(t *testing.T) {
 	mux := mount(newTestUIWithOptions(t, &Options{Queue: newTestQueue(t)}, nil))
-	c := login(t, mux, "op", "pw-op")
+	c := login(t, mux, "op", "Tb.2026_pw-0p-ok")
 	if body := get(t, mux, c, "/integrity", nil).Body.String(); !strings.Contains(body, "no task queue") {
 		t.Errorf("an instance that cannot verify does not say so:\n%s", body)
 	}

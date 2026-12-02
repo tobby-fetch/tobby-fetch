@@ -79,6 +79,10 @@
 "TBY-AUTH-019.cause": "The character `:` is reserved for federated identities, which are keyed `oidc:<subject>` and `saml:<NameID>`; a local account or token named like one would be indistinguishable from it in the audit trail."
 "TBY-AUTH-019.action": "Choose a name without `:` (for example a dash or a dot instead)."
 
+"TBY-AUTH-020.what": "The password does not meet the password policy of this instance."
+"TBY-AUTH-020.cause": "{{if .short}}It is shorter than {{.short}} characters. {{end}}{{if .long}}It is longer than {{.long}} characters. {{end}}{{if .classes}}It mixes fewer than {{.classes}} of the four character classes — lower case, upper case, digits, symbols{{if .passphrase}} — and is shorter than the {{.passphrase}} characters that exempt a passphrase from that rule{{end}}. {{end}}{{if .unique}}It uses fewer than {{.unique}} different characters. {{end}}{{if .name}}It contains the account name {{.name}}. {{end}}{{if .forbidden}}It appears in the list of forbidden passwords {{.forbidden}}. {{end}}Local accounts are a single factor: whoever holds the password holds the role."
+"TBY-AUTH-020.action": "Choose a password of at least {{.minLength}} characters that satisfies every rule above — a passphrase of several unrelated words{{if .passphrase}}, {{.passphrase}} characters or more,{{end}} is the easiest to remember — then submit again. The rules are set by the administrator under auth.password in the configuration file."
+
 "TBY-CFG-001.what": "The configuration is invalid."
 "TBY-CFG-001.cause": "{{.detail}}"
 "TBY-CFG-001.action": "Fix the reported setting (precedence: flags, then TOBBY_* environment variables, then the YAML file), check the result with `tobby config dump`, then restart."

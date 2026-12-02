@@ -189,7 +189,7 @@ func TestNetworkScreenReportsTheServedCertificate(t *testing.T) {
 	}, nil)
 	u.Now = func() time.Time { return t0 }
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	w := get(t, mux, c, "/admin/network", nil)
 	if w.Code != http.StatusOK {
@@ -227,7 +227,7 @@ func TestNetworkScreenCallsOutTheSelfSignedPosture(t *testing.T) {
 	}, nil)
 	u.Now = func() time.Time { return t0 }
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	body := get(t, mux, c, "/admin/network", nil).Body.String()
 	if !strings.Contains(body, "self-signed") {
@@ -252,7 +252,7 @@ func TestNetworkScreenRefusesWhenThereIsNowhereToPutAKey(t *testing.T) {
 	}, nil)
 	u.Now = func() time.Time { return t0 }
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	body := get(t, mux, c, "/admin/network", nil).Body.String()
 	if strings.Contains(body, `action="/admin/network/certificate"`) {
@@ -265,7 +265,7 @@ func TestNetworkScreenRefusesWhenThereIsNowhereToPutAKey(t *testing.T) {
 func TestNetworkScreenSaysPlainHTTP(t *testing.T) {
 	u := newTestUIWithOptions(t, &Options{}, nil)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 	body := get(t, mux, c, "/admin/network", nil).Body.String()
 	if !strings.Contains(body, "plain HTTP") {
 		t.Errorf("a plain-HTTP instance does not say so: %s", body)
@@ -290,7 +290,7 @@ func TestNetworkScreenWarnsOnExpiry(t *testing.T) {
 			}, nil)
 			u.Now = func() time.Time { return t0 }
 			mux := mount(u)
-			c := login(t, mux, "alexis", "pw-admin")
+			c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 			if body := get(t, mux, c, "/admin/network", nil).Body.String(); !strings.Contains(body, tc.want) {
 				t.Errorf("the screen does not warn: want %q", tc.want)
 			}
@@ -310,7 +310,7 @@ func TestNetworkCertificateReplaced(t *testing.T) {
 	}, logs)
 	u.Now = func() time.Time { return t0 }
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	newCert, newKey := certPair(t, "new.example.com", t0.Add(365*24*time.Hour))
 	w := postCertPair(t, mux, c, csrfOf(t, u, c), newCert, newKey)
@@ -354,7 +354,7 @@ func TestNetworkCertificateRefusalKeepsServing(t *testing.T) {
 	}, logs)
 	u.Now = func() time.Time { return t0 }
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	otherCert, _ := certPair(t, "other.example.com", t0.Add(24*time.Hour))
 	w := postCertPair(t, mux, c, csrfOf(t, u, c), otherCert, goodKey)
@@ -393,7 +393,7 @@ func TestNetworkCertificateRefusedWithoutFiles(t *testing.T) {
 	}, nil)
 	u.Now = func() time.Time { return t0 }
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	if w := postCertPair(t, mux, c, csrfOf(t, u, c), certPEM, nil); w.Code != http.StatusUnprocessableEntity {
 		t.Errorf("missing key upload = %d, want 422", w.Code)
@@ -409,7 +409,7 @@ func TestNetworkCertificateRefusedWithoutFiles(t *testing.T) {
 func TestNetworkScreenReachableFromTheAdminSubnav(t *testing.T) {
 	u := newTestUIWithOptions(t, &Options{}, nil)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 	for _, page := range []string{"/admin/accounts", "/admin/retriever", "/admin/network"} {
 		if !strings.Contains(get(t, mux, c, page, nil).Body.String(), `href="/admin/network"`) {
 			t.Errorf("%s does not link to /admin/network", page)

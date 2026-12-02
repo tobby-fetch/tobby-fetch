@@ -230,7 +230,7 @@ func TestPresentedNameBounded(t *testing.T) {
 	h := a.API(http.NotFoundHandler())
 	for _, name := range []string{strings.Repeat("A", 4096), "root\nforged"} {
 		r := httptest.NewRequest(http.MethodGet, "/api/v1/tasks", http.NoBody)
-		r.SetBasicAuth(name, "pw")
+		r.SetBasicAuth(name, "Tb.2026_pw-pass-ok")
 		w := httptest.NewRecorder()
 		h.ServeHTTP(w, r)
 		if w.Code != http.StatusUnauthorized {

@@ -41,7 +41,7 @@ func TestScanBanners(t *testing.T) {
 	box := &scanStateBox{}
 	u := newTestUIWithOptions(t, &Options{Scan: box.get}, nil)
 	mux := mount(u)
-	c := login(t, mux, "lecteur", "pw-view")
+	c := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 
 	box.set(&ScanState{
 		Cause:  taxonomy.New(taxonomy.CodeScannerUnavailable, taxonomy.Params{"detail": "no trivy executable on the PATH"}),
@@ -92,7 +92,7 @@ func TestScanIndicatorOnTheRetrieverScreen(t *testing.T) {
 		Database: &scan.Database{Version: "2", BuiltAt: time.Now().Add(-49 * time.Hour)}, MaxAge: 168 * time.Hour})
 	u := newTestUIWithOptions(t, &Options{Scan: box.get}, nil)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 	body := get(t, mux, c, "/admin/retriever", nil).Body.String()
 	for _, want := range []string{"data-scan-indicator", "Advisory policy", "tobby-system channel", "Database age: 2d1h", "accepted up to 7d0h"} {
 		if !strings.Contains(body, want) {
@@ -114,7 +114,7 @@ func TestScanIndicatorOnTheRetrieverScreen(t *testing.T) {
 func TestScanReportOnTheTaskDetail(t *testing.T) {
 	u, q, _ := newTestUIWithQueue(t)
 	mux := mount(u)
-	c := login(t, mux, "lecteur", "pw-view")
+	c := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 	score := 9.8
 	p := scan.Combine(&scan.Levels{InstanceMode: scan.ModeWarn, InstanceThreshold: 7, RetrieverThreshold: &score})
 	res := &scan.Result{

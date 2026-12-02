@@ -35,7 +35,7 @@ func TestRecipesScreenMarksOnlyWhatARelaxedScopeAdmitted(t *testing.T) {
 	}
 	u := newTestUIWithOptions(t, &Options{Store: st, Queue: newTestQueue(t)}, nil)
 	mux := mount(u)
-	c := login(t, mux, "lecteur", "pw-view")
+	c := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 
 	body := get(t, mux, c, "/recipes", nil).Body.String()
 	if got := markerCount(body); got != 1 {
@@ -56,7 +56,7 @@ func TestRecipesScreenMarksOnlyWhatARelaxedScopeAdmitted(t *testing.T) {
 func TestTaskDetailMarksTheItemsOfTheRelaxedRecipe(t *testing.T) {
 	u, q, _ := newTestUIWithQueue(t)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	task, err := q.Create(tasks.TypeSync, "reg.example.com/retriever.yaml", "alexis", []tasks.Item{
 		{Name: "bare@1.0.0/app", Assurance: assurance.ForUnsigned("lab")},
@@ -79,7 +79,7 @@ func TestTaskDetailMarksTheItemsOfTheRelaxedRecipe(t *testing.T) {
 func TestMediaScreenShowsTheOwnVerdictBesideTheSourceClaim(t *testing.T) {
 	u, gate := mediaUI(t)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	gate.Observe(&media.Report{
 		Verdict: media.VerdictPushable,

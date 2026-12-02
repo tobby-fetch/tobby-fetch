@@ -272,6 +272,7 @@
 "admin.account_confirm_label": "Confirmer le mot de passe"
 "admin.account_create_submit": "Créer le compte"
 "admin.account_create_note": "Le mot de passe est haché en argon2id par l'instance ; il n'est jamais stocké en clair ni réaffiché."
+"auth.pw_rules": "Au moins {{.min}} caractères{{if .classes}}, mêlant {{.classes}} classes parmi : minuscules, majuscules, chiffres, symboles{{if .passphrase}} — ou une phrase de passe de {{.passphrase}} caractères ou plus{{end}}{{end}}.{{if .noname}} Sans reprendre le nom du compte.{{end}}"
 "admin.account_delete_title": "Supprimer {{.Name}} ?"
 "admin.account_delete_text": "Le compte est supprimé et ses sessions ouvertes sont déconnectées immédiatement. Le dernier administrateur ne peut pas être supprimé."
 "admin.account_delete_submit": "Supprimer le compte"

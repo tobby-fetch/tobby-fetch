@@ -61,7 +61,7 @@ func TestPlantedSecretsNeverReachAPIResponses(t *testing.T) {
 	if err := accounts.AddAccount("root", auth.RoleAdmin, plantedSecrets["account password"], now); err != nil {
 		t.Fatal(err)
 	}
-	if err := accounts.AddAccount("lecteur", auth.RoleViewer, "pw-view", now); err != nil {
+	if err := accounts.AddAccount("lecteur", auth.RoleViewer, "Tb.2026_pw-v13w-ok", now); err != nil {
 		t.Fatal(err)
 	}
 	// The clear token secret is shown exactly once, at creation (FR-072).
@@ -142,10 +142,10 @@ func TestPlantedSecretsNeverReachAPIResponses(t *testing.T) {
 	for _, probe := range []struct{ path, user, pass string }{
 		// Viewer-reachable surfaces first: the lowest role that can read
 		// a response is the one a leak is measured against.
-		{"/api/v1/tasks", "lecteur", "pw-view"},
-		{"/api/v1/tasks/" + task.ID, "lecteur", "pw-view"},
-		{"/api/v1/content", "lecteur", "pw-view"},
-		{"/api/v1/recipes", "lecteur", "pw-view"},
+		{"/api/v1/tasks", "lecteur", "Tb.2026_pw-v13w-ok"},
+		{"/api/v1/tasks/" + task.ID, "lecteur", "Tb.2026_pw-v13w-ok"},
+		{"/api/v1/content", "lecteur", "Tb.2026_pw-v13w-ok"},
+		{"/api/v1/recipes", "lecteur", "Tb.2026_pw-v13w-ok"},
 		// Admin surfaces: configuring a secret is not being handed it back.
 		{"/api/v1/accounts", "root", plantedSecrets["account password"]},
 		{"/api/v1/tokens", "root", plantedSecrets["account password"]},

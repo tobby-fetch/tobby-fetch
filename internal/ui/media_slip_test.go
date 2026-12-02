@@ -26,7 +26,7 @@ var uiSlipNotices = map[string]string{
 func TestMediaScreenOffersTheSlipInBothFormats(t *testing.T) {
 	u, _ := mediaUI(t)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 	body := get(t, mux, c, "/media", nil).Body.String()
 	for _, want := range []string{
 		`href="/media/slip"`, `href="/media/slip?lang=fr"`,
@@ -51,7 +51,7 @@ func TestMediaSlipServesAnUnsignedDocumentInBothLanguages(t *testing.T) {
 	u, gate := mediaUI(t)
 	gate.Observe(wholeReport())
 	mux := mount(u)
-	c := login(t, mux, "lecteur", "pw-view")
+	c := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 
 	for lang, notice := range uiSlipNotices {
 		rec := get(t, mux, c, "/media/slip?lang="+lang, nil)
@@ -97,7 +97,7 @@ func TestMediaSlipServesAnUnsignedDocumentInBothLanguages(t *testing.T) {
 func TestMediaSlipFollowsTheInterfaceLanguageAndRefusesUnknownOnes(t *testing.T) {
 	u, _ := mediaUI(t)
 	mux := mount(u)
-	c := login(t, mux, "lecteur", "pw-view")
+	c := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 
 	rec := get(t, mux, c, "/media/slip", map[string]string{"Accept-Language": "fr"})
 	if !strings.Contains(rec.Body.String(), "Bordereau de transfert") {
@@ -117,7 +117,7 @@ func TestMediaSlipFollowsTheInterfaceLanguageAndRefusesUnknownOnes(t *testing.T)
 func TestMediaSlipDoesNotVerify(t *testing.T) {
 	u, gate := mediaUI(t)
 	mux := mount(u)
-	c := login(t, mux, "lecteur", "pw-view")
+	c := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 	rec := get(t, mux, c, "/media/slip?format=text&lang=en", nil)
 	if !strings.Contains(rec.Body.String(), "No verification report is held") {
 		t.Errorf("a slip drawn before any verification should say so:\n%s", rec.Body.String())

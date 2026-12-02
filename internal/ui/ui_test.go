@@ -132,10 +132,10 @@ var fixtureAccounts = sync.OnceValues(func() ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := acc.AddAccount("alexis", auth.RoleAdmin, "pw-admin", t0); err != nil {
+	if err := acc.AddAccount("alexis", auth.RoleAdmin, "Tb.2026_pw-4dm1n-ok", t0); err != nil {
 		return nil, err
 	}
-	if err := acc.AddAccount("lecteur", auth.RoleViewer, "pw-view", t0); err != nil {
+	if err := acc.AddAccount("lecteur", auth.RoleViewer, "Tb.2026_pw-v13w-ok", t0); err != nil {
 		return nil, err
 	}
 	return os.ReadFile(filepath.Join(dir, "accounts.yaml")) //nolint:gosec // G304: dir comes from os.MkdirTemp just above, not from input
@@ -254,7 +254,7 @@ func TestLoginFlow(t *testing.T) {
 	}
 
 	// Successful login reaches the dashboard with the shell.
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 	r = httptest.NewRequest(http.MethodGet, "/", http.NoBody)
 	r.AddCookie(c)
 	w = httptest.NewRecorder()
@@ -271,7 +271,7 @@ func TestLoginFlow(t *testing.T) {
 
 	// A viewer sees neither Import nor Administration in the nav, and the
 	// empty state explains the role instead of offering a dead CTA.
-	cv := login(t, mux, "lecteur", "pw-view")
+	cv := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 	r = httptest.NewRequest(http.MethodGet, "/", http.NoBody)
 	r.AddCookie(cv)
 	w = httptest.NewRecorder()
@@ -288,7 +288,7 @@ func TestLoginFlow(t *testing.T) {
 func TestLogoutRequiresCSRF(t *testing.T) {
 	u := newTestUI(t, false)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	// Without the CSRF token the mutation is refused (NFR-012).
 	r := httptest.NewRequest(http.MethodPost, "/logout", strings.NewReader(""))
@@ -345,7 +345,7 @@ func TestAuthDisabledBanner(t *testing.T) {
 func TestErrorPages(t *testing.T) {
 	u := newTestUI(t, false)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	r := httptest.NewRequest(http.MethodGet, "/nowhere", http.NoBody)
 	r.AddCookie(c)
@@ -376,7 +376,7 @@ func TestErrorPages(t *testing.T) {
 func TestLayoutShellRegressions(t *testing.T) {
 	u := newTestUI(t, false)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	w := get(t, mux, c, "/", nil)
 	body := w.Body.String()

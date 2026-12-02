@@ -32,6 +32,9 @@ import (
 type adminData struct {
 	Accounts []auth.Account
 	Tokens   []auth.Token
+	// Policy is the password policy in force, stated under the creation
+	// form (TBY-AUTH-020).
+	Policy auth.PasswordPolicy
 	// NewSecret and NewName carry the one-time display of a just-created
 	// token secret (FR-072): present only in the direct response to the
 	// creation POST, never re-renderable — the store keeps a hash only.
@@ -70,6 +73,7 @@ func (u *UI) adminScreenData(r *http.Request) *adminData {
 	if st := u.authn.Store; st != nil {
 		d.Accounts = st.Accounts()
 		d.Tokens = st.Tokens()
+		d.Policy = st.PasswordPolicy()
 		if l := st.DefaultTokenLifetime(); l > 0 {
 			d.DefaultLifetimeDays = max(1, int(l/(24*time.Hour)))
 		}
@@ -112,6 +116,10 @@ func (u *UI) adminAccountCreate(w http.ResponseWriter, r *http.Request) {
 		if errors.Is(err, auth.ErrReservedName) {
 			u.renderAccountsError(w, r, name,
 				taxonomy.New(taxonomy.CodeLocalNameReserved, taxonomy.Params{"name": name}))
+			return
+		}
+		if e, ok := auth.PolicyProblem(err); ok {
+			u.renderAccountsError(w, r, name, e)
 			return
 		}
 		u.render.Error(w, r, taxonomy.New(taxonomy.CodeInternal, nil).WithCause(err))

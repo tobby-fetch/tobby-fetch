@@ -32,8 +32,8 @@ func newIntervalAPI(t *testing.T, iv *schedule.Interval) (*http.ServeMux, *strin
 		role auth.Role
 		pass string
 	}{
-		{"root", auth.RoleAdmin, "pw-admin"},
-		{"op", auth.RoleOperator, "pw-op"},
+		{"root", auth.RoleAdmin, "Tb.2026_pw-4dm1n-ok"},
+		{"op", auth.RoleOperator, "Tb.2026_pw-0p-ok"},
 	} {
 		if err := accounts.AddAccount(a.name, a.role, a.pass, now); err != nil {
 			t.Fatal(err)
@@ -82,7 +82,7 @@ func TestRetrieverReportsTheDestinationAndInterval(t *testing.T) {
 	}
 	mux, _ := newIntervalAPI(t, iv)
 
-	w := call(t, mux, http.MethodGet, "/api/v1/retriever", "root", "pw-admin", "")
+	w := call(t, mux, http.MethodGet, "/api/v1/retriever", "root", "Tb.2026_pw-4dm1n-ok", "")
 	if w.Code != http.StatusOK {
 		t.Fatalf("retriever = %d: %s", w.Code, w.Body.String())
 	}
@@ -117,7 +117,7 @@ func TestSetIntervalPersistsAndAudits(t *testing.T) {
 	}
 	mux, logs := newIntervalAPI(t, iv)
 
-	w := call(t, mux, http.MethodPut, "/api/v1/retriever/interval", "root", "pw-admin", `{"interval":"45m"}`)
+	w := call(t, mux, http.MethodPut, "/api/v1/retriever/interval", "root", "Tb.2026_pw-4dm1n-ok", `{"interval":"45m"}`)
 	if w.Code != http.StatusOK {
 		t.Fatalf("put interval = %d: %s", w.Code, w.Body.String())
 	}
@@ -138,7 +138,7 @@ func TestSetIntervalPersistsAndAudits(t *testing.T) {
 	}
 
 	// Clearing returns to the configured value, audited the same way.
-	w = call(t, mux, http.MethodDelete, "/api/v1/retriever/interval", "root", "pw-admin", "")
+	w = call(t, mux, http.MethodDelete, "/api/v1/retriever/interval", "root", "Tb.2026_pw-4dm1n-ok", "")
 	if w.Code != http.StatusOK {
 		t.Fatalf("delete interval = %d: %s", w.Code, w.Body.String())
 	}
@@ -162,10 +162,10 @@ func TestSetIntervalRefusals(t *testing.T) {
 		status                 int
 		code                   string
 	}{
-		{"not a duration", "root", "pw-admin", `{"interval":"soon"}`, http.StatusUnprocessableEntity, "TBY-VAL-001"},
-		{"not JSON", "root", "pw-admin", `nonsense`, http.StatusUnprocessableEntity, "TBY-VAL-001"},
-		{"under the floor", "root", "pw-admin", `{"interval":"1s"}`, http.StatusUnprocessableEntity, "TBY-VAL-001"},
-		{"operator role", "op", "pw-op", `{"interval":"45m"}`, http.StatusForbidden, "TBY-AUTH-003"},
+		{"not a duration", "root", "Tb.2026_pw-4dm1n-ok", `{"interval":"soon"}`, http.StatusUnprocessableEntity, "TBY-VAL-001"},
+		{"not JSON", "root", "Tb.2026_pw-4dm1n-ok", `nonsense`, http.StatusUnprocessableEntity, "TBY-VAL-001"},
+		{"under the floor", "root", "Tb.2026_pw-4dm1n-ok", `{"interval":"1s"}`, http.StatusUnprocessableEntity, "TBY-VAL-001"},
+		{"operator role", "op", "Tb.2026_pw-0p-ok", `{"interval":"45m"}`, http.StatusForbidden, "TBY-AUTH-003"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			w := call(t, mux, http.MethodPut, "/api/v1/retriever/interval", tc.user, tc.pass, tc.body)
@@ -185,7 +185,7 @@ func TestSetIntervalRefusals(t *testing.T) {
 func TestIntervalUnavailableWithoutAScheduler(t *testing.T) {
 	mux, _ := newIntervalAPI(t, nil)
 
-	w := call(t, mux, http.MethodGet, "/api/v1/retriever", "root", "pw-admin", "")
+	w := call(t, mux, http.MethodGet, "/api/v1/retriever", "root", "Tb.2026_pw-4dm1n-ok", "")
 	if w.Code != http.StatusOK {
 		t.Fatalf("retriever = %d", w.Code)
 	}
@@ -195,7 +195,7 @@ func TestIntervalUnavailableWithoutAScheduler(t *testing.T) {
 	// "This instance has no loop" is a statement about the instance, not
 	// about the request: same code the sync trigger uses when no Retriever
 	// source is configured.
-	w = call(t, mux, http.MethodPut, "/api/v1/retriever/interval", "root", "pw-admin", `{"interval":"45m"}`)
+	w = call(t, mux, http.MethodPut, "/api/v1/retriever/interval", "root", "Tb.2026_pw-4dm1n-ok", `{"interval":"45m"}`)
 	if !strings.Contains(w.Body.String(), "TBY-CFG-001") {
 		t.Errorf("put interval = %d %s, want TBY-CFG-001", w.Code, w.Body.String())
 	}

@@ -83,6 +83,13 @@ Value syntax in the environment:
 | `auth.sessionTTL` | duration | `12h` | `TOBBY_AUTH_SESSION_TTL` | UI session lifetime. Sessions live in memory: a restart signs everyone out. |
 | `auth.session.idleTimeout` | duration | `30m` | *(file only)* | Ends a UI session after this long without user activity: navigations and actions renew it, the page's own background polls do not. Must be positive. `auth.sessionTTL` still bounds the session's whole life. Each expiry is audited as `session.expire` (R-14). |
 | `auth.tokens.defaultLifetime` | duration | *(none)* | *(file only)* | Gives API tokens created without an explicit expiry one this far in the future. Unset keeps the long-lived token. An expired token is refused with `TBY-AUTH-013` and the refusal is audited as `token.expire` (R-14). |
+| `auth.password.minLength` | int | `15` | *(file only)* | Minimum length of a local-account password, in characters. Never below `8`. See [Password policy](../../security/auth-rbac/#password-policy). |
+| `auth.password.maxLength` | int | `128` | *(file only)* | Maximum length, between `64` and `1024`. |
+| `auth.password.minCharClasses` | int | `3` | *(file only)* | How many of lower case, upper case, digits and symbols the password mixes. `0` disables the rule. |
+| `auth.password.passphraseLength` | int | `24` | *(file only)* | A password at least this long is exempt from `minCharClasses`. `0` disables the exemption; otherwise at least `minLength`. |
+| `auth.password.minUniqueChars` | int | `6` | *(file only)* | Minimum count of distinct characters. `0` disables the rule. |
+| `auth.password.rejectAccountName` | bool | `true` | *(file only)* | Refuses a password containing the account name, case-insensitively. |
+| `auth.password.forbiddenFile` | path | *(none)* | *(file only)* | A list of refused passwords, one per line (`#` comments), compared case-insensitively — typically a breached-password corpus carried into the zone. Read at startup. |
 | `auth.oidc.enabled` | bool | `false` | *(file only)* | OpenID Connect sign-in (FR-070), beside the local methods. See [Enterprise identity](../../security/enterprise-identity/). |
 | `auth.oidc.issuer` | URL | *(none)* | *(file only)* | The provider's issuer, `https://` only; discovery happens from it and nowhere else, and the tokens' `iss` must match it exactly. |
 | `auth.oidc.clientID` | string | *(none)* | *(file only)* | This instance's client identifier — the audience its ID tokens must name. |

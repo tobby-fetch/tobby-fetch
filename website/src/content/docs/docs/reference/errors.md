@@ -68,7 +68,7 @@ mode.
 
 | Domain | Codes |
 |---|---|
-| Authentication and accounts (`TBY-AUTH`) | [`TBY-AUTH-001`](#tby-auth-001) … [`TBY-AUTH-019`](#tby-auth-019) (19) |
+| Authentication and accounts (`TBY-AUTH`) | [`TBY-AUTH-001`](#tby-auth-001) … [`TBY-AUTH-020`](#tby-auth-020) (20) |
 | Configuration (`TBY-CFG`) | [`TBY-CFG-001`](#tby-cfg-001) … [`TBY-CFG-002`](#tby-cfg-002) (2) |
 | Outbound network and TLS (`TBY-NET`) | [`TBY-NET-001`](#tby-net-001) … [`TBY-NET-004`](#tby-net-004) (4) |
 | Recipe and retriever validation (`TBY-VAL`) | [`TBY-VAL-001`](#tby-val-001) (1) |
@@ -248,6 +248,14 @@ mode.
 - **Corrective action:** Choose a name without `:` (for example a dash or a dot instead).
 - **Class:** operational failure (exit 1) · **HTTP status:** 422
 - **Fixable offline:** yes · **Blocks:** the creation of that account or token
+
+### TBY-AUTH-020
+
+- **What happened:** The password does not meet the password policy of this instance.
+- **Probable cause:** It is shorter than *\<short\>* characters. It is longer than *\<long\>* characters. It mixes fewer than *\<classes\>* of the four character classes — lower case, upper case, digits, symbols — and is shorter than the *\<passphrase\>* characters that exempt a passphrase from that rule. It uses fewer than *\<unique\>* different characters. It contains the account name *\<name\>*. It appears in the list of forbidden passwords *\<forbidden\>*. Local accounts are a single factor: whoever holds the password holds the role.
+- **Corrective action:** Choose a password of at least *\<minLength\>* characters that satisfies every rule above — a passphrase of several unrelated words, *\<passphrase\>* characters or more, is the easiest to remember — then submit again. The rules are set by the administrator under auth.password in the configuration file.
+- **Class:** operational failure (exit 1) · **HTTP status:** 422
+- **Fixable offline:** yes · **Blocks:** every password change and account creation that carries it, on every surface; existing passwords keep working
 
 ## Configuration (TBY-CFG)
 

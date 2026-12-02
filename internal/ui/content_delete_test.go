@@ -47,7 +47,7 @@ func TestRepoProvenanceZone(t *testing.T) {
 	seedProvenance(t, st)
 	u := newTestUIWithOptions(t, &Options{Store: st}, nil)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	// Unit import: provenance shown, live danger action with its dialog.
 	w := get(t, mux, c, "/content/registry.k8s.io/coredns/coredns", nil)
@@ -93,7 +93,7 @@ func TestRepoProvenanceZone(t *testing.T) {
 	}
 
 	// Viewer: no danger zone at all (standard role gating).
-	cv := login(t, mux, "lecteur", "pw-view")
+	cv := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 	w = get(t, mux, cv, "/content/registry.k8s.io/coredns/coredns", nil)
 	if strings.Contains(w.Body.String(), "delete-repo-dlg") ||
 		strings.Contains(w.Body.String(), "/-/delete") {
@@ -112,10 +112,10 @@ func TestContentDeleteFlow(t *testing.T) {
 	var logs bytes.Buffer
 	u := newTestUIWithOptions(t, &Options{Store: st}, &logs)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	// Viewer: refused by role before any policy runs.
-	cv := login(t, mux, "lecteur", "pw-view")
+	cv := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 	w := postForm(t, mux, cv, "/content/registry.k8s.io/coredns/coredns/-/delete",
 		"csrf="+csrfOf(t, u, cv), nil)
 	if w.Code != http.StatusForbidden || !strings.Contains(w.Body.String(), "TBY-AUTH-003") {
@@ -208,7 +208,7 @@ func TestContentDeleteUIAPIParity(t *testing.T) {
 	seedProvenance(t, st)
 	u := newTestUIWithOptions(t, &Options{Store: st}, nil)
 	uiMux := mount(u)
-	c := login(t, uiMux, "alexis", "pw-admin")
+	c := login(t, uiMux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	restAPI := api.New(u.authn, slog.New(slog.DiscardHandler))
 	api.RegisterRecipes(restAPI, &api.RecipeOptions{Store: st})
@@ -224,19 +224,19 @@ func TestContentDeleteUIAPIParity(t *testing.T) {
 	}
 
 	// Same policy refusal as the screen on recipe-managed content.
-	w := del("/api/v1/content/docker.io/bitnami/wordpress", "alexis", "pw-admin")
+	w := del("/api/v1/content/docker.io/bitnami/wordpress", "alexis", "Tb.2026_pw-4dm1n-ok")
 	if w.Code != http.StatusForbidden || !strings.Contains(w.Body.String(), "TBY-POL-002") {
 		t.Errorf("api recipe-managed delete: code=%d, want 403 TBY-POL-002", w.Code)
 	}
 
 	// Same role gate: a viewer is refused.
-	w = del("/api/v1/content/registry.k8s.io/coredns/coredns", "lecteur", "pw-view")
+	w = del("/api/v1/content/registry.k8s.io/coredns/coredns", "lecteur", "Tb.2026_pw-v13w-ok")
 	if w.Code != http.StatusForbidden || !strings.Contains(w.Body.String(), "TBY-AUTH-003") {
 		t.Errorf("api viewer delete: code=%d, want 403 TBY-AUTH-003", w.Code)
 	}
 
 	// A successful API removal (204) is visible on the screen (404).
-	w = del("/api/v1/content/registry.k8s.io/coredns/coredns", "alexis", "pw-admin")
+	w = del("/api/v1/content/registry.k8s.io/coredns/coredns", "alexis", "Tb.2026_pw-4dm1n-ok")
 	if w.Code != http.StatusNoContent {
 		t.Fatalf("api delete = %d: %s", w.Code, w.Body.String())
 	}
@@ -254,7 +254,7 @@ func TestRecipesUIAPIParity(t *testing.T) {
 	seedRecipeRecords(t, st)
 	u := newTestUIWithOptions(t, &Options{Store: st}, nil)
 	uiMux := mount(u)
-	c := login(t, uiMux, "lecteur", "pw-view")
+	c := login(t, uiMux, "lecteur", "Tb.2026_pw-v13w-ok")
 
 	restAPI := api.New(u.authn, slog.New(slog.DiscardHandler))
 	api.RegisterRecipes(restAPI, &api.RecipeOptions{Store: st})
@@ -262,7 +262,7 @@ func TestRecipesUIAPIParity(t *testing.T) {
 	apiMux.Handle("/api/v1/", restAPI.Handler())
 
 	r := httptest.NewRequest(http.MethodGet, "/api/v1/recipes", http.NoBody)
-	r.SetBasicAuth("lecteur", "pw-view")
+	r.SetBasicAuth("lecteur", "Tb.2026_pw-v13w-ok")
 	wAPI := httptest.NewRecorder()
 	apiMux.ServeHTTP(wAPI, r)
 	if wAPI.Code != http.StatusOK {
@@ -285,7 +285,7 @@ func TestRecipesUIAPIParity(t *testing.T) {
 	}
 
 	r = httptest.NewRequest(http.MethodGet, "/api/v1/recipes/wordpress/mapping", http.NoBody)
-	r.SetBasicAuth("lecteur", "pw-view")
+	r.SetBasicAuth("lecteur", "Tb.2026_pw-v13w-ok")
 	wAPI = httptest.NewRecorder()
 	apiMux.ServeHTTP(wAPI, r)
 	mapUI := get(t, uiMux, c, "/recipes/wordpress/mapping", nil).Body.String()

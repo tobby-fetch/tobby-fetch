@@ -179,7 +179,7 @@ func copyTree(t *testing.T, src, dst string, skip ...string) {
 func TestBackupAndRebuildGivesTheSameInstance(t *testing.T) {
 	const (
 		zone     = "zone-rebuild"
-		password = "rebuild-test-password"
+		password = "Tb.2026_r3bu1ld-t3st-p4ssw0rd-ok"
 	)
 	// --- The original instance ------------------------------------------
 	root := t.TempDir()

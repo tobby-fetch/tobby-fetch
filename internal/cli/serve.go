@@ -195,6 +195,19 @@ func runServe(ctx context.Context, cfg *config.Config) error {
 	}
 	if accounts != nil {
 		accounts.SetDefaultTokenLifetime(time.Duration(cfg.Auth.Tokens.DefaultLifetime))
+		pwPolicy, err := cfg.Auth.Password.PasswordPolicy()
+		if err != nil {
+			return taxonomy.New(taxonomy.CodeConfigInvalid, taxonomy.Params{"detail": err.Error()}).WithCause(err)
+		}
+		accounts.SetPasswordPolicy(pwPolicy)
+		// A policy lowered below the secure default is announced at startup
+		// like every other removed safety (FR-075): never silent.
+		if weaker := pwPolicy.WeakerThanDefault(); len(weaker) > 0 {
+			logger.LogAttrs(ctx, slog.LevelWarn, "password policy below the secure default",
+				slog.String("settings", strings.Join(weaker, ", ")),
+				slog.String("effect", "new local-account passwords are held to weaker rules; existing passwords are unchanged"),
+				slog.String("requirement", "FR-075"))
+		}
 	}
 	// Session expiry (R-14, FR-072 amendment): the idle bound on top of the
 	// absolute lifetime, and one audit record plus one metric increment

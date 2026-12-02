@@ -71,7 +71,7 @@ avec chaque commande, le contrat `--output json` et le mode non interactif.
 
 | Domaine | Codes |
 |---|---|
-| Authentification et comptes (`TBY-AUTH`) | [`TBY-AUTH-001`](#tby-auth-001) … [`TBY-AUTH-019`](#tby-auth-019) (19) |
+| Authentification et comptes (`TBY-AUTH`) | [`TBY-AUTH-001`](#tby-auth-001) … [`TBY-AUTH-020`](#tby-auth-020) (20) |
 | Configuration (`TBY-CFG`) | [`TBY-CFG-001`](#tby-cfg-001) … [`TBY-CFG-002`](#tby-cfg-002) (2) |
 | Réseau sortant et TLS (`TBY-NET`) | [`TBY-NET-001`](#tby-net-001) … [`TBY-NET-004`](#tby-net-004) (4) |
 | Validation des recipes et retrievers (`TBY-VAL`) | [`TBY-VAL-001`](#tby-val-001) (1) |
@@ -251,6 +251,14 @@ avec chaque commande, le contrat `--output json` et le mode non interactif.
 - **Action corrective :** Choisissez un nom sans « : » (par exemple un tiret ou un point à la place).
 - **Classe :** échec opérationnel (sortie 1) · **Statut HTTP :** 422
 - **Remédiable hors-ligne :** oui · **Bloque :** la création de ce compte ou de ce token
+
+### TBY-AUTH-020
+
+- **Ce qui s'est passé :** Le mot de passe ne respecte pas la politique de mots de passe de cette instance.
+- **Cause probable :** Il compte moins de *\<short\>* caractères. Il compte plus de *\<long\>* caractères. Il mélange moins de *\<classes\>* des quatre classes de caractères — minuscules, majuscules, chiffres, symboles — et reste sous les *\<passphrase\>* caractères qui dispensent une phrase de passe de cette règle. Il utilise moins de *\<unique\>* caractères différents. Il contient le nom du compte *\<name\>*. Il figure dans la liste de mots de passe interdits *\<forbidden\>*. Un compte local est un facteur unique : qui détient le mot de passe détient le rôle.
+- **Action corrective :** Choisissez un mot de passe d'au moins *\<minLength\>* caractères qui respecte chacune des règles ci-dessus — une phrase de passe de plusieurs mots sans lien, de *\<passphrase\>* caractères ou plus, est la plus facile à retenir — puis soumettez à nouveau. Les règles sont fixées par l'administrateur sous auth.password dans le fichier de configuration.
+- **Classe :** échec opérationnel (sortie 1) · **Statut HTTP :** 422
+- **Remédiable hors-ligne :** oui · **Bloque :** tout changement de mot de passe et toute création de compte qui le portent, sur toutes les surfaces ; les mots de passe existants restent valides
 
 ## Configuration (TBY-CFG)
 

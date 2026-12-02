@@ -59,7 +59,7 @@ func TestQuickstartFullDialogue(t *testing.T) {
 	// Answers: storage (default), state (default), mode, account name
 	// (default), password (the --password-stdin line), config path
 	// (default), start now (default: no).
-	out, err := scriptQuickstart(t, "\n\nmirror\n\npw-quick\n\n\n", "--password-stdin")
+	out, err := scriptQuickstart(t, "\n\nmirror\n\nTb.2026_pw-qu1ck-ok\n\n\n", "--password-stdin")
 	if err != nil {
 		t.Fatalf("quickstart: %v\n%s", err, out)
 	}
@@ -88,7 +88,7 @@ func TestQuickstartFullDialogue(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	account, ok := store.VerifyPassword("admin", "pw-quick", time.Now())
+	account, ok := store.VerifyPassword("admin", "Tb.2026_pw-qu1ck-ok", time.Now())
 	if !ok || account.Role != auth.RoleAdmin {
 		t.Errorf("admin account verify = (%v, %t), want role admin", account.Role, ok)
 	}
@@ -112,7 +112,7 @@ func TestQuickstartFlagsSkipQuestions(t *testing.T) {
 	cfgPath := filepath.Join(dir, "tobby.yaml")
 
 	// Remaining questions: account name, password line, start now.
-	out, err := scriptQuickstart(t, "chief\npw-flags\nn\n",
+	out, err := scriptQuickstart(t, "chief\nTb.2026_pw-fl4gs-ok\nn\n",
 		"--mode", "passthrough", "--storage-root", storage, "--state-root", state,
 		"--config", cfgPath, "--password-stdin")
 	if err != nil {
@@ -135,7 +135,7 @@ func TestQuickstartFlagsSkipQuestions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, ok := store.VerifyPassword("chief", "pw-flags", time.Now()); !ok {
+	if _, ok := store.VerifyPassword("chief", "Tb.2026_pw-fl4gs-ok", time.Now()); !ok {
 		t.Error("account from the dialogue answers does not verify")
 	}
 }
@@ -179,7 +179,7 @@ func TestQuickstartNeverOverwritesConfig(t *testing.T) {
 
 	// The overwrite question defaults to no: an empty answer keeps the
 	// file. Dialogue: account name (default), password, overwrite (empty).
-	out, err := scriptQuickstart(t, "\npw-quick\n\n", append(base, "--password-stdin")...)
+	out, err := scriptQuickstart(t, "\nTb.2026_pw-qu1ck-ok\n\n", append(base, "--password-stdin")...)
 	if err == nil || !strings.Contains(err.Error(), "not overwriting") {
 		t.Fatalf("overwrite on default answer = %v, want refusal\n%s", err, out)
 	}
@@ -240,7 +240,7 @@ func TestQuickstartSkipsExistingAccounts(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := seed.AddAccount("keeper", auth.RoleAdmin, "pw-keeper", time.Now()); err != nil {
+	if err := seed.AddAccount("keeper", auth.RoleAdmin, "Tb.2026_pw-k33p3r-ok", time.Now()); err != nil {
 		t.Fatal(err)
 	}
 

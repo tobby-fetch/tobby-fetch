@@ -261,6 +261,7 @@ func defaultMilestone6(cfg *Config) {
 		Timeout:        Duration(DefaultScanTimeout),
 	}
 	cfg.Auth.Session = AuthSession{IdleTimeout: Duration(DefaultSessionIdle)}
+	cfg.Auth.Password = defaultAuthPassword()
 	cfg.Auth.OIDC.GroupsClaim = defaultOIDCGroupsClaim
 	cfg.Auth.SAML.ClockSkew = Duration(DefaultSAMLClockSkew)
 }
@@ -353,6 +354,7 @@ func (c *Config) validateAuthMilestone6() []error {
 	if a.Tokens.DefaultLifetime < 0 {
 		errs = append(errs, errors.New("auth.tokens.defaultLifetime must not be negative: use 0 for tokens without expiry"))
 	}
+	errs = append(errs, a.Password.validate()...)
 	if a.OIDC.Enabled {
 		errs = append(errs, a.OIDC.validate()...)
 	}

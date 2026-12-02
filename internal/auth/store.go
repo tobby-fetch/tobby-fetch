@@ -48,6 +48,10 @@ type Store struct {
 	verified []verifiedCred
 	// defaultLifetime is auth.tokens.defaultLifetime (R-14). Guarded by mu.
 	defaultLifetime time.Duration
+	// policy is auth.password: the rules every new password meets
+	// (FR-075). Secure by default from Open on — a caller that never
+	// configures it still refuses weak passwords. Guarded by mu.
+	policy PasswordPolicy
 }
 
 // Success caching for password verification.
@@ -142,7 +146,7 @@ func Open(stateRoot string) (*Store, error) {
 	if err := secretfile.MkdirAll(stateRoot); err != nil {
 		return nil, fmt.Errorf("auth: creating state directory: %w", err)
 	}
-	s := &Store{path: filepath.Join(stateRoot, accountsFile), data: fileSchema{Version: 1}}
+	s := &Store{path: filepath.Join(stateRoot, accountsFile), data: fileSchema{Version: 1}, policy: DefaultPasswordPolicy()}
 	raw, err := os.ReadFile(s.path)
 	switch {
 	case errors.Is(err, os.ErrNotExist):
@@ -228,6 +232,15 @@ func (s *Store) AddAccount(name string, role Role, password string, now time.Tim
 	if err := CheckLocalName(name); err != nil {
 		return err
 	}
+	// A taken name is reported before the password is judged: fixing a
+	// password for an account that cannot be created is wasted effort.
+	// The check is repeated under the lock below, after the hash.
+	if _, ok := s.Account(name); ok {
+		return fmt.Errorf("auth: account %q: %w", name, ErrExists)
+	}
+	if err := s.checkPassword(name, password); err != nil {
+		return err
+	}
 	hash, err := hashPassword(password)
 	if err != nil {
 		return err
@@ -296,7 +309,11 @@ func (s *Store) SetRole(name string, role Role) error {
 }
 
 // SetPassword replaces name's password hash.
+// The new password must meet the password policy (ErrPasswordPolicy).
 func (s *Store) SetPassword(name, password string, _ time.Time) error {
+	if err := s.checkPassword(name, password); err != nil {
+		return err
+	}
 	hash, err := hashPassword(password)
 	if err != nil {
 		return err
@@ -428,6 +445,30 @@ const tokenPrefix = "tby_"
 // token could never authorize anything, and creating it is a mistake the
 // caller must hear about (R-14).
 var ErrExpiryPast = errors.New("token expiry is not in the future")
+
+// SetPasswordPolicy sets auth.password, the rules AddAccount and
+// SetPassword enforce. Existing hashes are untouched: the policy applies
+// when a password is set.
+func (s *Store) SetPasswordPolicy(p PasswordPolicy) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.policy = p
+}
+
+// PasswordPolicy reports the policy in force, for the forms that state it.
+func (s *Store) PasswordPolicy() PasswordPolicy {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.policy
+}
+
+// checkPassword applies the policy in force to a new password for name.
+func (s *Store) checkPassword(name, password string) error {
+	s.mu.Lock()
+	p := s.policy
+	s.mu.Unlock()
+	return p.Check(name, password)
+}
 
 // SetDefaultTokenLifetime sets auth.tokens.defaultLifetime (FR-072
 // amendment, R-14): tokens created without an explicit expiry get one

@@ -103,7 +103,7 @@ func TestSecurityHeadersOnEveryRoute(t *testing.T) {
 	h := srv.Handler()
 
 	// A session, through the real sign-in form.
-	lr := httptest.NewRequest(http.MethodPost, "/login", strings.NewReader("username=admin&password=test-password&next=%2F"))
+	lr := httptest.NewRequest(http.MethodPost, "/login", strings.NewReader("username=admin&password=Tb.2026_t3st-p4ssw0rd-ok&next=%2F"))
 	lr.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	lw := httptest.NewRecorder()
 	h.ServeHTTP(lw, lr)
@@ -123,7 +123,7 @@ func TestSecurityHeadersOnEveryRoute(t *testing.T) {
 		case "cookie":
 			r.AddCookie(session)
 		case "basic":
-			r.SetBasicAuth("admin", "test-password")
+			r.SetBasicAuth("admin", "Tb.2026_t3st-p4ssw0rd-ok")
 		}
 		w := httptest.NewRecorder()
 		h.ServeHTTP(w, r)

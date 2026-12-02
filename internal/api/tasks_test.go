@@ -82,10 +82,10 @@ func newTasksAPI(t *testing.T) (*http.ServeMux, *tasks.Queue, string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := accounts.AddAccount("lecteur", auth.RoleViewer, "pw-view", time.Now()); err != nil {
+	if err := accounts.AddAccount("lecteur", auth.RoleViewer, "Tb.2026_pw-v13w-ok", time.Now()); err != nil {
 		t.Fatal(err)
 	}
-	if err := accounts.AddAccount("op", auth.RoleOperator, "pw-op", time.Now()); err != nil {
+	if err := accounts.AddAccount("op", auth.RoleOperator, "Tb.2026_pw-0p-ok", time.Now()); err != nil {
 		t.Fatal(err)
 	}
 	authn := &auth.Authenticator{
@@ -155,18 +155,18 @@ func TestInspectEndpoint(t *testing.T) {
 	mux, _, ref := newTasksAPI(t)
 
 	// Reads of the inspection are operator-gated like the screen.
-	w := call(t, mux, http.MethodGet, "/api/v1/import/inspect?ref="+url.QueryEscape(ref), "lecteur", "pw-view", "")
+	w := call(t, mux, http.MethodGet, "/api/v1/import/inspect?ref="+url.QueryEscape(ref), "lecteur", "Tb.2026_pw-v13w-ok", "")
 	if w.Code != http.StatusForbidden || !strings.Contains(w.Body.String(), "TBY-AUTH-003") {
 		t.Errorf("viewer inspect = %d, want taxonomized 403", w.Code)
 	}
 
 	// Missing reference: 400 problem document.
-	w = call(t, mux, http.MethodGet, "/api/v1/import/inspect", "op", "pw-op", "")
+	w = call(t, mux, http.MethodGet, "/api/v1/import/inspect", "op", "Tb.2026_pw-0p-ok", "")
 	if w.Code != http.StatusBadRequest || !strings.Contains(w.Body.String(), "TBY-REG-001") {
 		t.Errorf("missing ref = %d, want TBY-REG-001", w.Code)
 	}
 
-	w = call(t, mux, http.MethodGet, "/api/v1/import/inspect?ref="+url.QueryEscape(ref), "op", "pw-op", "")
+	w = call(t, mux, http.MethodGet, "/api/v1/import/inspect?ref="+url.QueryEscape(ref), "op", "Tb.2026_pw-0p-ok", "")
 	if w.Code != http.StatusOK {
 		t.Fatalf("inspect = %d: %s", w.Code, w.Body.String())
 	}
@@ -192,20 +192,20 @@ func TestInspectEndpoint(t *testing.T) {
 func TestImportCreateEndpoint(t *testing.T) {
 	mux, q, ref := newTasksAPI(t)
 
-	w := call(t, mux, http.MethodPost, "/api/v1/import", "lecteur", "pw-view",
+	w := call(t, mux, http.MethodPost, "/api/v1/import", "lecteur", "Tb.2026_pw-v13w-ok",
 		`{"reference":"`+ref+`","platforms":[{"name":"linux/amd64","digest":"sha256:00"}]}`)
 	if w.Code != http.StatusForbidden {
 		t.Errorf("viewer create = %d, want 403", w.Code)
 	}
 
 	for _, body := range []string{"{not json", `{"reference":"","platforms":[]}`, `{"reference":"` + ref + `","platforms":[]}`} {
-		w = call(t, mux, http.MethodPost, "/api/v1/import", "op", "pw-op", body)
+		w = call(t, mux, http.MethodPost, "/api/v1/import", "op", "Tb.2026_pw-0p-ok", body)
 		if w.Code != http.StatusBadRequest {
 			t.Errorf("body %q = %d, want 400", body, w.Code)
 		}
 	}
 
-	w = call(t, mux, http.MethodPost, "/api/v1/import", "op", "pw-op",
+	w = call(t, mux, http.MethodPost, "/api/v1/import", "op", "Tb.2026_pw-0p-ok",
 		`{"reference":"`+ref+`","platforms":[{"name":"linux/amd64","digest":"sha256:0011"},{"name":"linux/arm64","digest":"sha256:2233"}]}`)
 	if w.Code != http.StatusCreated {
 		t.Fatalf("create = %d: %s", w.Code, w.Body.String())
@@ -237,7 +237,7 @@ func TestImportCreateEndpoint(t *testing.T) {
 func TestImportCreateVendorFlag(t *testing.T) {
 	mux, q, ref := newTasksAPI(t)
 
-	w := call(t, mux, http.MethodPost, "/api/v1/import", "op", "pw-op",
+	w := call(t, mux, http.MethodPost, "/api/v1/import", "op", "Tb.2026_pw-0p-ok",
 		`{"reference":"`+ref+`","vendorDependencies":true,"platforms":[{"name":"artifact","digest":"sha256:0011"}]}`)
 	if w.Code != http.StatusCreated {
 		t.Fatalf("create = %d: %s", w.Code, w.Body.String())
@@ -260,7 +260,7 @@ func TestImportCreateVendorFlag(t *testing.T) {
 	}
 
 	// Without the field: default off (TBY-CHT-001 keeps refusing).
-	w = call(t, mux, http.MethodPost, "/api/v1/import", "op", "pw-op",
+	w = call(t, mux, http.MethodPost, "/api/v1/import", "op", "Tb.2026_pw-0p-ok",
 		`{"reference":"`+ref+`","platforms":[{"name":"artifact","digest":"sha256:2233"}]}`)
 	if w.Code != http.StatusCreated {
 		t.Fatalf("default create = %d: %s", w.Code, w.Body.String())
@@ -294,7 +294,7 @@ func TestTasksEndpoints(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	w := call(t, mux, http.MethodGet, "/api/v1/tasks", "lecteur", "pw-view", "")
+	w := call(t, mux, http.MethodGet, "/api/v1/tasks", "lecteur", "Tb.2026_pw-v13w-ok", "")
 	if w.Code != http.StatusOK {
 		t.Fatalf("list = %d: %s", w.Code, w.Body.String())
 	}
@@ -320,14 +320,14 @@ func TestTasksEndpoints(t *testing.T) {
 	}
 
 	// Same filters as the screen (FR-061).
-	w = call(t, mux, http.MethodGet, "/api/v1/tasks?q=redis&status=pending&type=unit-import", "lecteur", "pw-view", "")
+	w = call(t, mux, http.MethodGet, "/api/v1/tasks?q=redis&status=pending&type=unit-import", "lecteur", "Tb.2026_pw-v13w-ok", "")
 	if err := json.Unmarshal(w.Body.Bytes(), &resp); err != nil {
 		t.Fatal(err)
 	}
 	if len(resp.Tasks) != 1 || resp.Tasks[0].ID != t1.ID {
 		t.Errorf("filtered = %+v", resp.Tasks)
 	}
-	w = call(t, mux, http.MethodGet, "/api/v1/tasks?status=done", "lecteur", "pw-view", "")
+	w = call(t, mux, http.MethodGet, "/api/v1/tasks?status=done", "lecteur", "Tb.2026_pw-v13w-ok", "")
 	if err := json.Unmarshal(w.Body.Bytes(), &resp); err != nil {
 		t.Fatal(err)
 	}
@@ -335,11 +335,11 @@ func TestTasksEndpoints(t *testing.T) {
 		t.Errorf("status=done leaks pending tasks: %+v", resp.Tasks)
 	}
 
-	w = call(t, mux, http.MethodGet, "/api/v1/tasks/"+t1.ID, "lecteur", "pw-view", "")
+	w = call(t, mux, http.MethodGet, "/api/v1/tasks/"+t1.ID, "lecteur", "Tb.2026_pw-v13w-ok", "")
 	if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), t1.ID) {
 		t.Errorf("detail = %d", w.Code)
 	}
-	w = call(t, mux, http.MethodGet, "/api/v1/tasks/tsk_ghost", "lecteur", "pw-view", "")
+	w = call(t, mux, http.MethodGet, "/api/v1/tasks/tsk_ghost", "lecteur", "Tb.2026_pw-v13w-ok", "")
 	if w.Code != http.StatusNotFound || !strings.Contains(w.Body.String(), "TBY-TSK-001") {
 		t.Errorf("unknown task = %d, want problem TBY-TSK-001", w.Code)
 	}
@@ -366,7 +366,7 @@ func TestTasksListPagination(t *testing.T) {
 		TotalPages int `json:"totalPages"`
 		Total      int `json:"total"`
 	}
-	w := call(t, mux, http.MethodGet, "/api/v1/tasks", "lecteur", "pw-view", "")
+	w := call(t, mux, http.MethodGet, "/api/v1/tasks", "lecteur", "Tb.2026_pw-v13w-ok", "")
 	if w.Code != http.StatusOK {
 		t.Fatalf("list = %d: %s", w.Code, w.Body.String())
 	}
@@ -378,7 +378,7 @@ func TestTasksListPagination(t *testing.T) {
 			len(resp.Tasks), resp.Page, resp.TotalPages, resp.Total)
 	}
 
-	w = call(t, mux, http.MethodGet, "/api/v1/tasks?page=2", "lecteur", "pw-view", "")
+	w = call(t, mux, http.MethodGet, "/api/v1/tasks?page=2", "lecteur", "Tb.2026_pw-v13w-ok", "")
 	if err := json.Unmarshal(w.Body.Bytes(), &resp); err != nil {
 		t.Fatal(err)
 	}
@@ -386,7 +386,7 @@ func TestTasksListPagination(t *testing.T) {
 		t.Errorf("page 2 = %d tasks, page=%d total=%d", len(resp.Tasks), resp.Page, resp.Total)
 	}
 
-	w = call(t, mux, http.MethodGet, "/api/v1/tasks?page=9", "lecteur", "pw-view", "")
+	w = call(t, mux, http.MethodGet, "/api/v1/tasks?page=9", "lecteur", "Tb.2026_pw-v13w-ok", "")
 	if w.Code != http.StatusOK {
 		t.Fatalf("out-of-range page = %d, want 200 with an empty window", w.Code)
 	}
@@ -408,7 +408,7 @@ func TestTaskLogsEndpoint(t *testing.T) {
 	q.Start(ctx)
 
 	// Pin the digests through the mirror's own inspection.
-	w := call(t, mux, http.MethodGet, "/api/v1/import/inspect?ref="+url.QueryEscape(ref), "op", "pw-op", "")
+	w := call(t, mux, http.MethodGet, "/api/v1/import/inspect?ref="+url.QueryEscape(ref), "op", "Tb.2026_pw-0p-ok", "")
 	var rep inspectResp
 	if err := json.Unmarshal(w.Body.Bytes(), &rep); err != nil {
 		t.Fatal(err)
@@ -417,7 +417,7 @@ func TestTaskLogsEndpoint(t *testing.T) {
 	for _, p := range rep.Platforms {
 		platforms = append(platforms, `{"name":"`+p.Name+`","digest":"`+p.Digest+`"}`)
 	}
-	w = call(t, mux, http.MethodPost, "/api/v1/import", "op", "pw-op",
+	w = call(t, mux, http.MethodPost, "/api/v1/import", "op", "Tb.2026_pw-0p-ok",
 		`{"reference":"`+ref+`","platforms":[`+strings.Join(platforms, ",")+`]}`)
 	if w.Code != http.StatusCreated {
 		t.Fatalf("create = %d: %s", w.Code, w.Body.String())
@@ -437,7 +437,7 @@ func TestTaskLogsEndpoint(t *testing.T) {
 	}
 
 	// Raw download: text/plain attachment named with task and run ids.
-	w = call(t, mux, http.MethodGet, "/api/v1/tasks/"+task.ID+"/logs?format=raw", "lecteur", "pw-view", "")
+	w = call(t, mux, http.MethodGet, "/api/v1/tasks/"+task.ID+"/logs?format=raw", "lecteur", "Tb.2026_pw-v13w-ok", "")
 	if w.Code != http.StatusOK {
 		t.Fatalf("raw logs = %d", w.Code)
 	}
@@ -454,7 +454,7 @@ func TestTaskLogsEndpoint(t *testing.T) {
 	rawLen := w.Body.Len()
 
 	// Incremental cursor: full read then an empty tail at the cursor.
-	w = call(t, mux, http.MethodGet, "/api/v1/tasks/"+task.ID+"/logs?after=0", "lecteur", "pw-view", "")
+	w = call(t, mux, http.MethodGet, "/api/v1/tasks/"+task.ID+"/logs?after=0", "lecteur", "Tb.2026_pw-v13w-ok", "")
 	var chunk struct {
 		Chunk string `json:"chunk"`
 		Next  int64  `json:"next"`
@@ -467,7 +467,7 @@ func TestTaskLogsEndpoint(t *testing.T) {
 	}
 	w = call(t, mux, http.MethodGet,
 		"/api/v1/tasks/"+task.ID+"/logs?after="+strconv.FormatInt(chunk.Next, 10),
-		"lecteur", "pw-view", "")
+		"lecteur", "Tb.2026_pw-v13w-ok", "")
 	if err := json.Unmarshal(w.Body.Bytes(), &chunk); err != nil {
 		t.Fatal(err)
 	}

@@ -208,6 +208,10 @@ codes:
     offline: "oui"
     blocks: "la création de ce compte ou de ce token"
 
+  TBY-AUTH-020:
+    offline: "oui"
+    blocks: "tout changement de mot de passe et toute création de compte qui le portent, sur toutes les surfaces ; les mots de passe existants restent valides"
+
   TBY-CFG-001:
     offline: "oui"
     blocks: "toute l'instance (refus de démarrage) ou la commande qui a chargé la configuration"

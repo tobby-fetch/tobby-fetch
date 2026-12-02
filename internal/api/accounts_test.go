@@ -25,10 +25,10 @@ func newAccountsAPI(t *testing.T) (*http.ServeMux, *auth.Store, *auth.Authentica
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := accounts.AddAccount("alexis", auth.RoleAdmin, "pw-admin", time.Now()); err != nil {
+	if err := accounts.AddAccount("alexis", auth.RoleAdmin, "Tb.2026_pw-4dm1n-ok", time.Now()); err != nil {
 		t.Fatal(err)
 	}
-	if err := accounts.AddAccount("lecteur", auth.RoleViewer, "pw-view", time.Now()); err != nil {
+	if err := accounts.AddAccount("lecteur", auth.RoleViewer, "Tb.2026_pw-v13w-ok", time.Now()); err != nil {
 		t.Fatal(err)
 	}
 	authn := &auth.Authenticator{
@@ -52,7 +52,7 @@ func adminDo(t *testing.T, mux *http.ServeMux, method, target, body string) *htt
 		r = httptest.NewRequest(method, target, strings.NewReader(body))
 		r.Header.Set("Content-Type", "application/json")
 	}
-	r.SetBasicAuth("alexis", "pw-admin")
+	r.SetBasicAuth("alexis", "Tb.2026_pw-4dm1n-ok")
 	w := httptest.NewRecorder()
 	mux.ServeHTTP(w, r)
 	return w
@@ -65,7 +65,7 @@ func TestAccountsEndpointAdminOnly(t *testing.T) {
 
 	for _, target := range []string{"/api/v1/accounts", "/api/v1/tokens"} {
 		r := httptest.NewRequest(http.MethodGet, target, http.NoBody)
-		r.SetBasicAuth("lecteur", "pw-view")
+		r.SetBasicAuth("lecteur", "Tb.2026_pw-v13w-ok")
 		w := httptest.NewRecorder()
 		mux.ServeHTTP(w, r)
 		if w.Code != http.StatusForbidden || !strings.Contains(w.Body.String(), "TBY-AUTH-003") {
@@ -162,11 +162,11 @@ func TestTokenLifecycle(t *testing.T) {
 }
 
 // viewerChange posts a password-change body as the viewer account.
-func viewerChange(t *testing.T, mux *http.ServeMux, pass, body string) *httptest.ResponseRecorder {
+func viewerChange(t *testing.T, mux *http.ServeMux, body string) *httptest.ResponseRecorder {
 	t.Helper()
 	r := httptest.NewRequest(http.MethodPost, "/api/v1/account/password", strings.NewReader(body))
 	r.Header.Set("Content-Type", "application/json")
-	r.SetBasicAuth("lecteur", pass)
+	r.SetBasicAuth("lecteur", "Tb.2026_pw-v13w-ok")
 	w := httptest.NewRecorder()
 	mux.ServeHTTP(w, r)
 	return w
@@ -189,7 +189,7 @@ func TestPasswordChangeEndpoint(t *testing.T) {
 	}
 
 	// Wrong current password: 422 with the dedicated code, no change.
-	w = viewerChange(t, mux, "pw-view", `{"current":"nope","new":"pw-2"}`)
+	w = viewerChange(t, mux, `{"current":"nope","new":"Tb.2026_pw-2-ok"}`)
 	if w.Code != http.StatusUnprocessableEntity || !strings.Contains(w.Body.String(), "TBY-AUTH-006") {
 		t.Errorf("wrong current = %d, want taxonomized 422; body=%s", w.Code, w.Body.String())
 	}
@@ -199,15 +199,15 @@ func TestPasswordChangeEndpoint(t *testing.T) {
 
 	// Invalid new password: empty or identical to the current one.
 	for name, body := range map[string]string{
-		"empty":     `{"current":"pw-view","new":""}`,
-		"identical": `{"current":"pw-view","new":"pw-view"}`,
+		"empty":     `{"current":"Tb.2026_pw-v13w-ok","new":""}`,
+		"identical": `{"current":"Tb.2026_pw-v13w-ok","new":"Tb.2026_pw-v13w-ok"}`,
 	} {
-		w = viewerChange(t, mux, "pw-view", body)
+		w = viewerChange(t, mux, body)
 		if w.Code != http.StatusUnprocessableEntity || !strings.Contains(w.Body.String(), "TBY-AUTH-007") {
 			t.Errorf("%s new = %d, want taxonomized 422 TBY-AUTH-007", name, w.Code)
 		}
 	}
-	if _, ok := store.VerifyPassword("lecteur", "pw-view", time.Now()); !ok {
+	if _, ok := store.VerifyPassword("lecteur", "Tb.2026_pw-v13w-ok", time.Now()); !ok {
 		t.Fatal("password changed despite the refusals")
 	}
 
@@ -215,14 +215,14 @@ func TestPasswordChangeEndpoint(t *testing.T) {
 	// UI session of the account is closed (the API caller holds none).
 	sess := authn.Sessions.Create("lecteur", auth.RoleViewer, time.Now())
 	foreign := authn.Sessions.Create("alexis", auth.RoleAdmin, time.Now())
-	w = viewerChange(t, mux, "pw-view", `{"current":"pw-view","new":"pw-2"}`)
+	w = viewerChange(t, mux, `{"current":"Tb.2026_pw-v13w-ok","new":"Tb.2026_pw-2-ok"}`)
 	if w.Code != http.StatusNoContent {
 		t.Fatalf("change = %d: %s", w.Code, w.Body.String())
 	}
-	if _, ok := store.VerifyPassword("lecteur", "pw-2", time.Now()); !ok {
+	if _, ok := store.VerifyPassword("lecteur", "Tb.2026_pw-2-ok", time.Now()); !ok {
 		t.Error("new password does not verify")
 	}
-	if _, ok := store.VerifyPassword("lecteur", "pw-view", time.Now()); ok {
+	if _, ok := store.VerifyPassword("lecteur", "Tb.2026_pw-v13w-ok", time.Now()); ok {
 		t.Error("old password still verifies")
 	}
 	if _, ok := authn.Sessions.Get(sess.ID, time.Now()); ok {
@@ -239,7 +239,7 @@ func TestPasswordChangeEndpoint(t *testing.T) {
 		t.Fatal(err)
 	}
 	r = httptest.NewRequest(http.MethodPost, "/api/v1/account/password",
-		strings.NewReader(`{"current":"whatever","new":"pw-3"}`))
+		strings.NewReader(`{"current":"whatever","new":"Tb.2026_pw-3-ok"}`))
 	r.Header.Set("Content-Type", "application/json")
 	r.Header.Set("Authorization", "Bearer "+secret)
 	w = httptest.NewRecorder()
@@ -268,7 +268,7 @@ func TestAccountCreateEndpoint(t *testing.T) {
 	mux, store, _ := newAccountsAPI(t)
 
 	w := adminDo(t, mux, http.MethodPost, "/api/v1/accounts",
-		`{"name":"claire","role":"operator","password":"pw-claire"}`)
+		`{"name":"claire","role":"operator","password":"Tb.2026_pw-cl41r3-ok"}`)
 	if w.Code != http.StatusCreated {
 		t.Fatalf("create = %d: %s", w.Code, w.Body.String())
 	}
@@ -284,19 +284,21 @@ func TestAccountCreateEndpoint(t *testing.T) {
 	if created.Account.Name != "claire" || created.Account.Role != auth.RoleOperator {
 		t.Errorf("created account = %+v", created.Account)
 	}
-	if strings.Contains(w.Body.String(), "hash") || strings.Contains(w.Body.String(), "pw-claire") {
+	if strings.Contains(w.Body.String(), "hash") || strings.Contains(w.Body.String(), "Tb.2026_pw-cl41r3-ok") {
 		t.Errorf("the response leaks credential material: %s", w.Body.String())
 	}
-	if _, ok := store.VerifyPassword("claire", "pw-claire", time.Now()); !ok {
+	if _, ok := store.VerifyPassword("claire", "Tb.2026_pw-cl41r3-ok", time.Now()); !ok {
 		t.Error("the created account does not authenticate")
 	}
 
 	// Validation and duplication carry their own codes.
 	for body, want := range map[string]string{ //nolint:gosec // G101: throwaway passwords in a validation table
-		`{"name":"","role":"viewer","password":"pw"}`:      "TBY-AUTH-008",
-		`{"name":"x","role":"root","password":"pw"}`:       "TBY-AUTH-008",
-		`{"name":"x","role":"viewer","password":""}`:       "TBY-AUTH-008",
-		`{"name":"claire","role":"viewer","password":"p"}`: "TBY-AUTH-009",
+		`{"name":"","role":"viewer","password":"Tb.2026_pw-pass-ok"}`:     "TBY-AUTH-008",
+		`{"name":"x","role":"root","password":"Tb.2026_pw-pass-ok"}`:      "TBY-AUTH-008",
+		`{"name":"x","role":"viewer","password":""}`:                      "TBY-AUTH-008",
+		`{"name":"claire","role":"viewer","password":"p"}`:                "TBY-AUTH-009",
+		`{"name":"denis","role":"viewer","password":"abc"}`:               "TBY-AUTH-020",
+		`{"name":"denis","role":"viewer","password":"denis-2026-Secure"}`: "TBY-AUTH-020",
 	} {
 		w := adminDo(t, mux, http.MethodPost, "/api/v1/accounts", body)
 		if got := problemCode(t, w); got != want {
@@ -357,7 +359,7 @@ func TestLocalNamesCannotPoseAsFederatedIdentities(t *testing.T) {
 	mux, store, _ := newAccountsAPI(t)
 	for _, name := range []string{"oidc:u-1", "saml:alice", "a:b"} {
 		w := adminDo(t, mux, http.MethodPost, "/api/v1/accounts",
-			`{"name":"`+name+`","role":"admin","password":"pw-reserved"}`)
+			`{"name":"`+name+`","role":"admin","password":"Tb.2026_pw-r3s3rv3d-ok"}`)
 		if got := problemCode(t, w); got != "TBY-AUTH-019" {
 			t.Errorf("account %s: code = %q (%d), want TBY-AUTH-019", name, got, w.Code)
 		}
@@ -383,13 +385,13 @@ func TestLocalNamesCannotPoseAsFederatedIdentities(t *testing.T) {
 // parameter and the media type's case are accepted.
 func TestJSONBodyRequiresContentType(t *testing.T) {
 	mux, store, _ := newAccountsAPI(t)
-	const body = `{"name":"nouveau","role":"viewer","password":"pw-nouveau-1"}`
+	const body = `{"name":"nouveau","role":"viewer","password":"Tb.2026_pw-n0uv34u-1-ok"}`
 	for _, ct := range []string{"", "text/plain;charset=UTF-8", "application/x-www-form-urlencoded", "multipart/form-data; boundary=x", "application/jsonx"} {
 		r := httptest.NewRequest(http.MethodPost, "/api/v1/accounts", strings.NewReader(body))
 		if ct != "" {
 			r.Header.Set("Content-Type", ct)
 		}
-		r.SetBasicAuth("alexis", "pw-admin")
+		r.SetBasicAuth("alexis", "Tb.2026_pw-4dm1n-ok")
 		w := httptest.NewRecorder()
 		mux.ServeHTTP(w, r)
 		if w.Code != http.StatusUnsupportedMediaType || !strings.Contains(w.Body.String(), "TBY-SRV-005") {
@@ -403,10 +405,31 @@ func TestJSONBodyRequiresContentType(t *testing.T) {
 	}
 	r := httptest.NewRequest(http.MethodPost, "/api/v1/accounts", strings.NewReader(body))
 	r.Header.Set("Content-Type", "Application/JSON; charset=utf-8")
-	r.SetBasicAuth("alexis", "pw-admin")
+	r.SetBasicAuth("alexis", "Tb.2026_pw-4dm1n-ok")
 	w := httptest.NewRecorder()
 	mux.ServeHTTP(w, r)
 	if w.Code != http.StatusCreated {
 		t.Errorf("application/json with charset = %d %s, want 201", w.Code, w.Body.String())
+	}
+}
+
+// TestPasswordPolicyOnTheAPI: the password policy (FR-075) answers
+// TBY-AUTH-020 on both API paths that set a password, naming the broken
+// rules, and nothing is written.
+func TestPasswordPolicyOnTheAPI(t *testing.T) {
+	mux, store, _ := newAccountsAPI(t)
+	w := adminDo(t, mux, http.MethodPost, "/api/v1/accounts", `{"name":"denis","role":"viewer","password":"abc"}`)
+	if w.Code != http.StatusUnprocessableEntity || !strings.Contains(w.Body.String(), "shorter than 15 characters") {
+		t.Errorf("weak create = %d %s, want 422 naming the length rule", w.Code, w.Body.String())
+	}
+	if _, ok := store.Account("denis"); ok {
+		t.Error("a refused account was created")
+	}
+	w = viewerChange(t, mux, `{"current":"Tb.2026_pw-v13w-ok","new":"abc"}`)
+	if got := problemCode(t, w); got != "TBY-AUTH-020" {
+		t.Errorf("weak change: code = %q, want TBY-AUTH-020", got)
+	}
+	if _, ok := store.VerifyPassword("lecteur", "Tb.2026_pw-v13w-ok", time.Now()); !ok {
+		t.Error("a refused change replaced the password")
 	}
 }

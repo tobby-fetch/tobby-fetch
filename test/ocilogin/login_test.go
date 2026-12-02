@@ -44,9 +44,9 @@ import (
 // Accounts of the fixture instance, one per role of the ladder under test.
 const (
 	viewerUser = "lectrice"
-	viewerPass = "pw-viewer"
+	viewerPass = "Tb.2026_pw-v13w3r-ok" //nolint:gosec // G101: throwaway password of the fixture instance
 	opUser     = "operatrice"
-	opPass     = "pw-operator"
+	opPass     = "Tb.2026_pw-0p3r4t0r-ok" //nolint:gosec // G101: throwaway password of the fixture instance
 )
 
 // registry is a running Tobby registry surface: the embedded OCI store
