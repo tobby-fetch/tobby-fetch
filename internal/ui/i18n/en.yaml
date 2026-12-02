@@ -28,6 +28,7 @@
 "banner.trust_relaxed": "Signature verification is relaxed by the declared trust scope(s): {{.Scopes}}. Recipes admitted unsigned are labeled on every surface."
 "banner.anonymous_filesets": "FileSets served without authentication: {{.Names}}."
 "banner.store_occupancy": "The store holds {{.Used}}, over the configured {{.Threshold}} threshold. Remove content, raise storage.occupancyThreshold, or grow the volume — an instance that fills its volume stops accepting content."
+"banner.weak_password": "Your password does not meet this instance's password policy. Change it from your account page (/account): the policy now applies to every new password."
 
 "error.what_label": "What"
 "error.cause_label": "Probable cause"
@@ -263,6 +264,7 @@
 "admin.th_created": "Created"
 "admin.th_lastlogin": "Last sign-in"
 "admin.account_self": "you"
+"admin.account_weak_password": "weak password"
 "admin.account_role_label": "Role of {{.Name}}"
 "admin.account_role_submit": "Apply"
 "admin.account_delete": "Delete"

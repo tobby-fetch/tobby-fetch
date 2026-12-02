@@ -155,8 +155,13 @@ secret à facteur unique :
 
 Un mot de passe refusé répond `TBY-AUTH-020`, en nommant chaque règle
 enfreinte, sur toutes les surfaces ; rien n'est écrit. La politique
-s'applique quand un mot de passe est défini : les mots de passe existants
-restent valides jusqu'à leur prochain changement. Abaisser une règle sous
+s'applique quand un mot de passe est défini, et les mots de passe existants
+restent valides — mais ils sont jugés à chaque connexion, le seul autre
+moment où l'outil les voit en clair. Un compte dont le mot de passe enfreint
+la politique en vigueur est signalé : un bandeau prévient son titulaire sur
+chaque page de l'interface, l'écran des comptes et `tobby user list` le
+marquent, et l'instance le journalise à la connexion et le nomme à chaque
+démarrage — jusqu'au changement du mot de passe. Abaisser une règle sous
 son défaut est accepté, jusqu'à des planchers fixes (8 caractères minimum,
 64 caractères toujours acceptés), et signalé par un avertissement à chaque
 démarrage — jamais en silence (FR-075). Il n'y a volontairement pas

@@ -52,7 +52,7 @@
     <tbody>
       {{range $i, $a := .Data.Accounts}}
       <tr>
-        <td class="t-mono" translate="no">{{$a.Name}}{{if eq $a.Name $.Data.Self}} <span class="t-badge">{{$.T "admin.account_self"}}</span>{{end}}</td>
+        <td class="t-mono" translate="no">{{$a.Name}}{{if eq $a.Name $.Data.Self}} <span class="t-badge">{{$.T "admin.account_self"}}</span>{{end}}{{if $a.WeakPassword}} <span class="t-badge t-badge--failed" title="TBY-AUTH-020">{{$.T "admin.account_weak_password"}}</span>{{end}}</td>
         <td>
           {{/* The role select IS the change: one classic POST per row,
                no bulk edit — a role change signs the account out. */}}

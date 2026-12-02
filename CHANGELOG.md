@@ -20,8 +20,11 @@ starting with `v0.1.0`.
   passwd`, `tobby quickstart`, `/admin/accounts`, `/account` and their API
   mirrors — and a refusal answers the new `TBY-AUTH-020`, naming every
   broken rule. Every rule is configurable; lowering one below its default
-  is logged at startup. Existing passwords keep working until their next
-  change.
+  is logged at startup.
+- **Existing passwords below the policy are flagged at sign-in.** They
+  still work, but the account is bannered in the UI until its password is
+  changed, marked on `/admin/accounts` and in `tobby user list`
+  (`weakPassword`), logged at sign-in and named at every startup.
 
 ## [0.7.0] - 2026-11-23
 

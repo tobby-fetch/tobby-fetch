@@ -68,6 +68,9 @@ type accountReport struct {
 	First     bool   `json:"first,omitempty"`
 	Created   string `json:"created,omitempty"`
 	LastLogin string `json:"lastLogin,omitempty"`
+	// WeakPassword flags an account whose password broke the password
+	// policy at its last sign-in (auth.password, FR-075).
+	WeakPassword bool `json:"weakPassword,omitempty"`
 }
 
 // accountListReport is the machine form of `tobby user list`. An object
@@ -324,7 +327,7 @@ func newUserListCmd() *cobra.Command {
 			if flags.report.json() {
 				list := accountListReport{Accounts: []accountReport{}}
 				for _, a := range store.Accounts() {
-					row := accountReport{Name: a.Name, Role: string(a.Role), Created: a.Created.Format(time.RFC3339)}
+					row := accountReport{Name: a.Name, Role: string(a.Role), Created: a.Created.Format(time.RFC3339), WeakPassword: a.WeakPassword}
 					if !a.LastLogin.IsZero() {
 						row.LastLogin = a.LastLogin.Format(time.RFC3339)
 					}
@@ -333,13 +336,17 @@ func newUserListCmd() *cobra.Command {
 				return writeJSON(cmd, list)
 			}
 			w := tabwriter.NewWriter(cmd.OutOrStdout(), 0, 0, 2, ' ', 0)
-			_, _ = fmt.Fprintln(w, "NAME\tROLE\tCREATED\tLAST LOGIN")
+			_, _ = fmt.Fprintln(w, "NAME\tROLE\tCREATED\tLAST LOGIN\tPASSWORD")
 			for _, a := range store.Accounts() {
 				last := "-"
 				if !a.LastLogin.IsZero() {
 					last = a.LastLogin.Format(time.RFC3339)
 				}
-				_, _ = fmt.Fprintf(w, "%s\t%s\t%s\t%s\n", a.Name, a.Role, a.Created.Format(time.RFC3339), last)
+				pw := "-"
+				if a.WeakPassword {
+					pw = "below policy"
+				}
+				_, _ = fmt.Fprintf(w, "%s\t%s\t%s\t%s\t%s\n", a.Name, a.Role, a.Created.Format(time.RFC3339), last, pw)
 			}
 			return w.Flush()
 		},

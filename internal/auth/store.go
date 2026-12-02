@@ -323,6 +323,7 @@ func (s *Store) SetPassword(name, password string, _ time.Time) error {
 	for i := range s.data.Accounts {
 		if s.data.Accounts[i].Name == name {
 			s.data.Accounts[i].Hash = hash
+			s.data.Accounts[i].WeakPassword = false // checked by the policy above
 			// The replaced password must stop verifying NOW, not at the
 			// cache TTL (v0.4.2): sessions opened with it are already
 			// closed by the caller (Sessions.DeleteOthers), and a cached
@@ -359,6 +360,11 @@ func (s *Store) VerifyPassword(name, password string, now time.Time) (Account, b
 			return Account{}, false
 		}
 		s.data.Accounts[i].LastLogin = now.UTC()
+		// The password is in clear here and only here after it was set:
+		// judge it against the policy in force, so an account whose
+		// password predates the policy is flagged (cache hits skip this:
+		// the pair was judged when it was cached).
+		s.data.Accounts[i].WeakPassword = s.policy.Check(name, password) != nil
 		_ = s.save() // best effort: a failed timestamp write must not fail the login
 		s.rememberLocked(sum, name, now)
 		return s.data.Accounts[i], true
@@ -453,6 +459,33 @@ func (s *Store) SetPasswordPolicy(p PasswordPolicy) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.policy = p
+}
+
+// WeakPassword reports whether name's password broke the policy at its
+// last full verification (Account.WeakPassword).
+func (s *Store) WeakPassword(name string) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for i := range s.data.Accounts {
+		if s.data.Accounts[i].Name == name {
+			return s.data.Accounts[i].WeakPassword
+		}
+	}
+	return false
+}
+
+// WeakPasswords lists the accounts flagged by WeakPassword, sorted.
+func (s *Store) WeakPasswords() []string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var names []string
+	for i := range s.data.Accounts {
+		if s.data.Accounts[i].WeakPassword {
+			names = append(names, s.data.Accounts[i].Name)
+		}
+	}
+	sort.Strings(names)
+	return names
 }
 
 // PasswordPolicy reports the policy in force, for the forms that state it.

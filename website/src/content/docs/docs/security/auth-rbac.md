@@ -151,7 +151,12 @@ request), so the default is the one a single-factor credential calls for:
 
 A refused password answers `TBY-AUTH-020`, naming every rule it broke, on
 every surface; nothing is written. The policy applies when a password is
-set: existing passwords keep working until their next change. Lowering
+set, and existing passwords keep working — but they are judged at every
+sign-in, the one other moment the tool sees them in clear. An account
+whose password breaks the policy in force is flagged: a banner tells its
+holder on every UI page, the accounts screen and `tobby user list` mark
+it, and the instance logs it at sign-in and names it at every startup —
+until the password is changed. Lowering
 any rule below its default is accepted, down to hard floors (8 characters
 minimum, 64 characters accepted at least), and announced by a warning at
 every startup — never silent (FR-075). There is deliberately no periodic

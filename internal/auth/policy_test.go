@@ -176,3 +176,41 @@ func TestWeakerThanDefault(t *testing.T) {
 		}
 	}
 }
+
+// TestWeakPasswordFlaggedAtSignIn: a password set before the policy (or
+// under a weaker one) is caught at the next full verification — the only
+// other moment the tool sees it in clear — and cleared by a change.
+func TestWeakPasswordFlaggedAtSignIn(t *testing.T) {
+	s := newStore(t)
+	s.SetPasswordPolicy(PasswordPolicy{MinLength: 8, MaxLength: 64}) // the "before" world
+	if err := s.AddAccount("alexis", RoleAdmin, "abcdefgh", t0); err != nil {
+		t.Fatal(err)
+	}
+	if s.WeakPassword("alexis") {
+		t.Fatal("flagged before any sign-in")
+	}
+	s.SetPasswordPolicy(DefaultPasswordPolicy())
+	if _, ok := s.VerifyPassword("alexis", "abcdefgh", t0); !ok {
+		t.Fatal("a weak existing password must still sign in")
+	}
+	if !s.WeakPassword("alexis") || !slices.Equal(s.WeakPasswords(), []string{"alexis"}) {
+		t.Fatal("a password below the policy was not flagged at sign-in")
+	}
+	// The flag is persisted with the account.
+	reopened, err := Open(filepath.Dir(s.path))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reopened.WeakPassword("alexis") {
+		t.Error("the flag did not survive a reopen")
+	}
+	if err := s.SetPassword("alexis", "Tb.2026_pw-pass-ok", t0); err != nil {
+		t.Fatal(err)
+	}
+	if s.WeakPassword("alexis") || len(s.WeakPasswords()) != 0 {
+		t.Error("a password change did not clear the flag")
+	}
+	if _, ok := s.VerifyPassword("alexis", "Tb.2026_pw-pass-ok", t0.Add(2*verifyCacheTTL)); !ok || s.WeakPassword("alexis") {
+		t.Error("a compliant password was flagged at sign-in")
+	}
+}

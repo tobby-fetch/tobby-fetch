@@ -100,7 +100,8 @@
         "role": { "type": "string", "enum": ["viewer", "operator", "admin"] },
         "first": { "type": "boolean", "description": "The account that made this instance administrable (R-01)." },
         "created": { "type": "string", "format": "date-time" },
-        "lastLogin": { "type": "string", "format": "date-time" }
+        "lastLogin": { "type": "string", "format": "date-time" },
+        "weakPassword": { "type": "boolean", "description": "The password broke the password policy (auth.password) at the last sign-in; cleared by the next password change." }
       }
     },
 

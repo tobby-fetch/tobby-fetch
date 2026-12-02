@@ -208,6 +208,14 @@ func runServe(ctx context.Context, cfg *config.Config) error {
 				slog.String("effect", "new local-account passwords are held to weaker rules; existing passwords are unchanged"),
 				slog.String("requirement", "FR-075"))
 		}
+		// Accounts whose password broke the policy at their last sign-in
+		// are named at every startup until they change it.
+		if weak := accounts.WeakPasswords(); len(weak) > 0 {
+			logger.LogAttrs(ctx, slog.LevelWarn, "accounts with a password below the password policy",
+				slog.String("accounts", strings.Join(weak, ", ")),
+				slog.String("effect", "they still sign in; each is bannered in the UI and flagged on /admin/accounts until its password is changed"),
+				slog.String("requirement", "FR-075"))
+		}
 	}
 	// Session expiry (R-14, FR-072 amendment): the idle bound on top of the
 	// absolute lifetime, and one audit record plus one metric increment
