@@ -225,7 +225,12 @@ func scanItemViewOf(lang string, r *scan.Report) *scanItemView {
 		if _, ok := taxonomy.Lookup(rs.Code); !ok {
 			continue
 		}
-		v.Reasons = append(v.Reasons, errView(lang, taxonomy.New(rs.Code, params)))
+		ev := errView(lang, taxonomy.New(rs.Code, params))
+		// What the scanner said (TBY-SCN-001, TBY-SCN-007): verbatim, the
+		// way a failed item carries its cause (B-021), and shown unfolded
+		// — the summary alone states that a scan failed, not why (B-101).
+		ev.Detail = rs.Params["detail"]
+		v.Reasons = append(v.Reasons, ev)
 	}
 	return v
 }

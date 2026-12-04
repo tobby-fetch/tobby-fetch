@@ -795,6 +795,8 @@ button.t-lang:hover { color: var(--tobby-accent-text); }
 .t-table tr.t-scanrow td { padding-top: 0; border-top: 0; }
 .t-scan { display: flex; flex-direction: column; gap: 0.35rem; margin: 0 0 0.6rem; font-size: var(--tobby-text-sm); }
 .t-scan .t-table { margin: 0; }
+/* The scanner's own words under a failed-scan reason (B-101): verbatim, unfolded. */
+.t-scan-detail code { font-family: var(--tobby-font-mono); font-size: 0.76rem; overflow-wrap: anywhere; }
 .t-dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.3rem 1rem; margin: 0 0 1rem; }
 .t-dl dt { color: var(--tobby-muted); }
 .t-dl dd { margin: 0; }

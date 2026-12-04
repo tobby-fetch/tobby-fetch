@@ -337,6 +337,38 @@ func codeOf(err error) taxonomy.Code {
 	return ""
 }
 
+// TestScanWithRelativePaths is B-101: a state.root of "./state" gives a
+// relative work directory, and scan.trivy.path may be relative too. The
+// scanner runs from its private home, so every path it is handed must be
+// absolute — the fake refuses a relative --input or --cache-dir — and
+// the scan succeeds from Tobby's own working directory.
+func TestScanWithRelativePaths(t *testing.T) {
+	f := newFixture(t, fakeConf{})
+	dir := filepath.Dir(f.bin)
+	t.Chdir(dir)
+	f.opts.WorkDir = filepath.Join("state", "scanner")
+	f.opts.Path = "." + string(filepath.Separator) + filepath.Base(f.bin)
+	s := New(&f.opts)
+	if st := s.Refresh(context.Background()); !st.Available || st.Database == nil {
+		t.Fatalf("status = %+v", st)
+	}
+	if _, err := s.Scan(context.Background(), scan.Target{Digest: f.image, Repository: appRepo, Kind: "ContainerImage"}); err != nil {
+		t.Fatalf("scan with a relative work directory: %v", err)
+	}
+	list := f.calls.list(t)
+	if len(list) != 2 {
+		t.Fatalf("calls = %d", len(list))
+	}
+	args := list[1]["args"].([]any)
+	for i, a := range args {
+		if a == "--input" || a == "--cache-dir" {
+			if p := args[i+1].(string); !filepath.IsAbs(p) || !strings.HasPrefix(p, filepath.Join(dir, "state", "scanner")) {
+				t.Errorf("%s %s: want an absolute path under the work directory", a, p)
+			}
+		}
+	}
+}
+
 // TestScanNormalizesARealReport runs the adapter end to end against the
 // fake binary and the real report it replays: offline flags, minimal
 // environment, OCI layout input, database from the store; findings

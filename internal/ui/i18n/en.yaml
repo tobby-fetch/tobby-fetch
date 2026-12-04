@@ -866,6 +866,7 @@
 "scan.th_fixed": "Fixed in"
 "scan.finding_violates": "violates"
 "scan.finding_excepted": "exception"
+"scan.reason_detail": "Reported cause:"
 "scan.findings_more": "{{.Count}} more findings, lower first, in the task document of the API."
 "scan.exceptions_expired": "Expired exceptions (no longer applied)"
 "scan.status_title": "Vulnerability scanning"
