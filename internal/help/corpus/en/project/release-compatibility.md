@@ -22,8 +22,9 @@ so far, from the
 | v0.4.x | Passthrough | v0.4.0 — 2026-08-18 | continuous promotion, allowlist, RBAC, enterprise network |
 | v0.5.x | Mirror and air-gap | v0.5.0 — 2026-08-27 | mirror onto a transportable store, media journey, plan mode, FileSets |
 | v0.6.x | Hardened controls and enterprise identity | v0.6.0 — 2026-11-12 | vulnerability scanning with policy, OIDC and SAML, store verification |
+| v0.7.x | Finishing, documentation and acceptance | v0.7.0 — 2026-11-23 | consumption aids, scoped exceptions, provenance, diagnostics, supervision kit, bilingual offline documentation |
 
-Milestone 7 (finishing, documentation and acceptance) ships as
+Milestone 7 (finishing, documentation and acceptance) shipped as
 `v0.7.0`, an ordinary minor release. 1.0.0 follows once the code,
 maintainability and security audits are done and their main findings fixed.
 

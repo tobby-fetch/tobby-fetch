@@ -22,8 +22,9 @@ d'après le
 | v0.4.x | Passthrough | v0.4.0 — 2026-08-18 | promotion continue, liste d'autorisation, RBAC, réseau d'entreprise |
 | v0.5.x | Miroir et air-gap | v0.5.0 — 2026-08-27 | miroir sur un store transportable, parcours média, mode plan, FileSets |
 | v0.6.x | Contrôles renforcés et identité d'entreprise | v0.6.0 — 2026-11-12 | analyse de vulnérabilités avec politique, OIDC et SAML, vérification du store |
+| v0.7.x | Finitions, documentation et recette | v0.7.0 — 2026-11-23 | aides à la consommation, exceptions bornées, provenance, diagnostic, kit de supervision, documentation bilingue hors ligne |
 
-Le jalon 7 (finitions, documentation et recette) sort en `v0.7.0`, une
+Le jalon 7 (finitions, documentation et recette) est sorti en `v0.7.0`, une
 version mineure ordinaire. La 1.0.0 suivra quand les audits de code, de
 maintenabilité et de sécurité seront faits et leurs constats principaux corrigés.
 
