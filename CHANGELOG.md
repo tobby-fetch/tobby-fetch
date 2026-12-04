@@ -8,6 +8,17 @@ starting with `v0.1.0`.
 
 ## [Unreleased]
 
+### Fixed
+
+- **A signed Helm chart could not be imported** (B-097). `helm push` of a
+  signed chart adds the provenance file as a layer of its own, and some
+  publishers list it first (cert-manager on quay.io). The chart dependency
+  check read the first layer as the chart archive and failed with
+  `TBY-SRV-001` ("chart layer is not a gzip archive"). The archive is now
+  the one layer of the Helm content media type, wherever it sits. A chart
+  with no content layer, or with several, is refused with an explicit
+  message. The chart is still copied bit-exactly, provenance included.
+
 ## [0.7.0] - 2026-11-23
 
 Milestone 7: finishing, documentation and acceptance. 0.7.0 is a regular
