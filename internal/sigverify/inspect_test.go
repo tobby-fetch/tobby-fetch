@@ -141,6 +141,11 @@ func TestInspectionString(t *testing.T) {
 		{sigverify.Inspection{State: sigverify.StateUnverifiable, Detail: "no trust root applies"},
 			"present, not verifiable by this zone's trust roots (no trust root applies)"},
 		{sigverify.Inspection{State: sigverify.StateNone}, "none"},
+		// B-099: a copy that failed reads as such, never as plain "none".
+		{sigverify.Inspection{State: sigverify.StateNone, NotCopied: []string{"bundle sha256:1: too big", "tag x.sig: 500"}},
+			"none; upstream signature artifacts not copied: bundle sha256:1: too big; tag x.sig: 500"},
+		{sigverify.Inspection{State: sigverify.StateVerified, Fingerprint: "SHA256:abc", NotCopied: []string{"bundle sha256:2: too big"}},
+			"verified by SHA256:abc; upstream signature artifacts not copied: bundle sha256:2: too big"},
 	} {
 		if got := tc.in.String(); got != tc.want {
 			t.Errorf("String() = %q, want %q", got, tc.want)

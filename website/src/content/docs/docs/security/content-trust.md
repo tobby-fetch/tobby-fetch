@@ -182,6 +182,21 @@ specification, a consumer policy decision. Tobby's default:
 - it **never blocks**: not the synchronization, not the promotion, not
   `media verify`, not the media import.
 
+Signature and attestation artifacts are copied under fixed size bounds,
+the same for both layouts: **64 MiB per blob** and **256 MiB per
+artifact** (the sum of the blobs its manifest declares). They are sized
+for real attestations — an SBOM attestation bundle is routinely several
+megabytes (Cilium's is over 8 MiB) — and checked before any byte is
+fetched and again on the stream, which goes to the store without being
+held in memory and is verified against its digest. An artifact that
+cannot be copied — beyond a bound, or a source that fails to serve it —
+does not stop the ingredient, but it is never silent: its verdict carries
+it as *upstream signature artifacts not copied: …*, naming the artifact
+and the reason, on the task item and the resolution row (`not_copied` in
+the task JSON), in the `tobby sync` and import reports, and in the log
+("signature artifact copy failed"). The same holds on the push side when
+a signature artifact does not reach the destination.
+
 To make ingredient signatures a requirement, opt in:
 
 ```yaml
@@ -203,7 +218,9 @@ rule runs, unchanged, at the synchronization, before every push, in
 calls pushable is one the import pushes. An ingredient that falls inside
 an `allowUnsigned` scope is not required to carry a signature: the scope
 is the declared perimeter for unsigned content, and the opt-in does not
-override it.
+override it. A signature that could not be copied is one the zone does
+not hold: under the requirement it blocks like a missing one, and the
+item's verdict says which artifact did not arrive and why.
 
 The setting is part of the effective configuration
 (`tobby config dump`), and an instance states its posture at startup —

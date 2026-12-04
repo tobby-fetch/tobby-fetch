@@ -98,9 +98,13 @@ func (e *Engine) ingredientSignature(ctx context.Context, logger *slog.Logger, l
 // before anything of it is scanned, stored as a cookbook entry, recorded
 // or pushed.
 //
-// records is indexed like the recipe's ingredients; an empty Repo is an
-// ingredient that did not land, whose item already says why.
-func (e *Engine) checkFetchedSignatures(ctx context.Context, sink *taskSink, logger *slog.Logger, recipe *spec.Recipe, records []store.IngredientRecord, rid string) map[string]*taxonomy.Error {
+// records and notCopied are indexed like the recipe's ingredients; an
+// empty Repo is an ingredient that did not land, whose item already says
+// why. notCopied holds the upstream signature artifacts that did not
+// reach the store (B-099): the verdict recorded carries them, so a
+// "none" that is really a failed copy reads as such on every surface —
+// and under the requirement, the refusal it causes is explained there.
+func (e *Engine) checkFetchedSignatures(ctx context.Context, sink *taskSink, logger *slog.Logger, recipe *spec.Recipe, records []store.IngredientRecord, notCopied [][]string, rid string) map[string]*taxonomy.Error {
 	refusals := map[string]*taxonomy.Error{}
 	for i := range recipe.Spec.Ingredients {
 		ing := &recipe.Spec.Ingredients[i]
@@ -108,6 +112,9 @@ func (e *Engine) checkFetchedSignatures(ctx context.Context, sink *taskSink, log
 			continue
 		}
 		in, refusal := e.ingredientSignature(ctx, logger, records[i].Repo, ing, rid)
+		// A fresh verdict, not yet recorded anywhere: setting the field is
+		// not an in-place mutation of a recorded one.
+		in.NotCopied = notCopied[i]
 		itemName := rid + "/" + ing.Name
 		sink.update(func(t *tasks.Task) bool {
 			item := itemFor(t, itemName)

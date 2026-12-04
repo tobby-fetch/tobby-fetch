@@ -41,6 +41,13 @@ type Inspection struct {
 	// not a question of keys: a malformed artifact, no key applying at
 	// all, a store that could not be read.
 	Detail string `json:"detail,omitempty"`
+	// NotCopied lists the signature or attestation artifacts the source
+	// published for the subject that could not be copied along with it
+	// (RECIPE-SPEC §12.2, B-099), each as "<layout>: <reason>". The
+	// verdict above is taken on what DID arrive; this says what did not,
+	// so a "none" caused by a failed copy never reads as an unsigned
+	// upstream. Empty when everything the source carried arrived.
+	NotCopied []string `json:"not_copied,omitempty"`
 }
 
 // Inspect verifies repo@manifestDigest's signature for information. It
@@ -78,8 +85,22 @@ func Inspect(ctx context.Context, src Manifests, repo, manifestDigest string, ke
 
 // String renders the inspection the way a log line or a report row reads
 // it: "verified by <fingerprint>", "present, not verifiable by this
-// zone's trust roots (…)" or "none".
+// zone's trust roots (…)" or "none", followed by the artifacts that
+// could not be copied, when there are any.
 func (in Inspection) String() string {
+	s := verdict(&in)
+	if len(in.NotCopied) > 0 {
+		note := "upstream signature artifacts not copied: " + strings.Join(in.NotCopied, "; ")
+		if s == "" {
+			return note
+		}
+		s += "; " + note
+	}
+	return s
+}
+
+// verdict renders the State half of String.
+func verdict(in *Inspection) string {
 	switch in.State {
 	case StateVerified:
 		return "verified by " + in.Fingerprint
@@ -103,4 +124,4 @@ func (in Inspection) String() string {
 }
 
 // Verified reports whether the inspection found a verifying signature.
-func (in Inspection) Verified() bool { return in.State == StateVerified }
+func (in *Inspection) Verified() bool { return in.State == StateVerified }

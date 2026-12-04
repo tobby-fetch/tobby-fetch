@@ -282,11 +282,59 @@ type blobDescriptor struct {
 	Size      int64  `json:"size"`
 }
 
-// copyArtifact copies a small artifact manifest (a recipe, a cosign
-// signature) with its config and layer blobs, fetched from the nominal
-// repository, into dst under the given repository and tag. Artifact blobs
-// are small by construction; the read is bounded.
-func copyArtifact(ctx context.Context, dst Store, remotes *Remotes, nominalRepo, localRepo, tag string, manifestBytes []byte, mediaType string) error {
+// artifactBounds are the size bounds of one copyArtifact call: perBlob
+// caps each config or layer blob, total caps the sum the manifest
+// declares for all of them. A zero total sets no artifact-wide bound.
+type artifactBounds struct {
+	perBlob int64
+	total   int64
+}
+
+// Upstream signature and attestation artifacts (RECIPE-SPEC §12.2, B-099).
+//
+// The bound applies per blob and per artifact, never to "a signature" as
+// a whole document: cosign 3.x publishes an image's SBOM as an
+// attestation bundle REFERRING to the image, in the same layout as its
+// signature, and a real one is several megabytes — the SPDX bundle
+// Cilium attaches to quay.io/cilium/cilium:v1.20.5 is a single 8.1 MiB
+// layer. The 4 MiB recipe-document bound applied here before refused it,
+// and the image crossed without its upstream signatures.
+//
+// 64 MiB per blob leaves the largest SBOM attestations seen in practice
+// an order of magnitude of headroom while still refusing what can only
+// be a mistake or an attack; it is also the largest single document the
+// instance otherwise reads (the diagnostic window). 256 MiB per artifact
+// bounds a manifest declaring many such layers. Both are checked against
+// the sizes the manifest declares before any byte is fetched, and again
+// on the stream, which goes to the store without being held in memory
+// and is verified against its digest there.
+const (
+	// maxSignatureBlobBytes bounds one blob of an upstream signature or
+	// attestation artifact.
+	maxSignatureBlobBytes = 64 << 20
+	// maxSignatureArtifactBytes bounds the sum of the blobs one upstream
+	// signature or attestation artifact declares.
+	maxSignatureArtifactBytes = 256 << 20
+)
+
+var (
+	// signatureArtifactBounds applies to every copy of an upstream
+	// signature or attestation artifact, in either layout.
+	signatureArtifactBounds = artifactBounds{perBlob: maxSignatureBlobBytes, total: maxSignatureArtifactBytes}
+	// recipeArtifactBounds applies to a recipe artifact: a YAML document
+	// and its config, each under the recipe-document bound.
+	recipeArtifactBounds = artifactBounds{perBlob: maxRecipeBytes}
+)
+
+// copyArtifact copies an artifact manifest (a recipe, a cosign signature
+// or attestation) with its config and layer blobs, fetched from the
+// nominal repository, into dst under the given repository and tag.
+//
+// Every blob is streamed straight into the store — never held in memory —
+// under the bounds given, refused up front when the manifest declares more
+// than they allow, and verified against its digest by the store as it
+// lands (and by the registry client as it is read).
+func copyArtifact(ctx context.Context, dst Store, remotes *Remotes, nominalRepo, localRepo, tag string, manifestBytes []byte, mediaType string, bounds artifactBounds) error {
 	var man artifactManifest
 	if err := json.Unmarshal(manifestBytes, &man); err != nil {
 		return fmt.Errorf("parsing artifact manifest: %w", err)
@@ -296,6 +344,19 @@ func copyArtifact(ctx context.Context, dst Store, remotes *Remotes, nominalRepo,
 		return err
 	}
 	blobs := append([]blobDescriptor{man.Config}, man.Layers...)
+	var declared int64
+	for _, b := range blobs {
+		if b.Digest == "" {
+			continue
+		}
+		if b.Size < 0 || b.Size > bounds.perBlob {
+			return fmt.Errorf("artifact blob %s declares %d bytes, above the %d-byte per-blob bound", b.Digest, b.Size, bounds.perBlob)
+		}
+		declared += b.Size
+	}
+	if bounds.total > 0 && declared > bounds.total {
+		return fmt.Errorf("artifact blobs declare %d bytes in all, above the %d-byte per-artifact bound", declared, bounds.total)
+	}
 	for _, b := range blobs {
 		if b.Digest == "" {
 			continue
@@ -315,15 +376,34 @@ func copyArtifact(ctx context.Context, dst Store, remotes *Remotes, nominalRepo,
 		if err != nil {
 			return err
 		}
-		payload, err := readBounded(rc, maxRecipeBytes)
+		err = dst.WriteBlob(ctx, localRepo, d, &boundedReader{r: rc, left: bounds.perBlob, limit: bounds.perBlob, dgst: b.Digest})
 		_ = rc.Close()
 		if err != nil {
-			return err
-		}
-		if err := dst.WriteBlob(ctx, localRepo, d, bytes.NewReader(payload)); err != nil {
 			return err
 		}
 	}
 	_, err = dst.PutManifest(ctx, localRepo, mediaType, manifestBytes, tag)
 	return err
+}
+
+// boundedReader streams at most left bytes of one blob and fails the read
+// — so the store cancels the upload — the moment the source serves more,
+// whatever its manifest declared.
+type boundedReader struct {
+	r     io.Reader
+	left  int64
+	limit int64 // the bound itself, for the message
+	dgst  string
+}
+
+func (b *boundedReader) Read(p []byte) (int, error) {
+	if int64(len(p)) > b.left+1 {
+		p = p[:b.left+1]
+	}
+	n, err := b.r.Read(p)
+	b.left -= int64(n)
+	if b.left < 0 {
+		return 0, fmt.Errorf("artifact blob %s exceeds the %d-byte per-blob bound", b.dgst, b.limit)
+	}
+	return n, err
 }

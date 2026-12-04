@@ -396,6 +396,10 @@ func (e *Engine) syncRecipe(ctx context.Context, sink *taskSink, logger *slog.Lo
 	sem := make(chan struct{}, max(1, e.cfg.Parallelism))
 	var wg sync.WaitGroup
 	records := make([]store.IngredientRecord, len(recipe.Spec.Ingredients))
+	// notCopied holds, per ingredient, the upstream signature artifacts
+	// that did not reach the store (B-099), for the signature verdict to
+	// carry onto the item and the report row.
+	notCopied := make([][]string, len(recipe.Spec.Ingredients))
 	for i := range recipe.Spec.Ingredients {
 		ing := &recipe.Spec.Ingredients[i]
 		itemName := rid + "/" + ing.Name
@@ -443,11 +447,13 @@ func (e *Engine) syncRecipe(ctx context.Context, sink *taskSink, logger *slog.Lo
 					})
 				}
 			}()
-			rec, res, err := e.syncIngredient(ctx, sink, logger, ing, rid)
+			rec, res, nc, err := e.syncIngredient(ctx, sink, logger, ing, rid)
 			if err == nil {
-				// records is written index-per-goroutine: no two goroutines
-				// share a slot, so the slice needs no lock of its own.
+				// records and notCopied are written index-per-goroutine: no
+				// two goroutines share a slot, so the slices need no lock
+				// of their own.
 				records[i] = rec
+				notCopied[i] = nc
 			}
 			var te *taxonomy.Error
 			if err != nil {
@@ -490,7 +496,7 @@ func (e *Engine) syncRecipe(ctx context.Context, sink *taskSink, logger *slog.Lo
 	// pins every digest. Under trust.requireIngredientSignatures, an
 	// ingredient without a verifiable one withholds the recipe whole
 	// (R-19) — before it is scanned, stored, recorded or pushed.
-	if refusals := e.checkFetchedSignatures(ctx, sink, logger, recipe, records, rid); len(refusals) > 0 {
+	if refusals := e.checkFetchedSignatures(ctx, sink, logger, recipe, records, notCopied, rid); len(refusals) > 0 {
 		resolved.failed()
 		e.withholdRecipe(ctx, sink, logger, fetched, rid, refusals, withheldBySignatures)
 		return
@@ -619,10 +625,13 @@ func (e *Engine) verifyRecipe(ctx context.Context, f *FetchedRecipe, d Decision)
 // relocated repository (FR-035), with source substitution (FR-036),
 // platform selection (FR-022), artifactType enforcement (§7.3), chart
 // dependency verification (FR-024), and bounded retries (FR-029).
-func (e *Engine) syncIngredient(ctx context.Context, sink *taskSink, logger *slog.Logger, ing *spec.Ingredient, rid string) (store.IngredientRecord, tasks.Resolution, error) {
+//
+// notCopied lists the ingredient's upstream signature artifacts that did
+// not reach the store (copyAttachedSignature); it blocks nothing here.
+func (e *Engine) syncIngredient(ctx context.Context, sink *taskSink, logger *slog.Logger, ing *spec.Ingredient, rid string) (rec store.IngredientRecord, res tasks.Resolution, notCopied []string, err error) {
 	logger = logger.With(slog.String("ingredient", ing.Name), slog.String("digest", ing.Digest))
-	rec := e.ingredientRecord(ing)
-	res := tasks.Resolution{
+	rec = e.ingredientRecord(ing)
+	res = tasks.Resolution{
 		Recipe: rid, Ingredient: ing.Name,
 		Requested: ing.Version, Resolved: ing.Version, Digest: ing.Digest,
 	}
@@ -630,7 +639,7 @@ func (e *Engine) syncIngredient(ctx context.Context, sink *taskSink, logger *slo
 
 	effective, err := e.remotes.Effective(ing.Ref)
 	if err != nil {
-		return rec, res, err
+		return rec, res, nil, err
 	}
 	if effective != ing.Ref {
 		res.Effective = effective
@@ -647,13 +656,13 @@ func (e *Engine) syncIngredient(ctx context.Context, sink *taskSink, logger *slo
 			res.Status = string(importer.StatusUpToDate)
 			// B-081: same rule as the recipe artifact — a signature added
 			// upstream to an unchanged digest still has to reach the store.
-			e.copyAttachedSignature(ctx, logger, ing.Ref, repo, ing.Digest)
+			notCopied = e.copyAttachedSignature(ctx, logger, ing.Ref, repo, ing.Digest)
 			sink.update(func(t *tasks.Task) bool {
 				itemFor(t, rid+"/"+ing.Name).Status = tasks.StatusSkipped
 				return true
 			})
 			e.recordProvenance(repo, rid, sink.runID())
-			return rec, res, nil
+			return rec, res, notCopied, nil
 		}
 		res.Status = string(importer.StatusOutdated)
 	}
@@ -672,11 +681,12 @@ func (e *Engine) syncIngredient(ctx context.Context, sink *taskSink, logger *slo
 		e.meters.BytesMoved(transferred)
 	}
 	if err != nil {
-		return rec, res, err
+		return rec, res, nil, err
 	}
 	// Best effort: an ingredient may carry its own attached signature —
-	// transfer tools MUST copy signature artifacts along (§12.2).
-	e.copyAttachedSignature(ctx, logger, ing.Ref, repo, ing.Digest)
+	// transfer tools MUST copy signature artifacts along (§12.2). What
+	// could not be copied is recorded with the signature verdict (B-099).
+	notCopied = e.copyAttachedSignature(ctx, logger, ing.Ref, repo, ing.Digest)
 	e.recordProvenance(repo, rid, sink.runID())
 
 	sink.update(func(t *tasks.Task) bool {
@@ -688,7 +698,7 @@ func (e *Engine) syncIngredient(ctx context.Context, sink *taskSink, logger *slo
 	logger.LogAttrs(ctx, slog.LevelInfo, "ingredient synchronized",
 		slog.String("repository", repo), slog.String("status", res.Status),
 		slog.Int64("transferred_bytes", transferred))
-	return rec, res, nil
+	return rec, res, notCopied, nil
 }
 
 // transferIngredient performs the bit-exact copy of one ingredient.
@@ -874,7 +884,7 @@ func (e *Engine) storeRecipeArtifact(ctx context.Context, f *FetchedRecipe) (str
 		e.copyAttachedSignature(ctx, slog.Default(), f.NominalRepo, local, f.ManifestDigest)
 		return string(importer.StatusUpToDate), nil
 	}
-	if err := copyArtifact(ctx, e.store, e.remotes, f.NominalRepo, local, f.Tag, f.ManifestBytes, f.MediaType); err != nil {
+	if err := copyArtifact(ctx, e.store, e.remotes, f.NominalRepo, local, f.Tag, f.ManifestBytes, f.MediaType, recipeArtifactBounds); err != nil {
 		return "", err
 	}
 	e.copyAttachedSignature(ctx, slog.Default(), f.NominalRepo, local, f.ManifestDigest)
@@ -887,14 +897,22 @@ func (e *Engine) storeRecipeArtifact(ctx context.Context, f *FetchedRecipe) (str
 	return string(importer.StatusNew), nil
 }
 
-// copyAttachedSignature copies the cosign attached-signature artifact of a
-// manifest when the source carries one (§12.2: signatures travel with the
-// content). Its absence is not an error — the trust decision already ran.
-func (e *Engine) copyAttachedSignature(ctx context.Context, logger *slog.Logger, nominalRepo, localRepo, manifestDigest string) {
+// copyAttachedSignature copies the cosign signature and attestation
+// artifacts of a manifest when the source carries them (§12.2: signatures
+// travel with the content). Their absence is not an error — the trust
+// decision already ran.
+//
+// A copy that fails is not an error either, but it is never silent
+// (B-099): every failure is logged and returned, one "<layout>: <reason>"
+// per artifact, for the caller to record on the item it concerns. Both
+// layouts go through copyArtifact under signatureArtifactBounds — the one
+// rule for every upstream signature or attestation that enters the store.
+func (e *Engine) copyAttachedSignature(ctx context.Context, logger *slog.Logger, nominalRepo, localRepo, manifestDigest string) (notCopied []string) {
 	warn := func(what string, err error) {
 		logger.LogAttrs(ctx, slog.LevelWarn, "signature artifact copy failed",
 			slog.String("repository", nominalRepo), slog.String("layout", what),
 			slog.String("error", err.Error()))
+		notCopied = append(notCopied, what+": "+err.Error())
 	}
 
 	// The tag-attached layout of §12.2: one artifact under
@@ -904,11 +922,19 @@ func (e *Engine) copyAttachedSignature(ctx context.Context, logger *slog.Logger,
 	// subject shows up as the tag moving to a new digest: re-pointing the
 	// local tag is what carries a rotated key's signature (B-081). An
 	// unmoved tag is left alone, which keeps the steady state write-free.
+	// A source that cannot answer is not one that has no signature: only
+	// a "not found" means the layout is not the publisher's.
 	tag := SignatureTag(manifestDigest)
-	if desc, err := e.remotes.Get(ctx, nominalRepo, tag); err == nil && !e.storeTagIs(ctx, localRepo, tag, desc.Digest.String()) {
-		if err := copyArtifact(ctx, e.store, e.remotes, nominalRepo, localRepo, tag, desc.Manifest, string(desc.MediaType)); err != nil {
-			warn("tag", err)
+	desc, err := e.remotes.Get(ctx, nominalRepo, tag)
+	switch {
+	case err == nil:
+		if !e.storeTagIs(ctx, localRepo, tag, desc.Digest.String()) {
+			if err := copyArtifact(ctx, e.store, e.remotes, nominalRepo, localRepo, tag, desc.Manifest, string(desc.MediaType), signatureArtifactBounds); err != nil {
+				warn("tag "+tag, err)
+			}
 		}
+	case !isNotFound(err):
+		warn("tag "+tag, err)
 	}
 
 	// The bundle layout, which cosign 3.x emits by default: the signature
@@ -921,6 +947,7 @@ func (e *Engine) copyAttachedSignature(ctx context.Context, logger *slog.Logger,
 	// upstream accepted, for a reason no operator can act on. Signatures
 	// travel with the content (§12.2), whichever shape they arrive in.
 	e.copyReferringSignatures(ctx, nominalRepo, localRepo, manifestDigest, warn)
+	return notCopied
 }
 
 // copyReferringSignatures copies the bundle-layout signature artifacts of
@@ -956,7 +983,11 @@ func (e *Engine) copyReferringSignatures(ctx context.Context, nominalRepo, local
 	// The source may carry the fallback tag rather than the API — a store
 	// that already travelled once does.
 	fallbackTag := "sha256-" + hex
-	if desc, ferr := e.remotes.Get(ctx, nominalRepo, fallbackTag); ferr == nil {
+	desc, ferr := e.remotes.Get(ctx, nominalRepo, fallbackTag)
+	if ferr != nil && !isNotFound(ferr) {
+		warn("referrers tag "+fallbackTag, ferr)
+	}
+	if ferr == nil {
 		var idx struct {
 			Manifests []struct {
 				Digest string `json:"digest"`
@@ -978,6 +1009,9 @@ func (e *Engine) copyReferringSignatures(ctx context.Context, nominalRepo, local
 		seen[d] = true
 		desc, err := e.remotes.Get(ctx, nominalRepo, d)
 		if err != nil {
+			// Listed by the source, and not served: that is a signature
+			// this zone does not get, and it says so.
+			warn("bundle "+d, err)
 			continue
 		}
 		// Stored by digest, with NO tag: "sha256:…" is not a legal tag
@@ -987,8 +1021,8 @@ func (e *Engine) copyReferringSignatures(ctx context.Context, nominalRepo, local
 		// already holds is not copied again (re-synchronized subjects,
 		// B-081), but it stays listed in the index below.
 		if !e.store.HasManifest(ctx, localRepo, desc.Digest.String()) {
-			if err := copyArtifact(ctx, e.store, e.remotes, nominalRepo, localRepo, "", desc.Manifest, string(desc.MediaType)); err != nil {
-				warn("bundle", err)
+			if err := copyArtifact(ctx, e.store, e.remotes, nominalRepo, localRepo, "", desc.Manifest, string(desc.MediaType), signatureArtifactBounds); err != nil {
+				warn("bundle "+d, err)
 				continue
 			}
 		}

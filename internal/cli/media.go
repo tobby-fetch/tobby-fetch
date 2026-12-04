@@ -585,7 +585,9 @@ func writeImportReport(cmd *cobra.Command, report *reportFlag, task *tasks.Task)
 		if item.Assurance.Reduced() {
 			mark = " [reduced assurance: scope " + item.Assurance.Scope + "]"
 		}
-		if sig := item.Signature; sig != nil && sig.State != sigverify.StateNone {
+		// A "none" is worth no mark — unless it is a copy that failed
+		// rather than an unsigned upstream (B-099).
+		if sig := item.Signature; sig != nil && (sig.State != sigverify.StateNone || len(sig.NotCopied) > 0) {
 			mark += " [ingredient signature: " + sig.String() + "]"
 		}
 		if item.Error == nil {

@@ -190,6 +190,23 @@ Tobby :
 - ne **bloque jamais** : ni la synchronisation, ni la promotion, ni
   `media verify`, ni l'import de média.
 
+Les artefacts de signature et d'attestation sont recopiés sous des bornes
+de taille fixes, les mêmes pour les deux dispositions : **64 Mio par blob**
+et **256 Mio par artefact** (la somme des blobs que déclare son manifeste).
+Elles sont dimensionnées pour de vraies attestations — un bundle
+d'attestation SBOM pèse couramment plusieurs mégaoctets (celui de Cilium
+dépasse 8 Mio) — et vérifiées avant tout téléchargement puis à nouveau sur
+le flux, qui part vers le store sans être tenu en mémoire et y est vérifié
+contre son digest. Un artefact qui ne peut pas être recopié — au-delà
+d'une borne, ou qu'une source ne parvient pas à servir — n'arrête pas
+l'ingrédient, mais n'est jamais passé sous silence : son verdict le porte
+sous la forme *upstream signature artifacts not copied: …*, avec
+l'artefact et la raison, sur l'élément de tâche et la ligne de résolution
+(`not_copied` dans le JSON de la tâche), dans les rapports de `tobby sync`
+et de l'import, et dans le journal (« signature artifact copy failed »).
+Il en va de même côté push quand un artefact de signature n'atteint pas la
+destination.
+
 Pour faire des signatures d'ingrédients une exigence, activez le
 durcissement :
 
@@ -212,7 +229,10 @@ et à l'import de média : une livraison que `media verify` déclare poussable
 est une livraison que l'import pousse. Un ingrédient qui relève d'un
 périmètre `allowUnsigned` n'est pas tenu de porter une signature : le
 périmètre est le cadre déclaré du contenu non signé, et le durcissement ne
-passe pas outre.
+passe pas outre. Une signature qui n'a pas pu être recopiée est une
+signature que la zone ne détient pas : sous l'exigence, elle bloque comme
+une signature absente, et le verdict de l'élément dit quel artefact n'est
+pas arrivé et pourquoi.
 
 Le réglage fait partie de la configuration effective (`tobby config dump`),
 et une instance annonce sa posture au démarrage — « ingredient signatures
