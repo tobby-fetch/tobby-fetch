@@ -45,6 +45,34 @@ Two consequences, and they are not stylistic:
   start when one root is nested inside the other, and the chart refuses to
   render when both mount paths are equal.
 
+### Volume roots Tobby does not own
+
+The root of a freshly formatted block volume (Ceph RBD, EBS, Longhorn —
+any ext4 or xfs PersistentVolume) belongs to `root`. `fsGroup: 65532`
+changes its group and makes it group-writable (`0:65532 drwxrwsr-x`); it
+does not change its owner, and only the owner may `chmod` a directory.
+Tobby therefore uses such a state root as found instead of narrowing it
+to `0700`, and logs one warning at start naming the directory, its owner,
+its mode and the remedy:
+
+```json
+{"level":"WARN","msg":"secret directory not owned by this process, used as found","path":"/var/lib/tobby/state","owner_uid":0,"owner_gid":65532,"mode":"2775","process_uid":65532,...}
+```
+
+Nothing is weakened inside it: `accounts.yaml` and the TLS key are still
+written `0600`, and the directories Tobby creates there (`tls/`, the
+scanner and download work directories) are still `0700`. What Tobby
+refuses, at start and in `tobby user add`, is a root **every account of
+the host may write into** (an `o+w` bit, sticky or not): there a secret
+could be replaced from outside the pod.
+
+The warning is harmless with the shipped security context. To silence it,
+give the root to the instance's uid once (an init container running as
+root with `chown 65532:65532` and `chmod 0700` on the mount point), or
+keep the state on a dedicated volume mounted with `fsGroup` as the chart
+does. The store needs nothing of the kind: Tobby never narrows the store
+root, it only needs to write into it, which `fsGroup` grants.
+
 Registry credentials follow the same rule — they are a separate
 `kubernetes.io/dockerconfigjson` Secret (FR-004), mounted read-only, never
 written into the configuration file and never inside the store.

@@ -54,8 +54,8 @@ anywhere.
 
 | File | Unix | Windows |
 |---|---|---|
-| `accounts.yaml` (accounts, token digests) | `0600`, in a `0700` directory | access list granting the owning account only |
-| The state root itself | `0700` | access list granting the owning account only (inherited by what is created inside) |
+| `accounts.yaml` (accounts, token digests) | `0600`, in a `0700` directory (or a volume root Tobby does not own, see below) | access list granting the owning account only |
+| The state root itself | `0700` when Tobby created it or owns it; left as found, with a warning, when another account owns it and it is not writable by everyone | access list granting the owning account only (inherited by what is created inside) |
 | Generated self-signed TLS key | `0600` | access list granting the owning account only |
 | Replaced TLS private key | `0600` | access list granting the owning account only |
 | Replaced TLS **certificate** | keeps the mode it had (public by construction) | inherited |
@@ -119,7 +119,13 @@ The state root has a documented, versioned layout and is checked at every
 start: a secret entry readable by every user of the host **refuses the
 start** ([`TBY-STA-002`](../../reference/errors/#tby-sta-002)), group access
 granted by the volume (Kubernetes `fsGroup`) is tolerated, and an identity
-entry missing after a restore is reported. `tobby state inspect` lists the
+entry missing after a restore is reported. A state root Tobby does not own
+— the root of a block volume belongs to `root`, and `fsGroup` changes its
+group, not its owner — cannot be narrowed to `0700`: Tobby uses it as found
+and logs one warning naming its owner, its mode and the remedy (`chown` it
+to the instance's uid, or keep it on a dedicated volume mounted with
+`fsGroup`). It still refuses one that every account of the host may write
+into, and what it writes inside keeps the modes in the table above. `tobby state inspect` lists the
 entries with their class and permissions, never their content. See
 [Back up and rebuild an instance](../../passthrough/backup-rebuild/).
 
