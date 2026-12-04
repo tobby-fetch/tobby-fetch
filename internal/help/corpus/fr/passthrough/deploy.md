@@ -257,6 +257,15 @@ ramené l'instance à zéro réplique (`user add` refuse tant qu'une
 instance tient le répertoire d'état) — la recette exacte est dans
 [`deploy/README.md`](https://github.com/tobby-fetch/tobby-fetch/blob/main/deploy/README.md).
 
+Sur un volume bloc (Ceph RBD, EBS, Longhorn), la racine du claim d'état
+appartient à `root` et `fsGroup` la rend seulement inscriptible par le groupe.
+Tobby l'utilise telle quelle et journalise un avertissement nommant son
+propriétaire, son mode et le remède ; il ne refuse qu'une racine inscriptible
+par tous les comptes de l'hôte. Aucun `chown` n'est nécessaire avant le premier
+démarrage — le détail est dans
+[`deploy/README.md`](https://github.com/tobby-fetch/tobby-fetch/blob/main/deploy/README.md)
+et dans [Secrets](../../security/secrets/).
+
 S'il vous faut absolument tourner ouvert, `auth.disabled: true` est un
 opt-in explicite qui pose un bandeau d'avertissement permanent dans
 l'interface. Ne le laissez jamais actif.

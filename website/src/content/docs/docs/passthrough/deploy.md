@@ -246,6 +246,14 @@ zero first (`user add` refuses while an instance holds the state
 directory) — the exact recipe is in
 [`deploy/README.md`](https://github.com/tobby-fetch/tobby-fetch/blob/main/deploy/README.md).
 
+On a block volume (Ceph RBD, EBS, Longhorn), the root of the state claim
+belongs to `root` and `fsGroup` only makes it group-writable. Tobby uses it
+as found and logs one warning naming its owner, its mode and the remedy;
+it refuses only a root every account of the host may write into. No
+`chown` before the first start is needed — the details are in
+[`deploy/README.md`](https://github.com/tobby-fetch/tobby-fetch/blob/main/deploy/README.md)
+and in [Secrets](../../security/secrets/).
+
 If you must run open, `auth.disabled: true` is an explicit opt-in that
 puts a permanent warning banner in the UI. Never leave it on.
 

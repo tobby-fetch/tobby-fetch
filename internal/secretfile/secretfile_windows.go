@@ -68,3 +68,9 @@ func ownerOnlyDACL(path string, inheritance uint32) error {
 	}
 	return nil
 }
+
+// tolerateForeignDir keeps every failure fatal on Windows: the access list
+// is replaced through the owner's WRITE_DAC right, and the B-102 case — a
+// volume root another account owns, mounted for an unprivileged container
+// — is a Unix one.
+func tolerateForeignDir(_ string, herr error) (*ForeignDir, error) { return nil, herr }

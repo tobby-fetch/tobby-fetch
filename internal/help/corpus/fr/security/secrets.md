@@ -55,8 +55,8 @@ sont volontairement autorisés n'importe où.
 
 | Fichier | Unix | Windows |
 |---|---|---|
-| `accounts.yaml` (comptes, digests de tokens) | `0600`, dans un répertoire `0700` | liste d'accès n'accordant que le compte propriétaire |
-| La racine d'état elle-même | `0700` | liste d'accès n'accordant que le compte propriétaire (héritée par ce qui est créé dedans) |
+| `accounts.yaml` (comptes, digests de tokens) | `0600`, dans un répertoire `0700` (ou une racine de volume dont Tobby n'est pas propriétaire, voir plus bas) | liste d'accès n'accordant que le compte propriétaire |
+| La racine d'état elle-même | `0700` quand Tobby l'a créée ou en est propriétaire ; laissée telle quelle, avec un avertissement, quand un autre compte en est propriétaire et qu'elle n'est pas inscriptible par tous | liste d'accès n'accordant que le compte propriétaire (héritée par ce qui est créé dedans) |
 | Clé TLS auto-signée générée | `0600` | liste d'accès n'accordant que le compte propriétaire |
 | Clé privée TLS remplacée | `0600` | liste d'accès n'accordant que le compte propriétaire |
 | **Certificat** TLS remplacé | conserve le mode qu'il avait (public par construction) | hérité |
@@ -123,7 +123,14 @@ La racine d'état a un layout documenté et versionné, contrôlé à chaque
 démarrage : une entrée secrète lisible par tous les utilisateurs de l'hôte
 **refuse le démarrage** ([`TBY-STA-002`](../../reference/errors/#tby-sta-002)),
 l'accès du groupe accordé par le volume (`fsGroup` Kubernetes) est toléré, et
-une entrée d'identité manquante après une restauration est signalée. `tobby
+une entrée d'identité manquante après une restauration est signalée. Une
+racine d'état dont Tobby n'est pas propriétaire — la racine d'un volume bloc
+appartient à `root`, et `fsGroup` en change le groupe, pas le propriétaire —
+ne peut pas être restreinte à `0700` : Tobby l'utilise telle quelle et journalise
+un avertissement nommant son propriétaire, son mode et le remède (`chown` vers
+l'uid de l'instance, ou volume dédié monté avec `fsGroup`). Il refuse toujours
+une racine inscriptible par tous les comptes de l'hôte, et ce qu'il écrit
+dedans garde les modes du tableau ci-dessus. `tobby
 state inspect` liste les entrées avec leur classe et leurs permissions, jamais
 leur contenu. Voir [Sauvegarder et reconstruire une instance](../../passthrough/backup-rebuild/).
 

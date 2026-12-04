@@ -46,6 +46,7 @@ import (
 	"github.com/tobby-fetch/tobby-fetch/internal/provenance"
 	"github.com/tobby-fetch/tobby-fetch/internal/relocate"
 	"github.com/tobby-fetch/tobby-fetch/internal/schedule"
+	"github.com/tobby-fetch/tobby-fetch/internal/secretfile"
 	"github.com/tobby-fetch/tobby-fetch/internal/server"
 	"github.com/tobby-fetch/tobby-fetch/internal/statedir"
 	"github.com/tobby-fetch/tobby-fetch/internal/store"
@@ -103,6 +104,9 @@ func runServe(ctx context.Context, cfg *config.Config) error {
 	// loggers, the audit trail — reaches it.
 	window := diag.NewWindow(cfg.Diagnostics.LogRecords)
 	logger = logging.Tee(logger, logging.New(window, level))
+	// A state root this process does not own is used with a warning
+	// (B-102): it belongs in the instance log, not on a bare stderr.
+	secretfile.SetLogger(logger)
 
 	logger.LogAttrs(ctx, slog.LevelInfo, "tobby starting",
 		slog.String("version", buildinfo.Version()),
