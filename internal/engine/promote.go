@@ -21,6 +21,7 @@ import (
 	"github.com/tobby-fetch/tobby-fetch/internal/media"
 	"github.com/tobby-fetch/tobby-fetch/internal/relocate"
 	"github.com/tobby-fetch/tobby-fetch/internal/sigverify"
+	"github.com/tobby-fetch/tobby-fetch/internal/specver"
 	"github.com/tobby-fetch/tobby-fetch/internal/store"
 	"github.com/tobby-fetch/tobby-fetch/internal/tasks"
 	"github.com/tobby-fetch/tobby-fetch/internal/taxonomy"
@@ -366,7 +367,7 @@ func (e *Engine) propagateRecipe(ctx context.Context, sink *taskSink, logger *sl
 	}
 	layout, err := cookbook.VerifyManifest(payload)
 	if err != nil {
-		_ = e.pushFailed(sink, logger, rid, "recipe", validationError(tag.String(), err), rid)
+		_ = e.pushFailed(sink, logger, rid, "recipe", validationError(tag.String(), specver.Explain(err)), rid)
 		return false
 	}
 

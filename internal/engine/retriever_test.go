@@ -170,3 +170,15 @@ func TestLoadRetrieverSources(t *testing.T) {
 		}
 	})
 }
+
+// TestLoadRetrieverExplainsAnUnreadVersion (B-098): the desired-state
+// document gets the same explanation as a recipe does.
+func TestLoadRetrieverExplainsAnUnreadVersion(t *testing.T) {
+	raw := retrieverYAML(t, "zone-src", "registry.example.com/cookbook", []spec.RecipeSelector{{Name: "wordpress", Version: "6.8.2"}})
+	raw = bytes.Replace(raw, []byte(spec.APIVersion), []byte("recipe.tobbyfetch.dev/v1"), 1)
+	path := writeTempFile(t, "retriever.yaml", raw)
+	_, err := LoadRetriever(context.Background(), newRemotes(t, nil), path)
+	if err == nil || !strings.Contains(err.Error(), "arrives with Tobby 1.0") {
+		t.Errorf("error = %v, want the v1-comes-with-1.0 explanation", err)
+	}
+}

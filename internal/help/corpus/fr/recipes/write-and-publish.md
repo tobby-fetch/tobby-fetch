@@ -31,6 +31,9 @@ spec:
       # a cooked recipe adds:  digest: sha256:…
 ```
 
+Écrivez `apiVersion` exactement comme ci-dessus : Tobby 0.x lit uniquement
+`v1alpha1`, et `recipe.tobbyfetch.dev/v1` arrive avec Tobby 1.0.
+
 Trois règles évitent le plus d'allers-retours :
 
 - `ref` est l'hôte et le dépôt seulement — ni tag, ni digest, ni schéma. La

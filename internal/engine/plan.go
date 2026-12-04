@@ -20,6 +20,7 @@ import (
 	"github.com/tobby-fetch/tobby-fetch/internal/importer"
 	"github.com/tobby-fetch/tobby-fetch/internal/preflight"
 	"github.com/tobby-fetch/tobby-fetch/internal/relocate"
+	"github.com/tobby-fetch/tobby-fetch/internal/specver"
 	"github.com/tobby-fetch/tobby-fetch/internal/store"
 	"github.com/tobby-fetch/tobby-fetch/internal/taxonomy"
 )
@@ -238,7 +239,8 @@ func (p *Planner) Plan(ctx context.Context, opts PlanOptions) (*Plan, error) {
 // candidate, the candidate source, or the configured one (FR-010).
 func (p *Planner) loadRetriever(ctx context.Context, opts PlanOptions) (*spec.Retriever, error) {
 	if len(opts.RetrieverDocument) > 0 {
-		return spec.ParseRetriever(opts.RetrieverDocument)
+		r, err := spec.ParseRetriever(opts.RetrieverDocument)
+		return r, specver.Explain(err)
 	}
 	source := p.source
 	if opts.Retriever != "" {

@@ -21,6 +21,7 @@ import (
 	"github.com/tobby-fetch/tobby-fetch/internal/config"
 	"github.com/tobby-fetch/tobby-fetch/internal/netx"
 	"github.com/tobby-fetch/tobby-fetch/internal/policy"
+	"github.com/tobby-fetch/tobby-fetch/internal/specver"
 	"github.com/tobby-fetch/tobby-fetch/internal/taxonomy"
 )
 
@@ -90,7 +91,7 @@ func (p *Publisher) PublishRecipe(ctx context.Context, ref string, doc []byte) (
 	segments := strings.Split(tagRef.Context().RepositoryStr(), "/")
 	art, err := cookbook.Build(doc, segments[len(segments)-1], tagRef.TagStr())
 	if err != nil {
-		return nil, validationError(ref, err)
+		return nil, validationError(ref, specver.Explain(err))
 	}
 
 	opts := []remote.Option{

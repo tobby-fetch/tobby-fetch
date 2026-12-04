@@ -31,6 +31,9 @@ spec:
       # a cooked recipe adds:  digest: sha256:…
 ```
 
+Write `apiVersion` exactly as shown: Tobby 0.x reads `v1alpha1` only, and
+`recipe.tobbyfetch.dev/v1` arrives with Tobby 1.0.
+
 Three rules save the most round-trips:
 
 - `ref` is host and repository only — no tag, no digest, no scheme. Version

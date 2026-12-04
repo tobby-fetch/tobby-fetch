@@ -43,6 +43,10 @@ champ mal orthographié est rejeté, jamais ignoré en silence, car une faute de
 frappe dans `digest:` ne doit pas affaiblir l'épinglage
 ([validation stricte](https://github.com/tobby-fetch/recipe-spec/blob/main/RECIPE-SPEC.md#43-strict-validation)).
 
+Tobby 0.x lit uniquement `v1alpha1`. La version `v1` du format n'est pas encore
+figée et arrive avec Tobby 1.0 ; un document qui déclare
+`recipe.tobbyfetch.dev/v1` est aujourd'hui refusé, avec un message qui le dit.
+
 ## Brouillon et cuisinée
 
 Une recipe existe dans exactement l'un de deux états, et cet état n'est pas un

@@ -16,6 +16,7 @@ import (
 	spec "github.com/tobby-fetch/recipe-spec/recipe/v1alpha1"
 
 	"github.com/tobby-fetch/tobby-fetch/internal/media"
+	"github.com/tobby-fetch/tobby-fetch/internal/specver"
 	"github.com/tobby-fetch/tobby-fetch/internal/store"
 	"github.com/tobby-fetch/tobby-fetch/internal/tasks"
 	"github.com/tobby-fetch/tobby-fetch/internal/taxonomy"
@@ -573,7 +574,7 @@ func (e *Engine) recipeOnMedium(ctx context.Context, rec *store.RecipeRecord) (*
 	}
 	recipe, err := spec.ParseRecipe(yaml)
 	if err != nil {
-		return nil, err
+		return nil, specver.Explain(err)
 	}
 	if err := recipe.Validate(spec.ProfileCooked); err != nil {
 		return nil, err
