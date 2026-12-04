@@ -668,6 +668,60 @@ func TestDatabaseLookup(t *testing.T) {
 			t.Fatalf("status = %+v (%v)", st, s.Cause())
 		}
 	})
+	// B-100: a database that is in the store but came through a recipe the
+	// scanner does not accept it from is "refused", never "absent" — and
+	// no road, scan.dbRepository included, loads it all the same.
+	for _, c := range []struct {
+		name, explicit, reason, scope string
+		mut                           func(*store.RecipeRecord)
+	}{
+		{"refused: unsigned, admitted by a scope", "", refusedScope, "allowUnsigned",
+			func(r *store.RecipeRecord) { r.Verified, r.TrustScope = false, "allowUnsigned" }},
+		{"refused: signed and verified, matched by a scope's roots", "", refusedScope, "vendor-roots",
+			func(r *store.RecipeRecord) { r.TrustScope = "vendor-roots" }},
+		{"refused: signature not verified, no scope", "", refusedUnverified, "",
+			func(r *store.RecipeRecord) { r.Verified = false }},
+		{"refused: another recipe delivers it", "", refusedOther, "",
+			func(r *store.RecipeRecord) { r.Name = "third-party-app" }},
+		{"scan.dbRepository does not bypass the scope refusal", "tobby/ghcr.io/aquasecurity/trivy-db", refusedScope, "allowUnsigned",
+			func(r *store.RecipeRecord) { r.Verified, r.TrustScope = false, "allowUnsigned" }},
+		{"scan.dbRepository does not bypass an unverified recipe", "tobby/ghcr.io/aquasecurity/trivy-db", refusedUnverified, "",
+			func(r *store.RecipeRecord) { r.Verified = false }},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			f := newFixture(t, fakeConf{})
+			for i := range f.st.records {
+				c.mut(&f.st.records[i])
+			}
+			o := f.opts
+			o.DBRepository = c.explicit
+			s := New(&o)
+			st := s.Refresh(context.Background())
+			if st.Database != nil || st.Reason != taxonomy.CodeScanDBRefused {
+				t.Fatalf("status = %+v (%v); want the database refused, not loaded", st, s.Cause())
+			}
+			p := s.Cause().ParamsMap()
+			if _, why, err := find(f.st, c.explicit, DefaultDBRef); err != nil || why == nil || why.Reason != c.reason {
+				t.Errorf("find refusal = %+v (%v); want %s", why, err, c.reason)
+			}
+			if p["repository"] != "tobby/ghcr.io/aquasecurity/trivy-db" || p["scope"] != c.scope {
+				t.Errorf("params = %v", p)
+			}
+			if _, err := s.Scan(context.Background(), scan.Target{Digest: f.image, Repository: appRepo}); codeOf(err) != taxonomy.CodeScanDBRefused {
+				t.Errorf("scan error = %v", err)
+			}
+		})
+	}
+	t.Run("a verified delivery wins over a refused one", func(t *testing.T) {
+		f := newFixture(t, fakeConf{})
+		evil := systemRecord(store.IngredientRecord{Name: "trivy-db", Repo: "tobby/ghcr.io/aquasecurity/trivy-db", Digest: "sha256:evil"})
+		evil.Verified, evil.TrustScope, evil.ResolvedAt = false, "allowUnsigned", f.now.Add(time.Hour)
+		f.st.records = append(f.st.records, evil)
+		s := New(&f.opts)
+		if st := s.Refresh(context.Background()); st.Database == nil || st.Database.Digest != f.db {
+			t.Fatalf("status = %+v (%v)", st, s.Cause())
+		}
+	})
 	t.Run("newest delivery wins, older unpack removed", func(t *testing.T) {
 		f := newFixture(t, fakeConf{})
 		s := New(&f.opts)
@@ -1130,5 +1184,47 @@ func TestChannelBinaryTamperedBetweenSynchronizations(t *testing.T) {
 	}
 	if n := len(records("msg", repairedMsg)) + len(records("action", audit.ActionScanScannerRepaired)); n != 0 {
 		t.Errorf("an intact unpack was reported as a repair (%d records)", n)
+	}
+}
+
+// TestBinaryDeliveryRefusedIsNotAbsent (B-100): a scanner delivery that is
+// in the store but came through a scope-admitted recipe is reported as
+// refused — naming the recipe and the scope — never as "not there yet",
+// and the absent case keeps its own wording.
+func TestBinaryDeliveryRefusedIsNotAbsent(t *testing.T) {
+	const repo = "tobby/ghcr.io/aquasecurity/trivy"
+	for _, c := range []struct {
+		name   string
+		mut    func(*store.RecipeRecord)
+		absent bool
+		want   []string
+	}{
+		{"absent", nil, true, []string{"no tobby-system delivery"}},
+		{"scope", func(r *store.RecipeRecord) { r.Verified, r.TrustScope = false, "allowUnsigned" },
+			false, []string{"is in the store", "tobby-system", "trust scope allowUnsigned", "not executed"}},
+		{"unverified", func(r *store.RecipeRecord) { r.Verified = false },
+			false, []string{"is in the store", "signature was not verified"}},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			f := newFixture(t, fakeConf{})
+			f.st.records = nil
+			if !c.absent {
+				r := systemRecord(store.IngredientRecord{Name: "trivy", Kind: "FileSet", Repo: repo, Tag: PinnedVersion, Digest: "sha256:aa"})
+				c.mut(&r)
+				f.st.records = append(f.st.records, r)
+			}
+			o := f.opts
+			o.Path, o.Digest, o.GOOS, o.GOARCH = "", "", "linux", "amd64"
+			s := New(&o)
+			if st := s.Refresh(context.Background()); st.Available {
+				t.Fatalf("the scanner is available: %+v", st)
+			}
+			detail := fmt.Sprint(s.Cause().ParamsMap()["detail"])
+			for _, w := range c.want {
+				if !strings.Contains(detail, w) {
+					t.Errorf("detail %q lacks %q", detail, w)
+				}
+			}
+		})
 	}
 }

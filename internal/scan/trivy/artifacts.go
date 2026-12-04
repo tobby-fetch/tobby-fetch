@@ -73,30 +73,83 @@ const SystemRecipe = scan.SystemRecipe
 // look-alike repository, never supplies them (FR-054). The repository is
 // compared whole, never by suffix.
 func locate(st Store, explicitRepo, nominalRef string) (*located, error) {
+	best, _, err := find(st, explicitRepo, nominalRef)
+	return best, err
+}
+
+// Why a recipe record that names the wanted repository does not deliver.
+const (
+	refusedScope      = "scope"      // admitted by a trust scope, signature not verified
+	refusedUnverified = "unverified" // tobby-system, signature not verified
+	refusedOther      = "other"      // a recipe that is not tobby-system
+)
+
+// refusal is a recipe record that names the wanted repository and was not
+// admitted to deliver it (B-100): the ingredient is in the store, only its
+// provenance is refused. The operator needs it told apart from an absent
+// one.
+type refusal struct {
+	Recipe string
+	// Scope is the trust scope that admitted the record, when one did.
+	Scope  string
+	Reason string
+	At     time.Time
+}
+
+// describe says, in a sentence fragment, why the record is refused.
+func (r *refusal) describe() string {
+	switch r.Reason {
+	case refusedScope:
+		return "admitted under the trust scope " + r.Scope
+	case refusedUnverified:
+		return "whose signature was not verified"
+	default:
+		return "which is not tobby-system"
+	}
+}
+
+// find is locate with, when nothing delivers, the most recent record that
+// names the wanted repository without being admitted to deliver it.
+func find(st Store, explicitRepo, nominalRef string) (best *located, refused *refusal, err error) {
 	records, err := st.RecipeRecords()
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	nominal := ""
 	if explicitRepo == "" {
 		p, err := relocate.Path(nominalRef)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		nominal = p
 	}
-	var best *located
 	for i := range records {
 		rec := &records[i]
-		if rec.Name != SystemRecipe || !rec.Verified || rec.TrustScope != "" {
-			continue
-		}
 		want := explicitRepo
 		if want == "" {
 			want = recordBase(rec) + nominal
 		}
+		reason := ""
+		switch {
+		case rec.Name != SystemRecipe:
+			reason = refusedOther
+		case !rec.Verified && rec.TrustScope != "":
+			reason = refusedScope
+		case !rec.Verified:
+			reason = refusedUnverified
+		case rec.TrustScope != "":
+			// Verified yet matched by a scope: the same fact the delivery
+			// rule has always refused.
+			reason = refusedScope
+		}
 		for _, ing := range rec.Ingredients {
 			if ing.Repo != want || ing.Digest == "" {
+				continue
+			}
+			if reason != "" {
+				if refused == nil || rec.ResolvedAt.After(refused.At) {
+					refused = &refusal{Recipe: rec.Name, Scope: rec.TrustScope, Reason: reason, At: rec.ResolvedAt}
+				}
 				continue
 			}
 			if best == nil || rec.ResolvedAt.After(best.At) {
@@ -104,7 +157,7 @@ func locate(st Store, explicitRepo, nominalRef string) (*located, error) {
 			}
 		}
 	}
-	return best, nil
+	return best, refused, nil
 }
 
 // recordBase is the base prefix, with its trailing slash, of the instance

@@ -372,6 +372,10 @@ codes:
     details:
       - text: "A build time up to one hour ahead is tolerated as clock skew."
 
+  TBY-SCN-009:
+    offline: "yes, once the tobby-system recipe has been re-signed and kept out of every trust scope"
+    blocks: "scanning; under block mode, every push"
+
   TBY-SCN-020:
     offline: "yes"
     blocks: "nothing"

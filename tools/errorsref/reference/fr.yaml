@@ -375,6 +375,10 @@ codes:
     details:
       - text: "Une date de construction en avance d'une heure au plus est tolérée comme décalage d'horloge."
 
+  TBY-SCN-009:
+    offline: "oui, une fois la recipe tobby-system re-signée et sortie de tout périmètre de confiance"
+    blocks: "le scan ; en mode bloquer, tout push"
+
   TBY-SCN-020:
     offline: "oui"
     blocks: "rien"

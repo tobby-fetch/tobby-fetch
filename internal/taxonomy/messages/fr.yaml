@@ -356,6 +356,10 @@
 "TBY-SCN-008.cause": "Son âge ne peut pas être établi ; elle est donc traitée comme périmée : soit l'horloge de cet hôte retarde, soit les métadonnées de la base sont fausses."
 "TBY-SCN-008.action": "Vérifiez l'horloge de cet hôte (et de la zone qui a cuisiné la recipe tobby-system), puis synchronisez une base dont la date de construction est passée. Sous `scan.maxDbAgeAction: block`, les éléments analysés avec elle ne sont pas poussés d'ici là."
 
+"TBY-SCN-009.what": "Aucune base de vulnérabilités n'est utilisable : une base est dans le store, mais elle a été livrée par une recipe dont l'analyseur ne l'accepte pas. Le contenu n'est pas analysé."
+"TBY-SCN-009.cause": "Le store contient une base sous {{.repository}}, livrée par la recipe {{.recipe}}, {{if .scope}}admise sous le périmètre de confiance {{.scope}} : un périmètre assouplit l'assurance des recipes qu'il admet, elle ne fournit donc jamais la base avec laquelle l'analyseur juge{{else if eq .recipe \"tobby-system\"}}dont la signature n'a pas été vérifiée : une recipe non vérifiée ne fournit jamais la base avec laquelle l'analyseur juge{{else}}qui n'est pas tobby-system : seule la recipe nommée tobby-system fournit la base avec laquelle l'analyseur juge{{end}}."
+"TBY-SCN-009.action": "Faites signer la recipe tobby-system avec une clé de confiance et sortez-la de tout périmètre de confiance (trust.scopes[].repositories et roots), puis synchronisez-la de nouveau. Le refus est voulu et la base n'est pas lue d'ici là."
+
 "TBY-SCN-020.what": "Le seuil d'analyse porté par {{.recipe}} a été ignoré."
 "TBY-SCN-020.cause": "La recipe demande {{.annotation}}, au-dessus des {{.threshold}} en vigueur pour cette zone ; une recipe peut abaisser le seuil, jamais le relever."
 "TBY-SCN-020.action": "Rien à faire sur cette instance : le seuil de la zone s'applique. L'auteur de la recipe peut retirer ou abaisser l'annotation `recipe.tobbyfetch.dev/scan-threshold`."

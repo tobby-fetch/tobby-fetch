@@ -482,9 +482,14 @@ func (s *Scanner) locateBinary(ctx context.Context) (*binary, *taxonomy.Error) {
 		if ref == "" {
 			ref = DefaultBinaryRef
 		}
-		loc, err := locate(o.Store, "", ref)
+		loc, refused, err := find(o.Store, "", ref)
 		if err != nil {
 			return unavailable("reading the recipe graph: " + err.Error())
+		}
+		if loc == nil && refused != nil {
+			// B-100: present in the store, refused by provenance — not
+			// "not there yet".
+			return unavailable(fmt.Sprintf("a delivery of %s is in the store, but it came through the recipe %s, %s — the scanner is only taken from tobby-system, signed with a trusted key and outside every trust scope (the binary is not executed)", ref, refused.Recipe, refused.describe()))
 		}
 		if loc == nil {
 			return unavailable(fmt.Sprintf("no tobby-system delivery of %s is in the store yet — synchronize the tobby-system recipe that carries the scanner first, signed and verified (a recipe admitted under a relaxed trust scope never delivers it)", ref))
@@ -598,13 +603,23 @@ func (s *Scanner) prepareDB(ctx context.Context) (*database, *taxonomy.Error) {
 	missing := func() (*database, *taxonomy.Error) {
 		return nil, taxonomy.New(taxonomy.CodeScanDBMissing, taxonomy.Params{"repository": expected})
 	}
-	loc, err := locate(o.Store, o.DBRepository, DefaultDBRef)
+	loc, refused, err := find(o.Store, o.DBRepository, DefaultDBRef)
 	if err != nil {
 		return missing()
 	}
+	if loc == nil && refused != nil {
+		// Present, but through a recipe that never supplies the database
+		// (B-100): not "absent", and not read by any other road — the
+		// scan.dbRepository fallback below included.
+		return nil, taxonomy.New(taxonomy.CodeScanDBRefused, taxonomy.Params{
+			"repository": expected, "recipe": refused.Recipe, "scope": refused.Scope,
+		})
+	}
 	if loc == nil && o.DBRepository != "" {
 		// Delivered outside a recipe (a unit import, FR-023): the schema
-		// tag is the only name it has.
+		// tag is the only name it has. A repository some recipe record
+		// names never gets here — it is refused above, so this road cannot
+		// load what the delivery rule turned down.
 		if _, _, dgst, err := o.Store.RawManifest(ctx, o.DBRepository, DBTag); err == nil {
 			loc = &located{Repo: o.DBRepository, Tag: DBTag, Digest: dgst}
 		}

@@ -108,6 +108,37 @@ func TestScanIndicatorOnTheRetrieverScreen(t *testing.T) {
 	}
 }
 
+// TestScanBannerDatabaseRefused (B-100): a database that is in the store
+// but was admitted by a trust scope is not reported as absent — the
+// banner says it is present and refused, names the recipe and the scope,
+// and carries its own code, in both languages.
+func TestScanBannerDatabaseRefused(t *testing.T) {
+	box := &scanStateBox{}
+	box.set(&ScanState{
+		Cause: taxonomy.New(taxonomy.CodeScanDBRefused, taxonomy.Params{
+			"repository": "ghcr.io/aquasecurity/trivy-db", "recipe": "tobby-system", "scope": "allowUnsigned",
+		}),
+		MaxAge: time.Hour,
+	})
+	u := newTestUIWithOptions(t, &Options{Scan: box.get}, nil)
+	mux := mount(u)
+	c := login(t, mux, "lecteur", "pw-view")
+	for lang, wants := range map[string][]string{
+		"en": {"TBY-SCN-009", "delivered by the recipe tobby-system", "admitted under the trust scope allowUnsigned"},
+		"fr": {"TBY-SCN-009", "livrée par la recipe tobby-system", "admise sous le périmètre de confiance allowUnsigned"},
+	} {
+		body := get(t, mux, c, "/?lang="+lang, map[string]string{"Accept-Language": lang}).Body.String()
+		for _, w := range wants {
+			if !strings.Contains(body, w) {
+				t.Errorf("[%s] the banner lacks %q", lang, w)
+			}
+		}
+		if strings.Contains(body, "aucune base sous") || strings.Contains(body, "holds no database") {
+			t.Errorf("[%s] the banner still says the database is absent", lang)
+		}
+	}
+}
+
 // TestScanReportOnTheTaskDetail: the item's report — verdict, policy and
 // the level that set it, database age, findings, reasons — is on the task
 // screen, in the reader's language.

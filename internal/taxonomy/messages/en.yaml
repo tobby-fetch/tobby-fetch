@@ -356,6 +356,10 @@
 "TBY-SCN-008.cause": "Its age cannot be stated, so it is treated as stale: either the clock of this host is behind, or the database's metadata is wrong."
 "TBY-SCN-008.action": "Check the clock of this host (and of the zone that cooked the tobby-system recipe), then synchronize a database whose build time is in the past. Under `scan.maxDbAgeAction: block`, items scanned with it are not pushed until then."
 
+"TBY-SCN-009.what": "No vulnerability database can be used: one is in the store, but it was delivered by a recipe the scanner does not accept it from. Content is not being scanned."
+"TBY-SCN-009.cause": "The store holds a database under {{.repository}}, delivered by the recipe {{.recipe}}, {{if .scope}}which was admitted under the trust scope {{.scope}}: a scope relaxes the assurance of the recipes it admits, so it never supplies the database the scanner judges with{{else if eq .recipe \"tobby-system\"}}whose signature was not verified: an unverified recipe never supplies the database the scanner judges with{{else}}which is not tobby-system: only the recipe named tobby-system supplies the database the scanner judges with{{end}}."
+"TBY-SCN-009.action": "Have the tobby-system recipe signed with a trusted key and kept out of every trust scope (trust.scopes[].repositories and roots), then synchronize it again. The refusal is deliberate and the database is not read in the meantime."
+
 "TBY-SCN-020.what": "The scan threshold carried by {{.recipe}} was ignored."
 "TBY-SCN-020.cause": "The recipe asks for {{.annotation}}, above the {{.threshold}} in effect for this zone; a recipe can lower the threshold, never raise it."
 "TBY-SCN-020.action": "Nothing to do on this instance: the zone's threshold applies. The recipe author may remove or lower the `recipe.tobbyfetch.dev/scan-threshold` annotation."

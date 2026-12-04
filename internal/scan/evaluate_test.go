@@ -374,6 +374,12 @@ func TestNotScannedBlocksOnlyUnderBlock(t *testing.T) {
 			}
 		})
 	}
+	// B-100: a database present but refused is a not-scanned cause like
+	// the absent one, and the blocking refusal carries its own code.
+	refused := taxonomy.New(taxonomy.CodeScanDBRefused, taxonomy.Params{"repository": "ghcr.io/aquasecurity/trivy-db", "recipe": "tobby-system", "scope": "allowUnsigned"})
+	if rep := NotScanned(combined(&Levels{InstanceMode: ModeBlock, InstanceThreshold: 7}), subj, refused); rep.Refusal() == nil || rep.Refusal().Code() != taxonomy.CodeScanDBRefused {
+		t.Errorf("a refused database is not the blocking reason: %v", rep.Refusal())
+	}
 	if rep := NotScanned(combined(&Levels{InstanceMode: ModeBlock, InstanceThreshold: 7}), subj, nil); rep.Refusal().Code() != taxonomy.CodeScanFailed {
 		t.Errorf("a nil cause is not reported as a failed scan: %v", rep.Refusal())
 	}

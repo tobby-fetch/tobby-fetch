@@ -75,7 +75,7 @@ mode.
 | Source registry access (`TBY-REG`) | [`TBY-REG-001`](#tby-reg-001) … [`TBY-REG-008`](#tby-reg-008) (8) |
 | Policy refusals (`TBY-POL`) | [`TBY-POL-001`](#tby-pol-001) … [`TBY-POL-006`](#tby-pol-006) (6) |
 | Signature and digest verification (`TBY-SIG`) | [`TBY-SIG-001`](#tby-sig-001) … [`TBY-SIG-003`](#tby-sig-003) (3) |
-| Vulnerability scanning (`TBY-SCN`) | [`TBY-SCN-001`](#tby-scn-001) … [`TBY-SCN-028`](#tby-scn-028) (17) |
+| Vulnerability scanning (`TBY-SCN`) | [`TBY-SCN-001`](#tby-scn-001) … [`TBY-SCN-028`](#tby-scn-028) (18) |
 | Destination limits (`TBY-DST`) | [`TBY-DST-001`](#tby-dst-001) (1) |
 | Helm charts (`TBY-CHT`) | [`TBY-CHT-001`](#tby-cht-001) (1) |
 | Local store and state (`TBY-STO`) | [`TBY-STO-001`](#tby-sto-001) … [`TBY-STO-006`](#tby-sto-006) (6) |
@@ -542,6 +542,14 @@ mode.
 - **Note:** A build time up to one hour ahead is tolerated as clock skew.
 - **Class:** policy refusal (exit 3) · **HTTP status:** 422
 - **Fixable offline:** yes · **Blocks:** the items scanned with it under `scan.maxDbAgeAction: block`; nothing under warn
+
+### TBY-SCN-009
+
+- **What happened:** No vulnerability database can be used: one is in the store, but it was delivered by a recipe the scanner does not accept it from. Content is not being scanned.
+- **Probable cause:** The store holds a database under *\<repository\>*, delivered by the recipe *\<recipe\>*, which was admitted under the trust scope *\<scope\>*: a scope relaxes the assurance of the recipes it admits, so it never supplies the database the scanner judges with.
+- **Corrective action:** Have the tobby-system recipe signed with a trusted key and kept out of every trust scope (trust.scopes[].repositories and roots), then synchronize it again. The refusal is deliberate and the database is not read in the meantime.
+- **Class:** operational failure (exit 1)
+- **Fixable offline:** yes, once the tobby-system recipe has been re-signed and kept out of every trust scope · **Blocks:** scanning; under block mode, every push
 
 ### TBY-SCN-020
 
