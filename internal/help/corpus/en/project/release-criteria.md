@@ -11,8 +11,8 @@ exists — the raw acceptance reports, the CI and release-pipeline verdicts,
 the published artifacts, the tagged tree:
 
 ```bash
-mise run release-criteria -- --version v0.7.0
-# or: go run ./tools/release-criteria --version v0.7.0
+mise run release-criteria -- --version v0.7.1
+# or: go run ./tools/release-criteria --version v0.7.1
 ```
 
 Run it from a clone that has the tag (`git fetch --tags`), with

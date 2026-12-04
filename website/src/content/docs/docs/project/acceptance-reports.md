@@ -25,7 +25,8 @@ release, in one report. The latest is 2026-11-12, for v0.6.0: milestones 1
 to 5 again (the same 88 checks) and the six milestone-6 scenarios (81
 checks), on commit `4d8ad1b`. The latest of all is 2026-11-23, for
 v0.7.0: milestones 1 to 6 again and the eleven milestone-7
-scenarios, crown included.
+scenarios, crown included. Since then, 2026-12-04 for the v0.7.1
+maintenance release: milestones 1 to 7 replayed in full, in one report.
 
 
 ## The reports
@@ -205,6 +206,23 @@ exist, a digest variable overwritten, an RPM repository emptied by `dnf`
 — fixed in the scenarios; the product was not changed for them. The two
 adversarial reviews of the milestone, before this acceptance, found and
 fixed nine product defects (B-063 to B-071).
+
+### [release-0.7.1-crucible-report.txt](https://github.com/tobby-fetch/tobby-fetch/blob/main/docs/acceptance/release-0.7.1-crucible-report.txt) — maintenance re-acceptance
+
+Milestones 1 to 7 replayed end to end for v0.7.1, on `main` at commit
+`d7a9d01` once every fix of the release was merged, on a disposable
+bare-metal host created and destroyed in the same session. The release
+changes how the state root is opened, how the vulnerability database is
+trusted and how upstream signatures are copied: paths every milestone
+crosses, so the whole cascade was replayed rather than the scenarios
+nearest the fixes. The 22 scenario reports are concatenated unedited,
+375 checks, all passing, crown included: the RKE2 cluster built from bare
+OS to Ready inside the isolated zone, with no packet leaving it. The
+harness lost its SSH session after the crown had completed; the report it
+fetched ends on the scenario's completion line, and the trailer says so.
+The only product commits merged after the run move Unix-only code of the
+secret-file package to its own file and add tests, with no change in
+behaviour.
 
 ### [milestone-4-quality-audit.md](https://github.com/tobby-fetch/tobby-fetch/blob/main/docs/acceptance/milestone-4-quality-audit.md) — point-in-time audit
 

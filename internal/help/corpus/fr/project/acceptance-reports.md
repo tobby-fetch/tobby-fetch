@@ -25,7 +25,9 @@ dépendance, dans un seul rapport. Le plus récent date du 2026-11-12, pour la
 v0.6.0 : les jalons 1 à 5 de nouveau (les mêmes 88 vérifications) et les six
 scénarios du jalon 6 (81 vérifications), sur le commit `4d8ad1b`. Le
 dernier de tous date du 2026-11-23, pour la v0.7.0 : les jalons 1 à 6
-de nouveau et les onze scénarios du jalon 7, couronne comprise.
+de nouveau et les onze scénarios du jalon 7, couronne comprise. Depuis,
+le 2026-12-04 pour la version de maintenance v0.7.1 : les jalons 1 à 7
+rejoués en entier, en un seul rapport.
 
 ## Les rapports
 
@@ -220,6 +222,24 @@ n'existe pas, une variable de digest écrasée, un dépôt RPM vidé par `dnf` �
 corrigés dans les scénarios ; le produit n'a pas été modifié pour eux. Les
 deux revues adversariales du jalon, avant cette recette, ont trouvé et
 corrigé neuf défauts du produit (B-063 à B-071).
+
+### [release-0.7.1-crucible-report.txt](https://github.com/tobby-fetch/tobby-fetch/blob/main/docs/acceptance/release-0.7.1-crucible-report.txt) — ré-acceptation de maintenance
+
+Les jalons 1 à 7 rejoués de bout en bout pour la v0.7.1, sur `main` au
+commit `d7a9d01` une fois tous les correctifs de la version fusionnés, sur
+un hôte bare-metal jetable créé et détruit dans la même session. La version
+change l'ouverture de la racine d'état, la confiance accordée à la base de
+vulnérabilités et la copie des signatures amont : des chemins que chaque
+jalon traverse, d'où le rejeu de toute la cascade plutôt que des seuls
+scénarios proches des correctifs. Les 22 rapports de scénario sont
+concaténés sans retouche, 375 vérifications, toutes passantes, couronne
+comprise : le cluster RKE2 monté de l'OS nu à Ready dans la zone isolée,
+sans qu'aucun paquet n'en sorte. Le banc a perdu sa session SSH après la
+fin de la couronne ; le rapport rapatrié se termine sur la ligne de fin du
+scénario, et l'épilogue le dit. Les seuls commits produit fusionnés après
+le passage déplacent dans son propre fichier le code propre à Unix du
+paquet des fichiers secrets et ajoutent des tests, sans changement de
+comportement.
 
 ### [milestone-4-quality-audit.md](https://github.com/tobby-fetch/tobby-fetch/blob/main/docs/acceptance/milestone-4-quality-audit.md) — audit à un instant donné
 

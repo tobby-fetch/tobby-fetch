@@ -8,6 +8,17 @@ starting with `v0.1.0`.
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-04
+
+A corrective release over 0.7.0. It brings the password policy of local
+accounts — secure by default, every rule configurable, existing passwords
+keep working — closes a bypass of the vulnerability-database trust rule,
+and fixes the defects found while rehearsing real use cases: a signed Helm
+chart that could not be imported, a relative `state.root` that left every
+image unscanned, large upstream signatures dropped, a state root on a
+volume Tobby does not own, and refusals that were reported as absences or
+as nonexistent versions.
+
 ### Security
 
 - **Local-account passwords now follow a password policy, secure by
@@ -25,6 +36,13 @@ starting with `v0.1.0`.
   still work, but the account is bannered in the UI until its password is
   changed, marked on `/admin/accounts` and in `tobby user list`
   (`weakPassword`), logged at sign-in and named at every startup.
+- **`scan.dbRepository` no longer bypasses the database trust rule**
+  (B-100). Only a signed, verified `tobby-system` recipe outside every
+  trust scope supplies the vulnerability database. When no admitted
+  delivery was found, the direct read of the repository's schema tag
+  loaded the very database that rule had just refused. A repository that
+  any recipe record names is now held to the same rule; only a database
+  imported on its own is still read that way.
 
 ### Fixed
 
@@ -44,6 +62,54 @@ starting with `v0.1.0`.
   the one layer of the Helm content media type, wherever it sits. A chart
   with no content layer, or with several, is refused with an explicit
   message. The chart is still copied bit-exactly, provenance included.
+- **Tobby starts on a volume root it does not own** (B-102). On a freshly
+  formatted block volume (Ceph RBD, EBS, Longhorn) the root belongs to
+  `root` and `fsGroup` only changes its group, so narrowing the state
+  root to `0700` failed with `operation not permitted`: the pod
+  crash-looped before `TBY-AUTH-001`, and `tobby user add --state-root`
+  failed the same way. An existing directory Tobby cannot narrow because
+  another account owns it is now used as found, with one structured
+  warning naming its owner, its mode and the remedy (`chown` to the
+  instance's uid, or a dedicated volume mounted with `fsGroup`). A
+  directory every account of the host may write into is still refused,
+  sticky bit or not. Secret files stay `0600` and the directories Tobby
+  creates stay `0700`. No `chown` is needed before the first start any
+  more.
+- **A vulnerability database that is present but refused is no longer
+  reported as absent** (B-100). When the database in the store was
+  delivered by a recipe the scanner does not accept it from
+  (`tobby-system` admitted under a trust scope, not verified, or another
+  recipe), the banner said the store held no database. The banner, the
+  report and the `block` refusal now carry the new `TBY-SCN-009`, which
+  names the recipe and the scope and states the remedy: sign
+  `tobby-system` with a trusted key and keep it out of every trust scope.
+  `TBY-SCN-003` now means only that no database is in the store. The same
+  applies to a scanner binary delivered through such a recipe: the
+  `TBY-SCN-001` detail says it is present but refused, instead of "not in
+  the store yet".
+- **Large upstream signatures and attestations are copied again**
+  (B-099). Artifacts over 4 MiB, such as the 8.1 MiB SBOM attestation
+  bundle Cilium publishes for `quay.io/cilium/cilium:v1.20.5`, were
+  dropped with a warning in the log only. They are now bounded at 64 MiB
+  per blob and 256 MiB per artifact and streamed to the store without
+  being held in memory. An artifact that cannot be copied, whatever the
+  reason, is recorded on the item's ingredient-signature verdict
+  (`not_copied` in the task JSON, in the `tobby sync` and import reports)
+  instead of only in the log. Under `trust.requireIngredientSignatures`
+  it still withholds the recipe.
+- **A recipe in `recipe.tobbyfetch.dev/v1` gets a clear refusal**
+  (B-098). Tobby 0.x reads `v1alpha1`; `v1` arrives with Tobby 1.0. A
+  recipe or retriever declaring `v1`, or another version of the group
+  this release does not read, was refused with a message suggesting the
+  version did not exist. The message now says the version is recognised
+  but not read yet, and that the document must be written as
+  `recipe.tobbyfetch.dev/v1alpha1`. The recipe documentation states
+  which version Tobby 0.x reads.
+- **An intermittent test of the shared transport is stable** (B-096).
+  The test bench compared the origin's accepted-connection count with
+  the proxy's tunnel count before the origin had returned from `Accept`.
+  It now waits for the counters to settle. Test-only change, no product
+  impact.
 
 ## [0.7.0] - 2026-11-23
 
@@ -2169,7 +2235,8 @@ import, track, browse, pull) behind authentication that is on by default.
 - Release chain groundwork for SLSA Build L3 provenance and signed
   artifacts.
 
-[Unreleased]: https://github.com/tobby-fetch/tobby-fetch/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/tobby-fetch/tobby-fetch/compare/v0.7.1...HEAD
+[0.7.1]: https://github.com/tobby-fetch/tobby-fetch/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/tobby-fetch/tobby-fetch/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/tobby-fetch/tobby-fetch/compare/v0.5.2...v0.6.0
 [0.5.2]: https://github.com/tobby-fetch/tobby-fetch/compare/v0.5.1...v0.5.2

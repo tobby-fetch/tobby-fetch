@@ -11,8 +11,8 @@ de preuves qui existent — les rapports d'acceptation bruts, les verdicts de la
 CI et du pipeline de release, les artefacts publiés, l'arborescence taguée :
 
 ```bash
-mise run release-criteria -- --version v0.7.0
-# ou : go run ./tools/release-criteria --version v0.7.0
+mise run release-criteria -- --version v0.7.1
+# ou : go run ./tools/release-criteria --version v0.7.1
 ```
 
 Lancez-le depuis un clone qui contient le tag (`git fetch --tags`), avec
