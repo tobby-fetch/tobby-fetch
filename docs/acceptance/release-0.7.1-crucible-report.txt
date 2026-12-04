@@ -1,0 +1,490 @@
+ok   scenario m1 started 2026-12-04T09:55:41Z
+ok   built tobby for linux/amd64
+ok   instances launched (connected + air-gapped)
+ok   block-device medium created (/dev/loop0) and attached to the connected node
+ok   medium formatted (ext4) and mounted on the connected node
+ok   connected instance ready (store on the medium)
+ok   embedded registry round-trip on the connected node (sha256:a528fcd40789d1c6b7ddc2792f725fa4a7251f96daabec6f713f8a2a94df7ad6)
+ok   medium unmounted and detached (transport begins)
+ok   medium re-attached and mounted on the air-gapped node
+ok   egress canary failed as required (air gap proven by construction)
+ok   media round-trip: content pushed in the connected zone serves across the air gap
+ok   scenario m1 complete — report: crucible-report-m1.txt
+ok   scenario m2 started 2026-12-04T09:57:37Z
+ok   built tobby for linux/amd64
+ok   instances launched (source registry + secure node)
+ok   source registry serving (10.180.10.128:8080)
+ok   R-01: no-account start refused (exit 3, TBY-AUTH-001)
+ok   account created (first account admin), secure node ready
+ok   anonymous refused on API (RFC 9457) and registry (Basic challenge)
+ok   import through the API done (3/3), pinned digest preserved (sha256:905a9cc00a05af5df2ad4c29da4384ff72b209fd44b3637d81beaf90818970e0)
+ok   standard third-party client pulls the import with Basic credentials
+ok   FR-029: task survived a SIGKILL restart, settled done, zero re-transfer
+ok   scenario m2 complete — report: crucible-report-m2.txt
+ok   scenario m3 started 2026-12-04T09:57:55Z
+ok   cosign available (  ______   ______        _______. __    _______ .__   __.)
+ok   built tobby for linux/amd64
+ok   instances launched (source + node + downstream)
+ok   upstream registry serving (10.180.10.129:8080)
+ok   fixtures seeded (image sha256:8bfc15329028b770cffb56c25e02958f89a9e69e0e1752f17485d61a75da6d00, fileset sha256:0fd01b54c31b6df7231329d88e7d95f2069878b94f9b064494ebc31be880eac7), key pairs generated
+ok   cooked recipe signed (trusted 2.0.0, foreign-signed 2.0.1)
+ok   secure node configured (trust root, retriever, fileset) and serving
+ok   signed recipe synchronized: pinned digests intact, sparse index (2/3), signature copied
+ok   foreign-signed recipe refused (TBY-SIG-001), nothing landed
+ok   idempotence: second synchronization transferred zero bytes
+ok   the Sigstore bundle layout (cosign 3.x default) verifies like the classic one
+ok   FileSet served anonymously (opt-in), 206 on ranges, traversal refused
+ok   cascade: unmodified recipe consumed through substitution, identical relocated path, digest intact
+ok   scenario m3 complete — report: crucible-report-m3.txt
+ok   scenario m4 started 2026-12-04T10:00:41Z
+ok   tooling available (helm v4.2.3+g43e8b7f, cosign present, openssl, jq)
+ok   built tobby and the forward proxy for linux/amd64
+ok   instances launched (source, destination, proxy, node, sealed node)
+ok   addresses assigned (source 10.180.10.164, dest 10.180.10.27, proxy 10.180.10.28, node 10.180.10.196, sealed 10.180.30.211)
+ok   private PKI issued (root + leaf for 10.180.10.27)
+ok   fixtures serving: production registry, TLS zone registry (private CA), forward proxy
+ok   cookbook published and signed by the real cosign (1.0.0 → sha256:8ad656eadfbebe03a9c5c0272b5a8b61e4dfb8cdbbffec69c6e999e57cfe3870, 1.0.1 → sha256:e2096aa15f7f028a2c4dc99db479f42e1a09fa65f335070214f895cf87920da2)
+ok   node deployed from the reference chart (rendered config, chart-managed roots, hardening asserted)
+ok   secure by default (401 RFC 9457 + Basic challenge); the override opens access with its permanent banner
+ok   cycle 1: recipe verified and promoted, zone cookbook published, pinned digest intact at the destination
+ok   cycle 2: nothing pushed, every destination item already up to date (FR-026, FR-028)
+ok   FR-013: interval changed at runtime, a scheduled cycle fired, the override survived a restart, the change was audited
+ok   FR-030: off-list destination refused before transfer, audited, counted; the refused recipe never landed
+ok   sealed node: no direct route to either registry, and the proxy refuses anonymous egress (407)
+ok   blocked egress: fetched and promoted entirely through the authenticated proxy, over private-PKI TLS
+ok   blocked egress, cycle 2: nothing pushed — idempotent behind the proxy too
+ok   scenario m4 complete — report: crucible-report-m4.txt
+ok   scenario m5 started 2026-12-04T10:02:43Z
+ok   tooling available (skopeo 1.13.3, jq, cosign)
+ok   built tobby for linux/amd64
+ok   instances launched (source, connected, zone registry, isolated)
+ok   three block devices created and attached (/dev/loop0, /dev/loop1, /dev/loop2)
+ok   media formatted (ext4, ext4, FAT32) and mounted on the connected node
+ok   egress canary failed as required (air gap proven by construction)
+ok   two signed deliveries published (zone-app → sha256:c923a4130bccc8d33a84fbe687349f53a2b90ba5eb768e45c5a7c32cd5b2bc6a, zone-tool → sha256:253566ee133fb7b19a1c3577e1003304d558f083694e463f5a3371a88f120164)
+ok   the isolated zone's registry is serving on 10.180.20.242:5000
+ok   the undersized medium has 255 KiB free, of which the 99 % reserve leaves a hundredth
+ok   FR-055: undersized medium refused before any transfer, shortfall stated, nothing written
+ok   FR-055: a real FAT32 volume is identified with its 4 GiB per-file ceiling
+ok   FR-014: no cycle fires on its own in mirror mode
+ok   R-04: a plan run leaves the store byte-identical
+ok   FR-054: media manifest written — zone zone-b, 2 deliveries, medium 20261204T100453Z-51e1e7b21ca1482b
+ok   FR-045: prune ran BEFORE the manifest; the manual import survived it; the medium keeps its identity
+ok   NFR-020: a secret planted under the store makes the instance refuse to start, naming the path
+ok   B-063: an intact copy of the medium carries a tag planted after its manifest
+ok   one blob of zone-app truncated; medium unmounted and detached (transport begins)
+ok   medium re-attached and mounted on the isolated node
+ok   FR-054: before verification /v2/ and /files/ serve nothing, and /readyz still answers
+ok   FR-054: a medium for another zone is blocked; the admin waiver clears it and is recorded
+ok   B-063: the open gate serves the verified set; a planted tag and an unreached unit import answer 403 TBY-MED-033
+ok   R-19: zone-app blocked whole, naming docker/registry/v2/blobs/sha256/c9/c923a4130bccc8d33a84fbe687349f53a2b90ba5eb768e45c5a7c32cd5b2bc6a/data; zone-tool still pushable
+ok   B-062: unsigned ingredients recorded "none" by default; with trust.requireIngredientSignatures, media verify blocks zone-tool with TBY-SIG-001 naming its ingredient
+ok   FR-052/FR-034: the cleared delivery is in the zone registry and its cookbook; the blocked one is not
+ok   content pushed into the isolated zone is pullable there by a standard OCI client
+ok   FR-053/FR-054: the return log is on the medium, outside the manifest's coverage
+ok   R-28: the same medium is not stale — an interrupted import can be retried
+ok   R-28: an older medium is refused naming both timestamps; the admin waiver clears it
+ok   FR-051: skopeo reads the exported layout (10.180.10.213_8080/library/tool:1.0.0 → sha256:253566ee133fb7b19a1c3577e1003304d558f083694e463f5a3371a88f120164)
+ok   R-05: the guides are served offline by the instance, in both languages
+ok   R-41: a directory packed on the isolated side becomes a FileSet; /files/ still accepts no write method
+ok   R-41/B-058: a directory packed through the API is served at once by a real GET; its URL accepts no write method
+ok   FR-046: a reset without the exact typed confirmation is refused
+ok   scenario m5 complete — report: crucible-report-m5.txt
+ok   scenario m6 started 2026-12-04T10:05:40Z
+ok   tooling: jq, oras, cosign; Trivy 0.76.2 checked twice; database fetched (143M)
+ok   instances launched, medium /dev/loop0 formatted and mounted on the connected node
+ok   egress canary failed as required (air gap proven by construction)
+ok   fixtures signed: tobby-system (trivy sha256:e93e32bf134f7307da2089d16b00ee1097a4b40c57375b2e4808bde26650c14f, db sha256:0ff05abbe74f049ab7301b8d940fcc4b3f89bf71f608850b4bd10c4c8ed783d9), vulnerable sha256:6d663d3ced5df5707e59d64d5f7e7383fb8d5104868ddf5fb55b049c99b82a71, clean sha256:9dcae3a161d013fdfa2d5145e22c328b75591b9483922b388e09bdc600b0801b
+ok   degraded mode visible on three channels before delivery: metric 0/0, banner TBY-SCN-001, log record
+ok   mirror/block: vulnerable withheld whole (TBY-SCN-005, CVE-2019-14697), not on the manifest, audited; clean written
+info before the tamper: task tsk_d74b6f6ca8f7; clean scan verdict=pass scanned_at=2026-12-04T10:07:07.609219959Z scanner=sha256:6a972c69606c7b3ea4c6bdcc6fc9332ea9ad38381624310c1e85cc77345909f3 db=sha256:0ff05abbe74f049ab7301b8d940fcc4b3f89bf71f608850b4bd10c4c8ed783d9 reasons=
+info before the tamper: /var/lib/tobby-state/scanner/bin/e93e32bf134f7307da2089d16b00ee1097a4b40c57375b2e4808bde26650c14f/trivy on disk sha256:6a972c69606c7b3ea4c6bdcc6fc9332ea9ad38381624310c1e85cc77345909f3 (pinned sha256:6a972c69606c7b3ea4c6bdcc6fc9332ea9ad38381624310c1e85cc77345909f3); canary absent
+info before the tamper: last located: path=/var/lib/tobby-state/scanner/bin/e93e32bf134f7307da2089d16b00ee1097a4b40c57375b2e4808bde26650c14f/trivy digest=sha256:6a972c69606c7b3ea4c6bdcc6fc9332ea9ad38381624310c1e85cc77345909f3 origin=channel at=2026-12-04T10:07:17.623444052Z
+info tampered, run without tobby-system: task tsk_2ea53d8f6fd9; clean scan verdict=not-scanned scanned_at=- scanner=- db=- reasons=TBY-SCN-002
+info tampered, run without tobby-system: /var/lib/tobby-state/scanner/bin/e93e32bf134f7307da2089d16b00ee1097a4b40c57375b2e4808bde26650c14f/trivy on disk sha256:6a972c69606c7b3ea4c6bdcc6fc9332ea9ad38381624310c1e85cc77345909f3 (pinned sha256:6a972c69606c7b3ea4c6bdcc6fc9332ea9ad38381624310c1e85cc77345909f3); canary absent
+info tampered, run without tobby-system: last located: path=/var/lib/tobby-state/scanner/bin/e93e32bf134f7307da2089d16b00ee1097a4b40c57375b2e4808bde26650c14f/trivy digest=sha256:6a972c69606c7b3ea4c6bdcc6fc9332ea9ad38381624310c1e85cc77345909f3 origin=channel at=2026-12-04T10:07:32.577898945Z
+info run with tobby-system after the refusal: task tsk_5ab86640f147; clean scan verdict=pass scanned_at=2026-12-04T10:07:07.609219959Z scanner=sha256:6a972c69606c7b3ea4c6bdcc6fc9332ea9ad38381624310c1e85cc77345909f3 db=sha256:0ff05abbe74f049ab7301b8d940fcc4b3f89bf71f608850b4bd10c4c8ed783d9 reasons=
+info run with tobby-system after the refusal: /var/lib/tobby-state/scanner/bin/e93e32bf134f7307da2089d16b00ee1097a4b40c57375b2e4808bde26650c14f/trivy on disk sha256:6a972c69606c7b3ea4c6bdcc6fc9332ea9ad38381624310c1e85cc77345909f3 (pinned sha256:6a972c69606c7b3ea4c6bdcc6fc9332ea9ad38381624310c1e85cc77345909f3); canary absent
+info run with tobby-system after the refusal: last located: path=/var/lib/tobby-state/scanner/bin/e93e32bf134f7307da2089d16b00ee1097a4b40c57375b2e4808bde26650c14f/trivy digest=sha256:6a972c69606c7b3ea4c6bdcc6fc9332ea9ad38381624310c1e85cc77345909f3 origin=channel at=2026-12-04T10:07:47.299719621Z
+info tampered, run with tobby-system first: task tsk_521ea6ce28d4; clean scan verdict=pass scanned_at=2026-12-04T10:07:07.609219959Z scanner=sha256:6a972c69606c7b3ea4c6bdcc6fc9332ea9ad38381624310c1e85cc77345909f3 db=sha256:0ff05abbe74f049ab7301b8d940fcc4b3f89bf71f608850b4bd10c4c8ed783d9 reasons=
+info tampered, run with tobby-system first: /var/lib/tobby-state/scanner/bin/e93e32bf134f7307da2089d16b00ee1097a4b40c57375b2e4808bde26650c14f/trivy on disk sha256:6a972c69606c7b3ea4c6bdcc6fc9332ea9ad38381624310c1e85cc77345909f3 (pinned sha256:6a972c69606c7b3ea4c6bdcc6fc9332ea9ad38381624310c1e85cc77345909f3); canary absent
+info tampered, run with tobby-system first: last located: path=/var/lib/tobby-state/scanner/bin/e93e32bf134f7307da2089d16b00ee1097a4b40c57375b2e4808bde26650c14f/trivy digest=sha256:6a972c69606c7b3ea4c6bdcc6fc9332ea9ad38381624310c1e85cc77345909f3 origin=channel at=2026-12-04T10:08:07.344864641Z
+ok   tampered binary never executed: refused without a redelivery (TBY-SCN-002, item refused under block), restored by the next tobby-system refresh, and repaired before any scan when tobby-system comes first — each repair logged (WARN, expected and found digests) and audited (scan.scanner.repaired)
+ok   R-13: stale database refuses (TBY-SCN-004), report and gauge say stale
+ok   mirror/advisory: vulnerable written with CVE-2019-14697 and the database age; medium detached
+ok   medium carried and imported: database, scanner and recipes in the zone registry
+ok   zone/blocking (Retriever 7.0): database sha256:0ff05abbe74f049ab7301b8d940fcc4b3f89bf71f608850b4bd10c4c8ed783d9 used, CVE-2019-14697 refused and absent; clean promoted
+ok   zone/advisory: vulnerable pushed with CVE-2019-14697 in its report
+ok   scenario m6/a-scanning complete — report: crucible-report-m6-a-scanning.txt
+ok   scenario m6 started 2026-12-04T10:11:06Z
+ok   built tobby for the four release platforms
+ok   nodes launched, medium mounted, egress canary failed as required
+ok   tobby 0.6.0 signed by the site key, 0.6.1 by the project key only (each checked against both)
+ok   mirror flow: both versions written on the medium; medium detached
+ok   verification: 0.6.0 pushable, 0.6.1 blocked on its signature; the zone cookbook holds 0.6.0 only
+ok   the linux/amd64 binary that crossed is byte-identical to the build, and runs once deployed by hand
+ok   NFR-019: no self-update mechanism — the update is the recipe a person carried and deployed
+ok   scenario m6/a-self-update complete — report: crucible-report-m6-a-self-update.txt
+ok   scenario m6 started 2026-12-04T10:15:05Z
+ok   tooling available (openssl, jq)
+ok   built tobby for linux/amd64
+ok   throw-away PKI generated (CA, tbc-m6b-idp.incus tbc-m6b-tobby.incus, SP key pair)
+ok   nodes ready: Keycloak (stopped for now) and the instance node
+ok   IdP metadata pinned from the descriptor (signing certificate present); IdP stopped
+ok   FR-078: the instance starts and is ready while the identity provider is down
+ok   R-20: the sign-in page states TBY-AUTH-016 naming the provider, local form kept
+ok   R-20: local admin signed in (auth.local_under_federation recorded), token authorizes the API
+ok   the outage block cleared on its own, no restart
+ok   6.3: OIDC and SAML sign-in succeed for viewer, operator and admin, mapped by group
+ok   6.3: the account in no mapped group is refused on both protocols (TBY-AUTH-017)
+ok   attacks refused: forged OIDC state (014), replayed SAML response, response finished by another browser (015)
+ok   R-20: outage mid-session — session and token unaffected; federated sign-in back without a restart
+ok   R-14: a token authorizes until its expiry, then TBY-AUTH-013 with a token.expire record; long-lived token unchanged
+ok   R-14: a session idle past auth.session.idleTimeout ends with TBY-AUTH-005 and a session.expire (idle) record
+ok   scenario m6 b-auth complete — report: crucible-report-m6-b-auth.txt
+ok   scenario m6 started 2026-12-04T10:20:05Z
+ok   tooling available (jq, curl, cosign)
+ok   built tobby for linux/amd64
+ok   the medium (/dev/loop0) is a real block device, formatted and mounted on the connected node
+ok   egress canary failed as required (air gap proven by construction)
+ok   lab-app is unsigned (no signature tag, cosign agrees); signed-app verifies under key A
+ok   FR-037: every item of lab-app carries the marker in the task report; signed-app's carry none
+ok   FR-037: the API and the UI (recipes, task detail) carry the marker for lab-app and for no other recipe
+ok   FR-037: the log field (with its scope) and the tobby_assurance_reduced_recipes metric carry the marker
+ok   FR-037/FR-054: the media manifest records the marker per recipe, and omits it for a recipe of full assurance
+ok   the medium is re-attached and mounted on the isolated node
+ok   FR-037: a strict destination blocks lab-app (TBY-SIG-001) and still shows the source's claim; signed-app is pushable and unmarked
+ok   FR-037: with a scope of its own the destination admits lab-app under ITS marker (dest-lab), the source's claim (lab) beside it
+ok   FR-037: with the claim removed from the manifest, the destination still marks lab-app from its own verdict
+ok   RECIPE-SPEC §7.1: the zone registry holds the same digests as the source, one version tag, and no trace of any marker
+ok   scenario m6 c-assurance complete — report: crucible-report-m6-c-assurance.txt
+ok   scenario m6 started 2026-12-04T10:20:48Z
+ok   tooling available (jq, curl, cosign)
+ok   built tobby for linux/amd64
+ok   three deliveries published: int-app and int-tool signed by A, int-old signed by B alone (cosign agrees)
+ok   the mirror store holds three recipes and a media manifest (a transportable store)
+ok   FR-057: an intact transportable store verifies clean from the API and the screen
+ok   FR-057: tobby store verify exits 0 on the intact store and leaves it byte-identical
+ok   manipulation 1 verified: docker/registry/v2/blobs/sha256/84/8468e42490e41c1f38a55bd40c25a4c0ed501c02091e477c3bed881fbb0e9b96/data no longer hashes to its digest
+ok   manipulation 2 verified: sha256:19d28de64e11d0ab95411b7b31c4530074a977be8ee30e1d3e0ee2531aa66b7e, referenced by a manifest of int-tool, is gone from disk
+ok   manipulation 3 verified: a well-formed orphan blob is planted at docker/registry/v2/blobs/sha256/5b/5bc9705a0994483bcdee579cc7a59e42e45de9b7c70de9c27a315db06368b62d/data
+ok   manipulation 4 verified: key B is no longer a trust root; int-old's signature is valid under B and not under A
+ok   FR-057: exit 4; the report names the truncated blob, the incomplete manifest, the refused signature and the orphan; the store is byte-identical
+ok   FR-061: the running instance reports the same defects through the API and the screen; the metric and the audit event record it
+ok   FR-057: a second verification asked for while one is in flight is refused with 409, never queued behind it (201/409)
+ok   scenario m6 c-integrity complete — report: crucible-report-m6-c-integrity.txt
+ok   scenario m6 started 2026-12-04T10:21:20Z
+ok   tooling available (jq, curl, cosign)
+ok   built tobby for linux/amd64
+ok   tenant-a-app is signed by B, valid for the zone, and cosign confirms A does not verify it
+ok   stray-app, under no scope, is validly signed by B (cosign confirms)
+ok   two scopes declared: tenant-a lists root a only, tenant-b lists root b only; root c is listed by no scope
+ok   plan §2.6: content signed by a key valid for another scope is refused with TBY-SIG-001, naming scope tenant-a
+ok   the scope listing key B admits tenant-b-app; the unscoped recipe signed by the default set is admitted: the refusal is the compartment's, not a general one
+ok   B-057: a recipe outside every scope, signed by a key reserved to tenant-b, is refused with TBY-SIG-001 naming root b and the scope tenant-b
+ok   the refused recipes left nothing in the store or the recipe graph
+ok   R-03: the task page renders the scope in the refusal message
+ok   scenario m6 c-trust-scopes complete — report: crucible-report-m6-c-trust-scopes.txt
+ok   scenario m7 started 2026-12-04T10:21:50Z
+ok   tooling available (jq, curl, cosign)
+ok   built tobby for linux/amd64
+ok   three recipes promoted from 10.180.10.158:8080 to the zone registry 10.180.10.115:8080 under basePath 'mirror'
+ok   the zone registry holds all three images at the paths ADR-0013 predicts, with the source digests
+ok   FR-065: the JSON table has exactly the expected source, destination and digest for each ingredient
+ok   FR-065: CSV and Markdown carry the same three rows
+ok   the per-recipe table is that recipe's rows; the route without ?format= answers as before
+ok   the command line prints the table the API serves (FR-061)
+ok   FR-065: the API and the command line produce the same snippet, byte for byte, twice
+ok   FR-065: two mirrors (docker.io folded, the port host), endpoints 10.180.10.115:8080 over http, rewrites with the base path, the CA path, no credential, limits stated
+ok   FR-065: applying the generated rewrite rules to each nominal repository reaches the pinned digest at the zone registry; the unrewritten path holds nothing
+ok   FR-065: with neither destination.registry nor consumption.registry both aids refuse with TBY-AID-001
+ok   scenario m7 a-consumption-aids complete — report: crucible-report-m7-a-consumption-aids.txt
+ok   scenario m7 started 2026-12-04T10:22:24Z
+ok   tooling available (jq, curl, openssl, tar)
+ok   tooling available (jq, curl, cosign)
+ok   built tobby for linux/amd64 stamped with the build date 2026-12-04T10:22:24Z
+ok   the guest clock is set ten days before the build date and reads it (date: 2026-11-24 10:22)
+ok   the instance is ready: a clock in doubt changes no verdict
+ok   FR-096: a clock ten days before the build shows the log record, the banner, the metric, the audit event and the API verdict (TBY-CLK-001); nothing was corrected
+ok   a clock 20 minutes behind the build (tolerance 1h) raises nothing: metric 0, no record, no banner
+ok   a medium (20261204T102337Z-54315427f681f964) was produced in the connected zone, resolved at 2026-12-04T10:23:39.08313317Z, and carried to the VM
+ok   FR-096: a medium opened on a clock three hours behind its production — TBY-CLK-002 on stderr naming it, the audit event, the API verdict and the banner
+ok   a clock 20 minutes behind the medium's production raises nothing
+ok   scenario m7 b-clock complete — report: crucible-report-m7-b-clock.txt
+ok   scenario m7 started 2026-12-04T10:23:55Z
+ok   tooling available (jq, curl, openssl, tar)
+ok   built tobby for linux/amd64
+ok   a value is planted in every secret-bearing setting: proxy password, OIDC secret, SAML key, registry credentials, TLS key, a token, a password (each verified in place)
+ok   the host command, the same command asking the instance, and the API each produced an archive
+ok   zero occurrence of any planted value, in clear or base64, in the host, instance and API archives
+ok   every archive holds documented members only, and the manifest digests match them
+ok   the instance archive holds version, redacted configuration, logs, medium log, tasks, metrics, integrity report and state inventory; the host archive says what it leaves out
+ok   the operator and viewer roles are refused (403)
+ok   audited per requester, counted, and no connection through the witness proxy during any generation
+ok   scenario m7 b-diagnostics complete — report: crucible-report-m7-b-diagnostics.txt
+ok   scenario m7 started 2026-12-04T10:24:19Z
+ok   tooling available (jq, curl, openssl, tar)
+ok   built tobby for linux/amd64
+ok   the original instance is exercised: account, token, generated certificate (5599b849289a90c1eddfffb2f85c4a3fad82954d517461f670f3ad1ca66922bd), interval override 42m, import record, partials and trust cache
+ok   tobby state inspect lists exactly the documented entries; identity entries present, secret entries 0600
+ok   the state directory (identity entries), the configuration and the store were carried to a fresh node; the discardable entries stayed behind
+ok   the rebuilt instance: same account and password, same token, same certificate fingerprint, same import record, same interval override
+ok   a restore that loosened accounts.yaml to 0644 refuses the start: exit 3, TBY-STA-002, the file named
+ok   group access (0640), as a Kubernetes fsGroup grants it, is tolerated
+ok   a missing import record: the instance starts and reports TBY-STA-003 naming media-imports.json
+ok   scenario m7 b-rebuild complete — report: crucible-report-m7-b-rebuild.txt
+ok   scenario m7 started 2026-12-04T10:24:50Z
+ok   tooling available (jq, curl, openssl, tar)
+ok   tooling available (jq, curl, cosign)
+ok   built tobby for linux/amd64 stamped with the build date 2026-12-04T10:24:50Z
+ok   built tobby for linux/amd64 stamped with the build date 2027-01-03T10:24:52Z
+ok   the kit is staged as the release stages it; cosign verifies both files and refuses an altered one
+ok   the chart lints and renders a PrometheusRule, the plain rules file and the dashboard; every expression names only families of the reference
+ok   promtool 3.16.0 (release tarball, checksum verified) accepts the rules and every alert passes its unit tests: fires on its condition, silent otherwise (2 lines of output)
+ok   openapi.yaml of the kit is byte-identical to the document the instance serves
+ok   the scrape holds every always-present family of the reference and nothing outside it; the timestamp and ingredient gauges are absent before a first run
+ok   a synchronization moves the sync families: runs, duration, ingredients; the last-success timestamp advances (1796379939 -> 1796379941)
+ok   tobby_server_certificate_expiry_timestamp_seconds equals the NotAfter of the certificate presented
+ok   TobbySyncStale: fires after 60 s without a success, inactive again on the next success
+ok   TobbySyncFailing: fires on three failed runs, inactive again once the 2-minute window has passed
+ok   TobbyStoreOccupancyHigh: fires with the store over its threshold, inactive once the threshold is raised
+ok   TobbyServerCertificateExpiring: fires within the bound; the gauge follows a replacement and the alert goes inactive
+ok   TobbyClockImplausible: fires for a build in the future, inactive with the normal binary
+ok   TobbyVulnerabilityDatabaseAbsent: fires with no database (clearing it needs m6's delivery fixtures and is covered by the promtool test)
+ok   scenario m7 b-supervision complete — report: crucible-report-m7-b-supervision.txt
+ok   scenario m7 started 2026-12-04T10:29:57Z
+ok   tooling available (jq, curl, cosign, go)
+ok   built tobby for linux/amd64
+ok   built recipe lint from the published SDK, at the version go.mod pins
+ok   procedure extracted from website/…/recipes/emergency-path.md: key pair, trust, configuration check, recipe, lint, publish and sign, verification, Retriever, plan, synchronization, closed trust
+ok   egress canary failed as required: tbc-m7c-canary (10.180.10.74) answers the crucible host, not tbc-m7c-airgap nor tbc-m7c-zonereg; no route to the internet; the zone instance reaches the zone registry (10.180.20.249)
+ok   step 1: the emergency key pair generated by the page's commands (emergency.key, emergency.pub); a separate release key pair for the normal pipeline
+ok   zone registry 10.180.20.249:8080: platform/gateway 1.4.2 (sha256:d73c8871f4dc66300efe77e927ea7215fd6a514f289573e3a3dbfb78b8af4417) and the in-house 1.4.2-hotfix.1 (sha256:fb10bf78a0d63430158e14de4ce221d738dc4d00a4c21f03a4ee0d20e7e11b54); the normal cookbook carries gateway 1.4.2, signed with the release key
+ok   step 2: zone instance (mirror, authentication on, anonymous 401) with the page's trust section; its configuration check shows the emergency scope (10.180.20.249_8080/emergency/**, roots [org-emergency-key]) beside both roots
+ok   the zone's usual synchronization (gateway 1.4.2, release key, default set) succeeds
+ok   steps 3-4: the page's recipe, its digest copied from the content browser (sha256:fb10bf78a0d63430158e14de4ce221d738dc4d00a4c21f03a4ee0d20e7e11b54: Content screen copy button = API = registry); the page's lint (published SDK, cooked profile) admits it and refuses its draft
+ok   step 5: the page's tobby recipe push published 10.180.20.249:8080/emergency/hotfix-gateway:1.4.2-hotfix.1 (sha256:5868ecabbc128ecb79227ece0272d19547d235047e60d6cb4ae23074cfbd7a8f) and its cosign sign signed it by digest; the page's cosign verify accepts it under emergency.pub, the release key does not
+ok   negatives published: the same recipe (sha256:5868ecabbc128ecb79227ece0272d19547d235047e60d6cb4ae23074cfbd7a8f) in the normal cookbook signed with the emergency key; hotfix-release-signed in the emergency cookbook signed with the release key
+ok   step 6, plan: exit 5 (changes planned); hotfix-gateway verified, SCOPE emergency; gateway verified, no scope — the same in --output json (trust_scope)
+ok   step 6, synchronization (task tsk_c440754e9691, done): hotfix-gateway@1.4.2-hotfix.1 verified under trust_scope emergency in the task report, the run log and GET /api/v1/recipes (trustScope emergency); the patched image held at sha256:fb10bf78a0d63430158e14de4ce221d738dc4d00a4c21f03a4ee0d20e7e11b54; gateway under no scope; sync.create audited
+ok   step 4 negatives (task tsk_0470f534a2bf): the same recipe in the normal cookbook is refused, TBY-SIG-001 naming org-emergency-key reserved to the trust scope emergency; a release-signed recipe in the emergency cookbook is refused by the scope emergency (the release key does not apply there); the usual entry crosses; the task screen says both
+ok   after (a), the scope removed and the emergency root kept: the emergency recipe is still admitted — under no scope — and so is its emergency-signed copy in the NORMAL cookbook: an unlisted root joins the default set (B-057). Expected; it is why the page closes the path by removing both
+ok   after (b), the page's closed trust (org-release-key alone): the emergency recipe is refused with TBY-SIG-001 under the default set, no root of the zone verifying it; the usual entry still crosses
+ok   no private key on the zone instance nor on the zone registry: the signatures were all made on the operator's workstation
+ok   scenario m7 c-emergency-path complete — report: crucible-report-m7-c-emergency-path.txt
+ok   scenario m7 started 2026-12-04T10:30:47Z
+ok   tooling available (jq, curl, cosign, oras)
+ok   built tobby for linux/amd64
+ok   scanner fixtures: Trivy 0.76.2 checked twice (FileSet sha256:e93e32bf134f7307da2089d16b00ee1097a4b40c57375b2e4808bde26650c14f), database sha256:0ff05abbe74f049ab7301b8d940fcc4b3f89bf71f608850b4bd10c4c8ed783d9
+ok   fixtures: image A sha256:6d663d3ced5df5707e59d64d5f7e7383fb8d5104868ddf5fb55b049c99b82a71 (10.180.10.158:8080/team-a/vuln) and image B sha256:e023f112c858220de2a995ff5216f5bf9753584f53c45080bfee5d116d028563 (10.180.10.158:8080/team-b/vuln) — same config and layers, two digests, B served back by tag
+ok   fixtures: tobby-system, vuln-a and vuln-b published and signed (cosign verifies each under the zone key)
+ok   R-15: an exception without expires refuses the start, naming scan.exceptions[0] (CVE-2019-14697) and the remedy
+ok   R-15: an exception without justification refuses the start, naming scan.exceptions[0] (CVE-2019-14697)
+ok   R-15: a repository scope written host:port refuses the start (canonical form required, port written _)
+ok   R-15: a malformed OpenVEX document refuses the start (TBY-SCN-027, the path, the unknown field)
+ok   instance under test: mirror, blocking, authentication on (anonymous 401), admin and viewer tokens issued
+ok   R-15 digest scope: A (carries CVE-2019-14697) admitted by the exception scoped to its digest; B (carries CVE-2019-14697) refused (TBY-SCN-005), the exception named out of scope (TBY-SCN-026, scope digest=sha256:6d663d3ced5df5707e59d64d5f7e7383fb8d5104868ddf5fb55b049c99b82a71, reference 10.180.10.158:8080/team-b/vuln@sha256:e023f112c858220de2a995ff5216f5bf9753584f53c45080bfee5d116d028563) in its report and its log
+ok   R-15 repository scope (repository: 10.180.10.158_8080/team-a/*): A admitted, B refused with the exception named out of scope (TBY-SCN-026) in its report and its log
+ok   R-15 recipe scope (recipe: vuln-a): A admitted, B refused with the exception named out of scope (TBY-SCN-026) in its report and its log
+ok   R-15 recipe@version scope (recipe: vuln-a@1.0.0): A admitted, B refused with the exception named out of scope (TBY-SCN-026) in its report and its log
+ok   R-15 recipe@version scope: an exception for vuln-a@9.9.9 does not admit vuln-a@1.0.0 (TBY-SCN-026)
+ok   R-15 before the expiry (2026-12-04T10:37:27Z): A admitted, the exception active in the gauge and the policy view, no reblock
+ok   R-15 past the expiry (node clock > 2026-12-04T10:37:27Z, same process 824): tobby_scan_exceptions{source=instance,state=expired} 1 and active 0 before any evaluation, the policy view says expired
+ok   R-15 re-blocking: A refused again (TBY-SCN-005 + TBY-SCN-021, exceptions_expired), logged reblocked=true, one scan.exception_expired audit record (target 10.180.10.158:8080/team-a/vuln@sha256:6d663d3ced5df5707e59d64d5f7e7383fb8d5104868ddf5fb55b049c99b82a71, outcome denied, exception CVE-2019-14697, source instance, expires 2026-12-04T10:37:27Z) beside scan.block, tobby_scan_reblocked_items_total 1
+ok   R-15 OpenVEX: a justified not_affected statement on pkg:oci/vuln@<A's digest>?repository_url=10.180.10.158:8080/team-a/vuln admits A (exceptions_applied[].vex=/etc/tobby/vex/site.openvex.json, justification naming https://vex.example/m7c/site-1), not B; startup log admitted=1, gauge vex/active 1, policy view
+ok   R-15 OpenVEX impact_statement only: nothing admitted (startup WARN reason=impact-statement-only, vex_documents[0] admitted 0 ignored 1), A refused
+ok   R-15 Retriever exception without expiry: A and B admitted with TBY-SCN-028, WARN logged (code=TBY-SCN-028), policy view origin=retriever state=unbounded, gauge retriever/active 1
+ok   R-15 GET /api/v1/policy (admin): mode block, blocking, threshold 7, hardening both false, the instance exception (scope recipe=vuln-a, active) and the Retriever one (unbounded); anonymous 401, viewer 403 TBY-AUTH-003
+ok   R-15 tobby scan exceptions: offline source=configuration, retriever_known=false (the instance exception only); --instance with an admin token source=instance, retriever_known=true, the very exceptions of GET /api/v1/policy
+ok   scenario m7 c-exceptions complete — report: crucible-report-m7-c-exceptions.txt
+ok   scenario m7 started 2026-12-04T10:39:22Z
+ok   tooling available (jq, curl, cosign, oras)
+ok   built tobby for linux/amd64
+ok   scanner fixtures: Trivy 0.76.2 checked twice (FileSet sha256:e93e32bf134f7307da2089d16b00ee1097a4b40c57375b2e4808bde26650c14f), database sha256:0ff05abbe74f049ab7301b8d940fcc4b3f89bf71f608850b4bd10c4c8ed783d9
+ok   fixtures: tobby-system and prov-app signed (cosign agrees), lab-app unsigned (no signature tag, cosign refuses)
+ok   instance under test: mirror, authentication on (anonymous 401), admin token issued
+ok   1a: synchronization done with the scanner armed; prov-app and lab-app (scope lab) scanned and stored at their pinned digests (docker.io/example/prov-app, docker.io/example/prov-lab)
+ok   1b: unit import done, 10.180.10.64_8080/library/prov-imp:1.0.0 holds the source digest
+ok   1c: FileSet packed, localhost/filesets/notes:1.0.0 holds sha256:fca7e610c31ab67a2b31fd038ad6990345808e983397d929074ac93cb6a84440
+ok   1d: seeded/app pushed by a standard client and served back by digest
+ok   FR-098: the API listing classes every repository, the five staged ones as recipe, recipe, unit-import, unit-import, seed
+ok   FR-098: recipe repositories name their recipe, the relaxed one carries the marker (scope lab); each scanned tag carries the scan date of its task report (±1 s) and the database age
+ok   FR-098: the API details class the unit import (network), the packed FileSet (local-pack) and the pushed repository (seed), none with an invented scan
+ok   FR-098: the content browser shows each class (listing and repository pages), the marker on the relaxed one, and the scan date of the scanned tags
+ok   FR-098: tobby_store_unmanaged_repositories counts unit-import 2 and seed 1 (recipe content is not counted)
+ok   FR-090/FR-098: the push, the unit import and the packing are logged with their provenance
+ok   scenario m7 c-provenance complete — report: crucible-report-m7-c-provenance.txt
+ok   scenario m7 started 2026-12-04T10:41:06Z
+ok   tooling available (jq, curl, cosign, openssl helm oras skopeo)
+ok   built tobby for linux/amd64
+ok   throw-away PKI: a CA and the instance certificate for IP 10.180.10.122
+ok   fixtures: three signed recipes (hard-a, hard-b, hard-c), each verified by cosign, and a unit-import source image
+ok   OCI client node: dockerd up (vfs, no bridge), podman installed, both trusting the scenario CA
+ok   defaults: TLS listener, authentication on; dump, startup record and metric state both switches off
+ok   controls: unit import, API and CLI packing, and a recipe synchronization succeed with both switches off
+ok   NFR-022: UI pages, API, /v2/, /files/, /help, probes and /metrics carry their class's headers; HSTS behind TLS; authenticated responses no-store
+ok   NFR-012: cookie-only, forged-token, cross-site Origin and Sec-Fetch-Site changes refused (TBY-AUTH-004, API and UI); session token and bearer succeed, and only they took effect
+ok   NFR-023: an oversized body is refused with TBY-SRV-004 on all 23 state-changing API routes, and over the import and pack bounds; the instance stays ready
+ok   FR-041/NFR-022: docker, podman, helm, oras and skopeo push and pull through the TLS listener with the headers in place
+ok   FR-098: hardening.disableUnitImport stated by the dump, the startup record and its warning, and the metric
+ok   FR-098: the import screen (disabled, inspect, submit), the import API, the FileSets screen and API, the OCI layout screen and API, tobby fileset pack and tobby import (exit 3) refuse with TBY-POL-005 naming hardening.disableUnitImport; nothing written or queued; one hardening.refused record each
+ok   FR-098: a recipe synchronization still writes the store under hardening.disableUnitImport (hard-b landed, class recipe)
+ok   FR-098: hardening.disableRegistryPush stated by the dump, the startup record and its warning, the metric and the content screen
+ok   FR-098: docker, helm and oras pushes by the administrator, and raw upload, put and delete, refused with DENIED/TBY-POL-006; nothing landed or vanished; each refusal audited, naming the administrator
+ok   FR-098: docker (pushed and recipe-managed), podman, helm, oras and skopeo pulls, and a recipe synchronization (hard-c landed), still work under hardening.disableRegistryPush
+ok   scenario m7 d-hardening complete — report: crucible-report-m7-d-hardening.txt
+ok   scenario m7 started 2026-12-04T10:41:58Z
+ok   tooling available (curl, go)
+ok   built tobby for linux/amd64
+ok   built the documentation crawler (test/topology/helpcrawl)
+ok   egress canary failed as required: tbc-m7e-canary (10.180.10.86) answers the crucible host and not tbc-m7e-airgap (10.180.20.49); no route to the internet
+ok   the node holds no documentation file beside the binary; the corpus embedded in it is the published one (corpus in sync with website/src/content/docs/docs (147 files), every English page translated)
+ok   instance under test: mirror on tbc-airgap, authentication on (anonymous /help answers 303), a viewer account for the reader
+ok   /help (en): the navigation lists the 65 published pages and nothing else; the index carries every one of the 120 catalog codes, each linked and with what, cause and action
+ok   every one of the 65 published pages is served in en at /help/<section>/<page>, titled as published, without English fallback
+ok   crawl (en): 1250 links, 811 anchors and 13 images followed on the served pages, none dangling; 165 external links, marked as such, not followed offline
+ok   every one of the 1038 links and images written in the en sources is present on its served page
+ok   UI (en): the 404 error block renders TBY-SRV-002 and links to /help#TBY-SRV-002, an entry of the index
+ok   API (en): the problem document carries TBY-SRV-002 and type /help#TBY-SRV-002, an entry of the index
+ok   /help (fr): the navigation lists the 65 published pages and nothing else; the index carries every one of the 120 catalog codes, each linked and with what, cause and action
+ok   every one of the 65 published pages is served in fr at /help/<section>/<page>, titled as published, without English fallback
+ok   crawl (fr): 1246 links, 803 anchors and 13 images followed on the served pages, none dangling; 165 external links, marked as such, not followed offline
+ok   every one of the 1034 links and images written in the fr sources is present on its served page
+ok   UI (fr): the 404 error block renders TBY-SRV-002 and links to /help#TBY-SRV-002, an entry of the index
+ok   API (fr): the problem document carries TBY-SRV-002 and type /help#TBY-SRV-002, an entry of the index
+ok   every one of the 120 taxonomy entries reads differently in French and in English (translated, not a fallback)
+ok   the served pages name 119 distinct taxonomy codes, every one with its entry on /help in both languages
+ok   NFR-021: the 15 required pages are published and served in English and in French: try/install-and-start, passthrough/deploy, reference/configuration, passthrough/operate, air-gap/media-workflow, air-gap/import-destination, security/model, security/content-trust, security/threat-model, security/input-validation, passthrough/monitoring, reference/metrics-logs, passthrough/backup-rebuild, reference/troubleshooting, recipes/emergency-path
+ok   scenario m7 e-docs-offline complete — report: crucible-report-m7-e-docs-offline.txt
+ok   scenario m7 started 2026-12-04T10:42:22Z
+ok   tooling available (jq, curl, tcpdump, cosign, KVM); registries reached anonymously
+ok   built tobby for linux/amd64 (and the harness helpers)
+ok   RKE2 v1.36.5+rke2r1: tarball and image list match the release checksums, installer pinned, 16 images = draft recipe (registry.rancher.com)
+ok   leak witnesses watching tbc-net and eno1 for any packet sourced in 10.180.20.0/24
+ok   containers launched, 6G medium mounted on the connected node, egress canary failed as required
+ok   rpm transaction of the bare host (rocky-release-9.9-1.0.el9.noarch): 11 packages for 'tar selinux-policy-targeted container-selinux rke2-selinux iptables-nft'
+#    rpm container-selinux-2.250.0-1.el9.noarch
+#    rpm iptables-libs-1.8.10-11.el9_5.x86_64
+#    rpm iptables-nft-1.8.10-11.el9_5.x86_64
+#    rpm libnetfilter_conntrack-1.0.9-1.el9.x86_64
+#    rpm libnfnetlink-1.0.1-23.el9_5.x86_64
+#    rpm libnftnl-1.2.6-4.el9_4.x86_64
+#    rpm rke2-selinux-0.24-1.el9.noarch
+#    rpm rpm-plugin-selinux-4.16.1.3-43.el9_9.x86_64
+#    rpm selinux-policy-38.1.86-1.el9.noarch
+#    rpm selinux-policy-targeted-38.1.86-1.el9.noarch
+#    rpm tar-1.34-13.el9_8.x86_64
+ok   FileSets packed: rke2-artifacts sha256:3a2235df46b305f8a00ea78aafd8216b8949b81157e586aac297847663ea7081, rocky9-rke2-repo sha256:6680db7c556a2d82d27858ff5f48f246345041457099baa464e3752b3dee64c7
+#    upstream cosign signature on registry.rancher.com/rancher/mirrored-pause@sha256:f548e0e8e3dc1896ca956272154dde3314e8cc4fde0a57577ee9fa1c63f5baf4 — recorded, never blocking (B-062)
+#    recipe rke2:1.36.5 sha256:262b83cb5868b300e08e96eeb1a6107788e365d259ae6985f8e26a66c8943070
+#    recipe rocky9-rke2-host:1.36.5 sha256:720b3a742a901e60eb70f9388447214a844558f1414164f29b10db4e2dcfdb18
+#    recipe crown-app:1.0.0 sha256:e207086e59e9a58f637c993ab3eeab895dc5134de9f3ca1f54f44d59147a935b
+ok   three recipes cooked (19 ingredients), published by tobby recipe push, signed and verified under the test key
+ok   mirror flow: three deliveries on the medium (833.7M, 0m57s); medium unmounted and detached
+ok   FR-054/FR-047: the medium verified pushable whole; /files/ closed before, serving the packed bytes after
+ok   import: all 19 ingredients at their relocated paths with their pinned digests, the three recipes in the zone cookbook (0m35s)
+ok   B-062: 1 upstream-signed ingredient(s) delivered with their signature, recorded unverifiable by media verify and the import, blocking nothing
+ok   FR-065: registries.yaml generated — docker.io and registry.rancher.com mirrored to http://10.180.20.196:5000, rewrites to the relocated paths, no other host, no credentials
+#    registries.yaml | # registries.yaml for K3s and RKE2 — generated by Tobby v0.0.0-20261204095152-d7a9d019c7b6+dirty.
+#    registries.yaml | # Destination: 10.180.20.196:5000 (http)
+#    registries.yaml | # Recipes covered: crown-app@1.0.0, rke2@1.36.5
+#    registries.yaml | #
+#    registries.yaml | # Install it on every node as /etc/rancher/k3s/registries.yaml (K3s) or
+#    registries.yaml | # /etc/rancher/rke2/registries.yaml (RKE2), then restart the k3s or rke2
+#    registries.yaml | # service. Tobby never writes to a node.
+#    registries.yaml | #
+#    registries.yaml | # Limits. This redirects image pulls made by the node's container runtime and
+#    registries.yaml | # nothing else. Helm chart sources, GitOps controllers, admission policies and
+#    registries.yaml | # any tool that resolves image references itself must name the relocated
+#    registries.yaml | # paths of the mapping table; Tobby never rewrites the values of a chart. A
+#    registries.yaml | # digest-pinned reference keeps its digest through the rewrite.
+#    registries.yaml | #
+#    registries.yaml | # No credential is written here. If the destination requires one, fill the
+#    registries.yaml | # auth placeholder below on the node.
+#    registries.yaml | mirrors:
+#    registries.yaml |   "docker.io":
+#    registries.yaml |     endpoint:
+#    registries.yaml |       - "http://10.180.20.196:5000"
+#    registries.yaml |     rewrite:
+#    registries.yaml |       "^(.*)$": "docker.io/$1"
+#    registries.yaml |   "registry.rancher.com":
+#    registries.yaml |     endpoint:
+#    registries.yaml |       - "http://10.180.20.196:5000"
+#    registries.yaml |     rewrite:
+#    registries.yaml |       "^(.*)$": "registry.rancher.com/$1"
+#    registries.yaml | # configs:
+#    registries.yaml | #   "10.180.20.196:5000":
+#    registries.yaml | #     auth:
+#    registries.yaml | #       username: <fill on the node>
+#    registries.yaml | #       password: <fill on the node>
+ok   FR-065: the mapping table matches the pushed content — 18 entries, each answered by the zone registry with its digest
+ok   bare node tbc-m7-node (10.180.20.168, images:rockylinux/9/cloud) up on the isolated bridge; it reaches neither the connected zone nor the internet
+ok   FR-047: dnf installed 'tar selinux-policy-targeted container-selinux rke2-selinux iptables-nft' from the Tobby-served FileSet alone (no other repository, no resolver)
+#    installed 
+#    installed Installed:
+#    installed container-selinux-4:2.250.0-1.el9.noarch
+#    installed iptables-libs-1.8.10-11.el9_5.x86_64
+#    installed iptables-nft-1.8.10-11.el9_5.x86_64
+#    installed libnetfilter_conntrack-1.0.9-1.el9.x86_64
+#    installed libnfnetlink-1.0.1-23.el9_5.x86_64
+#    installed libnftnl-1.2.6-4.el9_4.x86_64
+#    installed rke2-selinux-0.24-1.el9.noarch
+#    installed rpm-plugin-selinux-4.16.1.3-43.el9_9.x86_64
+#    installed selinux-policy-38.1.86-1.el9.noarch
+#    installed selinux-policy-targeted-38.1.86-1.el9.noarch
+#    installed tar-2:1.34-13.el9_8.x86_64
+#    installed 
+#    installed tar-1.34-13.el9_8.x86_64
+#    installed selinux-policy-targeted-38.1.86-1.el9.noarch
+#    installed container-selinux-2.250.0-1.el9.noarch
+#    installed rke2-selinux-0.24-1.el9.noarch
+#    installed iptables-nft-1.8.10-11.el9_5.x86_64
+#    harness: incus-agent.service drop-in (agent binary labelled bin_t, runs unconfined_service_t)
+ok   SELinux Enforcing on the node, rke2 policy module loaded
+ok   RKE2 v1.36.5+rke2r1 installed from /files/ (tarball method), NO image tarball on the node; rke2-server started with the generated registries.yaml
+ok   node Ready (8m16s from a bare OS)
+ok   all 20 system pods Running (ready) or Completed
+#    pod kube-system/cloud-controller-manager-tbc-m7-node Running
+#    pod kube-system/etcd-tbc-m7-node Running
+#    pod kube-system/helm-install-rke2-canal-69qh5 Succeeded
+#    pod kube-system/helm-install-rke2-coredns-znz7c Succeeded
+#    pod kube-system/helm-install-rke2-metrics-server-gkvwk Succeeded
+#    pod kube-system/helm-install-rke2-runtimeclasses-pq7qw Succeeded
+#    pod kube-system/helm-install-rke2-snapshot-controller-crd-dhpkt Succeeded
+#    pod kube-system/helm-install-rke2-snapshot-controller-x7zzt Succeeded
+#    pod kube-system/helm-install-rke2-traefik-crd-qrsgd Succeeded
+#    pod kube-system/helm-install-rke2-traefik-hqtm8 Succeeded
+#    pod kube-system/kube-apiserver-tbc-m7-node Running
+#    pod kube-system/kube-controller-manager-tbc-m7-node Running
+#    pod kube-system/kube-proxy-tbc-m7-node Running
+#    pod kube-system/kube-scheduler-tbc-m7-node Running
+#    pod kube-system/rke2-canal-wpc89 Running
+#    pod kube-system/rke2-coredns-rke2-coredns-7578f8f7bb-pmfrh Running
+#    pod kube-system/rke2-coredns-rke2-coredns-autoscaler-674c5dd97-4xpt7 Running
+#    pod kube-system/rke2-metrics-server-ddfd74597-n49fn Running
+#    pod kube-system/rke2-snapshot-controller-5446945659-rk66t Running
+#    pod kube-system/rke2-traefik-9wwk2 Running
+ok   containerd configured from the generated snippet (certs.d/registry.rancher.com and certs.d/docker.io → http://10.180.20.196:5000)
+ok   FR-065: the pod referencing docker.io/library/busybox:1.37.0 (and busybox:1.37.0) runs
+ok   negative control: docker.io/library/busybox:0.0.0-crown-absent, never pushed, fails to pull
+ok   every image the cluster runs (1, rke2-runtime included) is in a recipe, was requested from the zone registry at its relocated path (/v2/registry.rancher.com/rancher/…, /v2/docker.io/library/…), and is held under its pinned digest
+ok   the negative control's pull was asked of the zone registry — the generated mirror is THE route
+ok   the node's packages (11 rpms) and RKE2 artifacts were requested from Tobby's /files/
+ok   no traffic left the isolated zone: 0 packets sourced in 10.180.20.0/24 on tbc-net or eno1 for the whole run; canary still fails
+#    outbound attempts by the node, all refused by the gap: 0 packet(s)
+#    durations: total 15m37s, bare OS to Ready 8m16s
+ok   scenario m7/crown complete — report: crucible-report-m7-z-crown-rke2.txt
+#
+# Acceptance host: disposable Scaleway Elastic Metal (EM-L101X-SATA,
+# fr-par-2, hourly), Ubuntu 24.04 LTS, Incus from the distribution.
+# Created 2026-12-04 07:13 UTC, destroyed 11:54 UTC (destruction
+# verified). Full milestone 1-7 suite, 22 scenario reports, 375 passing
+# checks, no failure, replayed for the v0.7.1 maintenance release. The
+# report above is unedited, the scenario reports concatenated in order,
+# from main at d7a9d01 (every v0.7.1 fix merged). The harness lost its
+# SSH session after the crown scenario had completed; the report it
+# fetched ends on "scenario m7/crown complete". The only later product
+# commits before the tag (PR #19) move Unix-only code of
+# internal/secretfile to its own file and add tests, with no change in
+# behaviour.
+#
