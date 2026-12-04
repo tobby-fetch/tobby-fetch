@@ -142,9 +142,45 @@ func (z *zone) URL(path string) string {
 // through it rather than over the wire.
 func (z *zone) Store() *store.Store { return z.store }
 
-// Snapshot captures the two counters an assertion compares.
+// Snapshot captures the two counters an assertion compares, once they
+// have caught up with each other.
+//
+// The two counters are not written at the same instant. The proxy counts a
+// tunnel as soon as it has dialed the origin, which the kernel completes
+// from the listen backlog before the origin's goroutine has called
+// Accept; the origin counts the connection only when Accept returns. A
+// client that opens a connection it ends up not needing (net/http dials
+// ahead while an idle connection is about to be returned to its pool)
+// therefore leaves a tunnel counted and its connection not yet accepted,
+// and a snapshot taken at that moment reads fewer accepted connections
+// than tunnels (B-096). The fix is to wait for the event the comparison
+// presupposes, not to wait longer: every tunnel counted is a connection
+// the origin is about to accept, so wait for accepted to reach tunnels.
+//
+// Only the lagging direction is awaited. A connection the origin accepted
+// that no tunnel carried (accepted above tunnels) is the bypass this
+// whole test exists to catch; it is returned at once, never waited out.
 func (z *zone) Snapshot() (accepted, tunnels int64) {
-	return z.accepted.Load(), z.proxy.Tunnels()
+	return settledCounters(z.accepted.Load, z.proxy.Tunnels, 10*time.Second)
+}
+
+// settledCounters reads the two counters once the lagging one has caught
+// up. It is a function of two readers so that the window can be exercised
+// deterministically, without a registry and a proxy (B-096).
+func settledCounters(acceptedNow, tunnelsNow func() int64, bound time.Duration) (accepted, tunnels int64) {
+	deadline := time.Now().Add(bound)
+	for {
+		tunnels = tunnelsNow()
+		accepted = acceptedNow()
+		for accepted < tunnels && time.Now().Before(deadline) {
+			time.Sleep(time.Millisecond)
+			accepted = acceptedNow()
+		}
+		// A tunnel opened while waiting is one more to wait for.
+		if tunnelsNow() == tunnels || !time.Now().Before(deadline) {
+			return accepted, tunnels
+		}
+	}
 }
 
 // AssertRoutedThroughProxy is the FR-080 assertion, applied to one fetch
