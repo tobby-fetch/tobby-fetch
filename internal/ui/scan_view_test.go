@@ -146,6 +146,38 @@ func TestScanReportOnTheTaskDetail(t *testing.T) {
 	}
 }
 
+// TestScanFailureDetailOnTheTaskDetail is B-101: a scan the scanner could
+// not finish (TBY-SCN-007) states why on the task screen, unfolded and
+// verbatim — not only that the image could not be scanned.
+func TestScanFailureDetailOnTheTaskDetail(t *testing.T) {
+	u, q, _ := newTestUIWithQueue(t)
+	mux := mount(u)
+	c := login(t, mux, "lecteur", "pw-view")
+	p := scan.Combine(&scan.Levels{InstanceMode: scan.ModeWarn, InstanceThreshold: 7})
+	const detail = "exit status 1: FATAL run error: init error: DB error: database error: --skip-db-update cannot be specified on the first run"
+	cause := taxonomy.New(taxonomy.CodeScanFailed, taxonomy.Params{"reference": "docker.io/example/app@sha256:aa", "detail": detail})
+	rep := scan.NotScanned(&p, scan.Subject{Reference: "docker.io/example/app@sha256:aa"}, cause)
+	created, err := q.Create(tasks.TypeSync, "retriever.yaml", "alexis", []tasks.Item{
+		{Name: "app@1.0.0/app", Digest: "sha256:aa", Status: tasks.StatusDone, Scan: rep},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for lang, label := range map[string]string{"en": "Reported cause:", "fr": "Cause rapportée :"} {
+		body := get(t, mux, c, fmt.Sprintf("/tasks/%s?lang=%s", created.ID, lang), map[string]string{"Accept-Language": lang}).Body.String()
+		i := strings.Index(body, "data-scan-detail")
+		if i < 0 {
+			t.Fatalf("[%s] the task detail does not show the scan failure detail", lang)
+		}
+		line, _, _ := strings.Cut(body[i:], "</p>")
+		for _, w := range []string{label, "--skip-db-update cannot be specified on the first run"} {
+			if !strings.Contains(line, w) {
+				t.Errorf("[%s] the unfolded detail lacks %q: %s", lang, w, line)
+			}
+		}
+	}
+}
+
 func TestScanItemViewBoundsTheTable(t *testing.T) {
 	var fs []scan.Finding
 	for i := range maxFindingRows + 7 {

@@ -122,8 +122,9 @@ type Scanner struct {
 
 var _ scan.Scanner = (*Scanner)(nil)
 
-// New builds the adapter. It performs no I/O: call Refresh to locate the
-// binary and the database.
+// New builds the adapter. It performs no I/O beyond resolving relative
+// paths against the working directory: call Refresh to locate the binary
+// and the database.
 func New(opts *Options) *Scanner {
 	o := *opts
 	opts = &o
@@ -148,6 +149,14 @@ func New(opts *Options) *Scanner {
 	if opts.Logger == nil {
 		opts.Logger = slog.New(slog.DiscardHandler)
 	}
+	// The scanner runs with its private home as working directory, so a
+	// relative work directory or scan.trivy.path — a state.root of
+	// "./state" — would resolve there instead of where Tobby reads and
+	// writes them: no database under --cache-dir, no layout at --input
+	// (B-101). Every path handed to the process is made absolute here,
+	// against the working directory of Tobby itself.
+	opts.WorkDir = absPath(opts.WorkDir)
+	opts.Path = absPath(opts.Path)
 	return &Scanner{
 		opts:   *opts,
 		binErr: taxonomy.New(taxonomy.CodeScannerUnavailable, taxonomy.Params{"detail": "the scanner has not been located yet"}),
@@ -156,6 +165,18 @@ func New(opts *Options) *Scanner {
 
 		inspected: map[cacheKey]*scan.Content{},
 	}
+}
+
+// absPath makes p absolute; an empty path stays empty (no work directory,
+// no configured binary), and one that cannot be resolved is kept as it is.
+func absPath(p string) string {
+	if p == "" || filepath.IsAbs(p) {
+		return p
+	}
+	if abs, err := filepath.Abs(p); err == nil {
+		return abs
+	}
+	return p
 }
 
 // Refresh locates and verifies the scanner binary and the database, and

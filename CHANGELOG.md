@@ -28,6 +28,14 @@ starting with `v0.1.0`.
 
 ### Fixed
 
+- **No image was scanned when `state.root` was relative** (B-101). With
+  `state.root: ./state`, the scanner's database and per-scan layout were
+  handed to Trivy as relative paths, while Trivy runs from its private
+  home: every scan failed with `TBY-SCN-007` ("--skip-db-update cannot be
+  specified on the first run"). The scanner's work directory and
+  `scan.trivy.path` are now made absolute. The task screen also shows the
+  scanner's own error under a failed scan, instead of only stating that
+  the image could not be scanned.
 - **A signed Helm chart could not be imported** (B-097). `helm push` of a
   signed chart adds the provenance file as a layer of its own, and some
   publishers list it first (cert-manager on quay.io). The chart dependency
