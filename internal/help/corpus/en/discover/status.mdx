@@ -8,7 +8,7 @@ sidebar:
 import StatusTable from "../../../../components/StatusTable.astro";
 
 Tobby is released and under active development. Milestones 1–7 are delivered;
-the current release is **v0.7.0**, a regular release that closes milestone 7. The table below is rendered from a
+the current release is **v0.7.1**, a corrective release over v0.7.0, which closed milestone 7. The table below is rendered from a
 single data file (`status.yaml`) and feeds every status badge on this site —
 including the filtered security view on the
 [security one-pager](../../security/one-pager/). If a page and this table ever
@@ -33,7 +33,7 @@ features.
 | 4 — Passthrough | v0.4.x | Delivered (v0.4.0 → v0.4.2) |
 | 5 — Mirror & air-gap | v0.5.x | Delivered (v0.5.0 → v0.5.2) |
 | 6 — Hardened controls & enterprise identity | v0.6.x | Delivered (v0.6.0, 2026-11-12) |
-| 7 — Finishing, documentation & acceptance | v0.7.x | Delivered in v0.7.0; 1.0.0 follows the audits |
+| 7 — Finishing, documentation & acceptance | v0.7.x | Delivered in v0.7.0, corrected in v0.7.1; 1.0.0 follows the audits |
 
 **Observed cadence.** The first five milestones shipped between 2026-08-11
 (v0.1.0) and 2026-08-27 (v0.5.0), with two hardening patches along the way
@@ -59,6 +59,38 @@ Each milestone train has a raw acceptance report; they are published under
 [acceptance reports](../../project/acceptance-reports/). The full changelog
 lives in the repository
 ([CHANGELOG.md](https://github.com/tobby-fetch/tobby-fetch/blob/main/CHANGELOG.md)).
+
+### v0.7.1 — 2026-12-04 (corrective release)
+
+A corrective release over v0.7.0, with no new feature: local-account
+passwords are now held to a policy, a bypass of the vulnerability-database
+trust rule is closed, and seven defects found while rehearsing real use
+cases are fixed. The full list is in the
+[changelog](https://github.com/tobby-fetch/tobby-fetch/blob/main/CHANGELOG.md).
+
+**Read before upgrading from v0.7.0:**
+
+- **Password policy** (`auth.password`, FR-075): a new password needs at
+  least 15 characters and 3 of the 4 character classes (or a passphrase of
+  24 characters or more); a refusal answers `TBY-AUTH-020`. Existing
+  passwords keep working, flagged until they are changed. Every rule is
+  configurable, and lowering one is logged at startup.
+- **Database trust rule**: `scan.dbRepository` no longer loads a
+  vulnerability database that the rule had refused (B-100). A database
+  present but refused is now reported as such (`TBY-SCN-009`, with the
+  remedy), no longer as absent; `TBY-SCN-003` means only that the store
+  holds none.
+
+Fixed:
+
+- A signed Helm chart can be imported (B-097); a relative `state.root` no
+  longer leaves every image unscanned (B-101); large upstream signatures
+  and attestations are copied again, up to 64 MiB per blob (B-099).
+- Tobby starts on a freshly formatted volume root it does not own, with a
+  warning instead of a crash loop (B-102).
+- A recipe in `recipe.tobbyfetch.dev/v1` gets a clear refusal stating that
+  Tobby 0.x reads `v1alpha1` (B-098), and an intermittent transport test is
+  stable (B-096).
 
 ### v0.7.0 — 2026-11-23 (milestone 7)
 

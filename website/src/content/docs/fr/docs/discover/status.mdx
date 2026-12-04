@@ -8,7 +8,7 @@ sidebar:
 import StatusTable from "../../../../../components/StatusTable.astro";
 
 Tobby est publié et en développement actif. Les jalons 1 à 7 sont livrés ; la
-version courante est **v0.7.0**, une version ordinaire qui clôt le jalon 7. Le tableau ci-dessous est produit à
+version courante est **v0.7.1**, une version corrective de la v0.7.0, qui a clos le jalon 7. Le tableau ci-dessous est produit à
 partir d'un unique fichier de données (`status.yaml`) et alimente chaque badge
 de statut de ce site — y compris la vue filtrée de la
 [fiche sécurité](../../security/one-pager/). Si une page et ce tableau se
@@ -33,7 +33,7 @@ durcissement, jamais de nouvelle fonctionnalité.
 | 4 — Passthrough | v0.4.x | Livré (v0.4.0 → v0.4.2) |
 | 5 — Mirror et air-gap | v0.5.x | Livré (v0.5.0 → v0.5.2) |
 | 6 — Contrôles renforcés et identité d'entreprise | v0.6.x | Livré (v0.6.0, 2026-11-12) |
-| 7 — Finitions, documentation et recette | v0.7.x | Livré en v0.7.0 ; la 1.0.0 suivra les audits |
+| 7 — Finitions, documentation et recette | v0.7.x | Livré en v0.7.0, corrigé en v0.7.1 ; la 1.0.0 suivra les audits |
 
 **Cadence observée.** Les cinq premiers jalons ont été livrés entre le
 2026-08-11 (v0.1.0) et le 2026-08-27 (v0.5.0), avec deux correctifs de
@@ -59,6 +59,42 @@ Chaque train de jalon a un rapport de recette brut ; ils sont publiés sous
 [rapports de recette](../../project/acceptance-reports/). Le changelog complet
 vit dans le dépôt
 ([CHANGELOG.md](https://github.com/tobby-fetch/tobby-fetch/blob/main/CHANGELOG.md)).
+
+### v0.7.1 — 2026-12-04 (version corrective)
+
+Une version corrective de la v0.7.0, sans nouvelle fonctionnalité : les mots
+de passe des comptes locaux sont désormais soumis à une politique, un
+contournement de la règle de confiance de la base de vulnérabilités est
+fermé, et sept défauts trouvés en rejouant des cas d'usage réels sont
+corrigés. La liste complète est dans le
+[changelog](https://github.com/tobby-fetch/tobby-fetch/blob/main/CHANGELOG.md).
+
+**À lire avant de passer de la v0.7.0 :**
+
+- **Politique de mots de passe** (`auth.password`, FR-075) : un nouveau mot
+  de passe compte au moins 15 caractères et 3 classes de caractères sur 4
+  (ou une phrase de passe d'au moins 24 caractères) ; un refus répond
+  `TBY-AUTH-020`. Les mots de passe existants continuent de fonctionner,
+  signalés jusqu'à leur changement. Chaque règle est configurable, et en
+  abaisser une est consigné au démarrage.
+- **Règle de confiance de la base** : `scan.dbRepository` ne charge plus une
+  base de vulnérabilités que la règle avait refusée (B-100). Une base
+  présente mais refusée est désormais signalée comme telle (`TBY-SCN-009`,
+  avec le remède), et non plus comme absente ; `TBY-SCN-003` signifie
+  seulement que le store n'en contient aucune.
+
+Corrigé :
+
+- Un chart Helm signé s'importe (B-097) ; un `state.root` relatif ne laisse
+  plus toutes les images sans analyse (B-101) ; les grosses signatures et
+  attestations amont sont de nouveau copiées, jusqu'à 64 Mio par blob
+  (B-099).
+- Tobby démarre sur une racine de volume fraîchement formatée qu'il ne
+  possède pas, avec un avertissement au lieu d'une boucle de plantage
+  (B-102).
+- Une recipe en `recipe.tobbyfetch.dev/v1` reçoit un refus clair indiquant
+  que Tobby 0.x lit `v1alpha1` (B-098), et un test de transport
+  intermittent est stabilisé (B-096).
 
 ### v0.7.0 — 2026-11-23 (jalon 7)
 
