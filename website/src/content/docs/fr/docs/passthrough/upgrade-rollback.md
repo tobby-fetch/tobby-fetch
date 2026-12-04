@@ -88,7 +88,7 @@ Trois conséquences, toutes lues dans le code :
   répertoire d'état, un store ou un support d'un format à un autre. Les
   contrôles ci-dessus comparent un entier ; relever l'un d'eux serait un
   événement documenté à part. Le format du store vaut `1` dans v0.4.0, v0.5.0,
-  v0.6.0 et dans la branche de développement : aucune version n'y a touché
+  v0.6.0, v0.7.0, v0.7.1 et dans la branche de développement : aucune version n'y a touché
   jusqu'ici.
 - **Les contrôles refusent dans les deux sens.** Le store et le manifeste de
   média sont comparés pour *égalité* : un store estampillé d'un format plus

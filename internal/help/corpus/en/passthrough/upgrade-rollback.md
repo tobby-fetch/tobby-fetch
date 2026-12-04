@@ -85,8 +85,8 @@ Three consequences, all read from the code:
 - **There is no migration step.** No code converts a state directory, a
   store or a medium from one format to another. The checks above are
   comparisons of an integer; a bump of one of them would be a documented
-  event of its own. The store format is `1` in v0.4.0, v0.5.0, v0.6.0 and
-  in the development branch, so no release so far has changed it.
+  event of its own. The store format is `1` in v0.4.0, v0.5.0, v0.6.0,
+  v0.7.0, v0.7.1 and in the development branch, so no release so far has changed it.
 - **The checks refuse in both directions.** The store and the media
   manifest are compared for *equality*, so a store stamped by a newer
   format is refused by an older build exactly as the reverse. The state

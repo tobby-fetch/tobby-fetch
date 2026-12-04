@@ -49,8 +49,8 @@ helm install tobby oci://ghcr.io/tobby-fetch/charts/tobby --version 0.7.1 \
   --set config.mode=passthrough
 ```
 
-La version du chart **est** la version de Tobby : le chart `0.6.0`
-déploie l'image `v0.6.0`, et rien d'autre. Épinglez `--version` — sans
+La version du chart **est** la version de Tobby : le chart `0.7.1`
+déploie l'image `v0.7.1`, et rien d'autre. Épinglez `--version` — sans
 elle, Helm prend le chart le plus récent, c'est-à-dire une mise à jour que
 vous n'avez pas choisie. Chaque chart publié est signé sans clé par le
 workflow de release, comme l'image :
@@ -151,9 +151,9 @@ hors-ligne, sans dépôt : vérifiez (`SHA256SUMS` ou provenance SLSA),
 copiez le fichier, installez sans réseau :
 
 ```sh
-dpkg -i tobby_0.6.0_linux_amd64.deb                    # Debian/Ubuntu
-rpm -i tobby_0.6.0_linux_amd64.rpm                     # RHEL/SUSE/Fedora
-apk add --allow-untrusted tobby_0.6.0_linux_amd64.apk  # Alpine
+dpkg -i tobby_0.7.1_linux_amd64.deb                    # Debian/Ubuntu
+rpm -i tobby_0.7.1_linux_amd64.rpm                     # RHEL/SUSE/Fedora
+apk add --allow-untrusted tobby_0.7.1_linux_amd64.apk  # Alpine
 ```
 
 Les paquets ne portent délibérément aucune signature de gestionnaire de
@@ -209,7 +209,7 @@ docker run -d --name tobby --read-only \
   -v /srv/tobby/store:/var/lib/tobby/store \
   -v /srv/tobby/state:/var/lib/tobby/state \
   -v /srv/tobby/config.yaml:/etc/tobby/config.yaml:ro \
-  ghcr.io/tobby-fetch/tobby-fetch:v0.6.0 \
+  ghcr.io/tobby-fetch/tobby-fetch:v0.7.1 \
   serve --config /etc/tobby/config.yaml
 ```
 

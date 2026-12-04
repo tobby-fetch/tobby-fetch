@@ -47,8 +47,8 @@ helm install tobby oci://ghcr.io/tobby-fetch/charts/tobby --version 0.7.1 \
   --set config.mode=passthrough
 ```
 
-The chart version **is** the Tobby version: chart `0.6.0` deploys the
-`v0.6.0` image, and nothing else. Pin `--version` — without it Helm takes
+The chart version **is** the Tobby version: chart `0.7.1` deploys the
+`v0.7.1` image, and nothing else. Pin `--version` — without it Helm takes
 the newest chart, which is an upgrade you did not choose. Each published
 chart is signed keylessly by the release workflow, like the image:
 
@@ -146,9 +146,9 @@ verify (`SHA256SUMS` or SLSA provenance), copy the file across, install
 with no network:
 
 ```sh
-dpkg -i tobby_0.6.0_linux_amd64.deb                    # Debian/Ubuntu
-rpm -i tobby_0.6.0_linux_amd64.rpm                     # RHEL/SUSE/Fedora
-apk add --allow-untrusted tobby_0.6.0_linux_amd64.apk  # Alpine
+dpkg -i tobby_0.7.1_linux_amd64.deb                    # Debian/Ubuntu
+rpm -i tobby_0.7.1_linux_amd64.rpm                     # RHEL/SUSE/Fedora
+apk add --allow-untrusted tobby_0.7.1_linux_amd64.apk  # Alpine
 ```
 
 The packages deliberately carry no package-manager signature: trust
@@ -201,7 +201,7 @@ docker run -d --name tobby --read-only \
   -v /srv/tobby/store:/var/lib/tobby/store \
   -v /srv/tobby/state:/var/lib/tobby/state \
   -v /srv/tobby/config.yaml:/etc/tobby/config.yaml:ro \
-  ghcr.io/tobby-fetch/tobby-fetch:v0.6.0 \
+  ghcr.io/tobby-fetch/tobby-fetch:v0.7.1 \
   serve --config /etc/tobby/config.yaml
 ```
 
