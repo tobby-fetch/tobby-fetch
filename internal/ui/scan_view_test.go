@@ -122,7 +122,7 @@ func TestScanBannerDatabaseRefused(t *testing.T) {
 	})
 	u := newTestUIWithOptions(t, &Options{Scan: box.get}, nil)
 	mux := mount(u)
-	c := login(t, mux, "lecteur", "pw-view")
+	c := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 	for lang, wants := range map[string][]string{
 		"en": {"TBY-SCN-009", "delivered by the recipe tobby-system", "admitted under the trust scope allowUnsigned"},
 		"fr": {"TBY-SCN-009", "livrée par la recipe tobby-system", "admise sous le périmètre de confiance allowUnsigned"},
@@ -183,7 +183,7 @@ func TestScanReportOnTheTaskDetail(t *testing.T) {
 func TestScanFailureDetailOnTheTaskDetail(t *testing.T) {
 	u, q, _ := newTestUIWithQueue(t)
 	mux := mount(u)
-	c := login(t, mux, "lecteur", "pw-view")
+	c := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 	p := scan.Combine(&scan.Levels{InstanceMode: scan.ModeWarn, InstanceThreshold: 7})
 	const detail = "exit status 1: FATAL run error: init error: DB error: database error: --skip-db-update cannot be specified on the first run"
 	cause := taxonomy.New(taxonomy.CodeScanFailed, taxonomy.Params{"reference": "docker.io/example/app@sha256:aa", "detail": detail})

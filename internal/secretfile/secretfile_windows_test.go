@@ -4,6 +4,7 @@
 package secretfile
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -339,5 +340,16 @@ func TestMkdirAllHandsOwnerOnlyDownToItsChildren(t *testing.T) {
 	}
 	if !grantsFullControl(aces[0].Mask) {
 		t.Errorf("the inherited entry grants 0x%08x, which is not full control", aces[0].Mask)
+	}
+}
+
+// TestTolerateForeignDirKeepsEveryFailureOnWindows: the B-102 tolerance is
+// a Unix one (a volume root another account owns, mounted for an
+// unprivileged container); on Windows a failure to replace the access
+// list stays a failure.
+func TestTolerateForeignDirKeepsEveryFailureOnWindows(t *testing.T) {
+	herr := errors.New("secretfile: restricting C:\\state: access denied")
+	if err := tolerateForeignDir(`C:\state`, herr); err != herr { //nolint:errorlint // identity is the assertion: the error must come back untouched
+		t.Errorf("tolerateForeignDir = %v, want the failure unchanged", err)
 	}
 }
