@@ -78,7 +78,7 @@ avec chaque commande, le contrat `--output json` et le mode non interactif.
 | Accès aux registres sources (`TBY-REG`) | [`TBY-REG-001`](#tby-reg-001) … [`TBY-REG-008`](#tby-reg-008) (8) |
 | Refus de politique (`TBY-POL`) | [`TBY-POL-001`](#tby-pol-001) … [`TBY-POL-006`](#tby-pol-006) (6) |
 | Vérification des signatures et digests (`TBY-SIG`) | [`TBY-SIG-001`](#tby-sig-001) … [`TBY-SIG-003`](#tby-sig-003) (3) |
-| Analyse de vulnérabilités (`TBY-SCN`) | [`TBY-SCN-001`](#tby-scn-001) … [`TBY-SCN-028`](#tby-scn-028) (17) |
+| Analyse de vulnérabilités (`TBY-SCN`) | [`TBY-SCN-001`](#tby-scn-001) … [`TBY-SCN-028`](#tby-scn-028) (18) |
 | Limites de la destination (`TBY-DST`) | [`TBY-DST-001`](#tby-dst-001) (1) |
 | Charts Helm (`TBY-CHT`) | [`TBY-CHT-001`](#tby-cht-001) (1) |
 | Store local et état (`TBY-STO`) | [`TBY-STO-001`](#tby-sto-001) … [`TBY-STO-006`](#tby-sto-006) (6) |
@@ -537,6 +537,14 @@ avec chaque commande, le contrat `--output json` et le mode non interactif.
 - **Note :** Une date de construction en avance d'une heure au plus est tolérée comme décalage d'horloge.
 - **Classe :** refus de politique (sortie 3) · **Statut HTTP :** 422
 - **Remédiable hors-ligne :** oui · **Bloque :** les éléments analysés avec elle sous `scan.maxDbAgeAction: block` ; rien en mode avertir
+
+### TBY-SCN-009
+
+- **Ce qui s'est passé :** Aucune base de vulnérabilités n'est utilisable : une base est dans le store, mais elle a été livrée par une recipe dont l'analyseur ne l'accepte pas. Le contenu n'est pas analysé.
+- **Cause probable :** Le store contient une base sous *\<repository\>*, livrée par la recipe *\<recipe\>*, admise sous le périmètre de confiance *\<scope\>* : un périmètre assouplit l'assurance des recipes qu'il admet, elle ne fournit donc jamais la base avec laquelle l'analyseur juge.
+- **Action corrective :** Faites signer la recipe tobby-system avec une clé de confiance et sortez-la de tout périmètre de confiance (trust.scopes[].repositories et roots), puis synchronisez-la de nouveau. Le refus est voulu et la base n'est pas lue d'ici là.
+- **Classe :** échec opérationnel (sortie 1)
+- **Remédiable hors-ligne :** oui, une fois la recipe tobby-system re-signée et sortie de tout périmètre de confiance · **Bloque :** le scan ; en mode bloquer, tout push
 
 ### TBY-SCN-020
 

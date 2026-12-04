@@ -422,7 +422,7 @@ func (r *Report) Refusal() *taxonomy.Error {
 		return nil
 	}
 	if r.Policy.Verdict == VerdictNotScanned {
-		for _, code := range []taxonomy.Code{taxonomy.CodeScannerUnavailable, taxonomy.CodeScannerUnverified, taxonomy.CodeScanDBMissing, taxonomy.CodeScanFailed} {
+		for _, code := range []taxonomy.Code{taxonomy.CodeScannerUnavailable, taxonomy.CodeScannerUnverified, taxonomy.CodeScanDBMissing, taxonomy.CodeScanDBRefused, taxonomy.CodeScanFailed} {
 			if e := pick(code); e != nil {
 				return e
 			}

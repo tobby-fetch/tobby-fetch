@@ -577,13 +577,23 @@ func (s *Scanner) prepareDB(ctx context.Context) (*database, *taxonomy.Error) {
 	missing := func() (*database, *taxonomy.Error) {
 		return nil, taxonomy.New(taxonomy.CodeScanDBMissing, taxonomy.Params{"repository": expected})
 	}
-	loc, err := locate(o.Store, o.DBRepository, DefaultDBRef)
+	loc, refused, err := find(o.Store, o.DBRepository, DefaultDBRef)
 	if err != nil {
 		return missing()
 	}
+	if loc == nil && refused != nil {
+		// Present, but through a recipe that never supplies the database
+		// (B-100): not "absent", and not read by any other road — the
+		// scan.dbRepository fallback below included.
+		return nil, taxonomy.New(taxonomy.CodeScanDBRefused, taxonomy.Params{
+			"repository": expected, "recipe": refused.Recipe, "scope": refused.Scope,
+		})
+	}
 	if loc == nil && o.DBRepository != "" {
 		// Delivered outside a recipe (a unit import, FR-023): the schema
-		// tag is the only name it has.
+		// tag is the only name it has. A repository some recipe record
+		// names never gets here — it is refused above, so this road cannot
+		// load what the delivery rule turned down.
 		if _, _, dgst, err := o.Store.RawManifest(ctx, o.DBRepository, DBTag); err == nil {
 			loc = &located{Repo: o.DBRepository, Tag: DBTag, Digest: dgst}
 		}

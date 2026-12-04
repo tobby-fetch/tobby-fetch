@@ -434,6 +434,13 @@ const (
 	// (R-13): its age cannot be stated, so it is treated as stale — on
 	// every surface, and a refusal when scan.maxDbAgeAction is block.
 	CodeScanDBFuture Code = "TBY-SCN-008"
+	// CodeScanDBRefused is a vulnerability database that IS in the store but
+	// arrived through a recipe the scanner does not accept it from: not
+	// tobby-system, not signed and verified, or admitted under a trust
+	// scope (FR-054, B-100). The scanner stays degraded exactly as for an
+	// absent database — the refusal is a security rule — but the report
+	// says "present, refused", not "absent".
+	CodeScanDBRefused Code = "TBY-SCN-009"
 	// CodeScanRecipeThresholdIgnored reports a recipe annotation that would
 	// have RAISED the threshold: a recipe can only harden a zone's policy
 	// (RECIPE-SPEC §10.4). Non-blocking.
@@ -703,6 +710,7 @@ var catalog = map[Code]Entry{
 	CodeScanPolicyAdvisory:         {Code: CodeScanPolicyAdvisory, Class: ClassOperational, Params: []string{"reference", "violations", "threshold", "level"}},
 	CodeScanFailed:                 {Code: CodeScanFailed, Class: ClassOperational, Params: []string{"reference", "detail"}},
 	CodeScanDBFuture:               {Code: CodeScanDBFuture, Class: ClassPolicy, HTTPStatus: http.StatusUnprocessableEntity, Params: []string{"built_at", "now"}},
+	CodeScanDBRefused:              {Code: CodeScanDBRefused, Class: ClassOperational, Params: []string{"repository", "recipe", "scope"}},
 	CodeScanRecipeThresholdIgnored: {Code: CodeScanRecipeThresholdIgnored, Class: ClassOperational, Params: []string{"recipe", "annotation", "threshold"}},
 	CodeScanExceptionExpired:       {Code: CodeScanExceptionExpired, Class: ClassOperational, Params: []string{"id", "expires", "level"}},
 	CodeScanUnscored:               {Code: CodeScanUnscored, Class: ClassOperational, Params: []string{"reference", "ids"}},
