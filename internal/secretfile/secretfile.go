@@ -19,7 +19,6 @@
 package secretfile
 
 import (
-	"context"
 	"fmt"
 	"log/slog"
 	"os"
@@ -111,64 +110,26 @@ func MkdirAll(path string) error {
 	if err := os.MkdirAll(path, DirMode); err != nil {
 		return fmt.Errorf("secretfile: creating %s: %w", path, err)
 	}
-	herr := hardenDir(path)
-	if herr == nil || !existed {
-		return herr
+	if err := hardenDir(path); err != nil {
+		if !existed {
+			return err
+		}
+		return tolerateForeignDir(path, err)
 	}
-	fd, err := tolerateForeignDir(path, herr)
-	if err != nil {
-		return err
-	}
-	warnForeignDir(fd)
 	return nil
-}
-
-// ForeignDir describes a directory holding secret files that this process
-// uses without owning it, and therefore could not narrow to DirMode.
-type ForeignDir struct {
-	Path       string
-	UID, GID   int
-	Mode       string // octal, setgid and sticky included ("2775")
-	ProcessUID int
 }
 
 var (
 	warnMu     sync.Mutex
 	warnLogger *slog.Logger
-	warned     = map[string]bool{}
 )
 
-// SetLogger names the logger the ForeignDir warning goes to; without one
-// it goes to slog.Default. The serving process installs its own, so the
-// warning is a structured line of the instance log like any other.
+// SetLogger names the logger the warning about a directory this process
+// uses without owning it goes to (B-102, Unix only); without one it goes
+// to slog.Default. The serving process installs its own, so the warning
+// is a structured line of the instance log like any other.
 func SetLogger(l *slog.Logger) {
 	warnMu.Lock()
 	defer warnMu.Unlock()
 	warnLogger = l
-}
-
-// warnForeignDir logs the warning once per directory and process: the
-// state root goes through MkdirAll several times per start, and one line
-// says it.
-func warnForeignDir(fd *ForeignDir) {
-	warnMu.Lock()
-	if warned[fd.Path] {
-		warnMu.Unlock()
-		return
-	}
-	warned[fd.Path] = true
-	l := warnLogger
-	warnMu.Unlock()
-	if l == nil {
-		l = slog.Default()
-	}
-	l.LogAttrs(context.Background(), slog.LevelWarn, "secret directory not owned by this process, used as found",
-		slog.String("path", fd.Path),
-		slog.Int("owner_uid", fd.UID),
-		slog.Int("owner_gid", fd.GID),
-		slog.String("mode", fd.Mode),
-		slog.Int("process_uid", fd.ProcessUID),
-		slog.String("action", fmt.Sprintf("chown the directory to uid %d, or keep it on a dedicated volume mounted with fsGroup; "+
-			"secret files are still written 0600 and the directories Tobby creates 0700", fd.ProcessUID)),
-		slog.String("requirement", "NFR-020"))
 }
