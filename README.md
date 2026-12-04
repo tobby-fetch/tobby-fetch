@@ -56,9 +56,9 @@ completed milestones stays replayable, in whole or per milestone, at any time
 ([ADR-0014](docs/adr/ADR-0014-crucible-test-infrastructure-incus.md)).
 
 > 🐕 **Released and under active development.** The current release is
-> **v0.7.0**, which closes milestone 7 — all seven milestones are
-> delivered; 1.0.0 will follow the code, maintainability and security
-> audits:
+> **v0.7.1**, a corrective release over v0.7.0, which closed milestone 7 —
+> all seven milestones are delivered; 1.0.0 will follow the code,
+> maintainability and security audits:
 >
 > 1. **Foundations** — the application skeleton (layered configuration,
 >    structured JSON logging with run correlation, security audit log,
