@@ -42,6 +42,10 @@ and deliberately strict: a misspelled field is rejected, never silently
 ignored, because a typo in `digest:` must not weaken pinning
 ([strict validation](https://github.com/tobby-fetch/recipe-spec/blob/main/RECIPE-SPEC.md#43-strict-validation)).
 
+Tobby 0.x reads `v1alpha1` only. The `v1` version of the format is not frozen
+yet and arrives with Tobby 1.0; a document declaring
+`recipe.tobbyfetch.dev/v1` is refused today with a message that says so.
+
 ## Draft and cooked
 
 A recipe exists in exactly one of two states, and the state is not a field —

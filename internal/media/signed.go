@@ -15,6 +15,7 @@ import (
 	spec "github.com/tobby-fetch/recipe-spec/recipe/v1alpha1"
 
 	"github.com/tobby-fetch/tobby-fetch/internal/relocate"
+	"github.com/tobby-fetch/tobby-fetch/internal/specver"
 	"github.com/tobby-fetch/tobby-fetch/internal/taxonomy"
 )
 
@@ -84,7 +85,7 @@ func (w *walk) signedIngredients(r *Recipe) ([]signedIngredient, *Reason) {
 	}
 	recipe, err := spec.ParseRecipe(doc)
 	if err != nil {
-		return nil, unreadable(docPath, err)
+		return nil, unreadable(docPath, specver.Explain(err))
 	}
 	if err := recipe.Validate(spec.ProfileCooked); err != nil {
 		return nil, unreadable(docPath, err)

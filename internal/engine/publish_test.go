@@ -441,3 +441,26 @@ func TestPublishRecipeUnchangedAcrossManifestWrappers(t *testing.T) {
 		t.Errorf("tag moved to %s (err %v); the foreign manifest and its signatures had to stay", dgst, err)
 	}
 }
+
+// TestPublishRecipeExplainsAnUnreadVersion (B-098): a document declaring
+// the v1 format, which exists but which this release does not read, is
+// refused with a message that says so and names the version to write,
+// not with the SDK's bare "this package supports ... only".
+func TestPublishRecipeExplainsAnUnreadVersion(t *testing.T) {
+	r := newRegistry(t)
+	p := publisherFor(t, r)
+	doc := bytes.Replace(
+		cookedRecipeYAML(t, "wordpress", "6.8.2", []spec.Ingredient{cookedIngredient()}),
+		[]byte(spec.APIVersion), []byte("recipe.tobbyfetch.dev/v1"), 1)
+
+	_, err := p.PublishRecipe(t.Context(), r.addr+"/cookbook/wordpress:6.8.2", doc)
+	assertTaxonomy(t, err, taxonomy.CodeValidation)
+	for _, want := range []string{"recipe.tobbyfetch.dev/v1", "does not read yet", "Tobby 1.0", "apiVersion: recipe.tobbyfetch.dev/v1alpha1"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("error %q lacks %q", err, want)
+		}
+	}
+	if strings.Contains(err.Error(), "this package supports") {
+		t.Errorf("the SDK wording leaked through: %q", err)
+	}
+}

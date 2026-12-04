@@ -17,6 +17,8 @@ import (
 
 	"github.com/tobby-fetch/recipe-spec/cookbook"
 	spec "github.com/tobby-fetch/recipe-spec/recipe/v1alpha1"
+
+	"github.com/tobby-fetch/tobby-fetch/internal/specver"
 )
 
 // The recipe artifact layout (RECIPE-SPEC §11.2) is the format's, not
@@ -144,7 +146,7 @@ func (c *Cookbook) LoadDocument(ctx context.Context, f *FetchedRecipe, recipeNam
 
 	recipe, err := spec.ParseRecipe(yaml)
 	if err != nil {
-		return err
+		return specver.Explain(err)
 	}
 	if err := recipe.Validate(spec.ProfileCooked); err != nil {
 		return err

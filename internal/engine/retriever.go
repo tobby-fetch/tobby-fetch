@@ -17,6 +17,7 @@ import (
 
 	spec "github.com/tobby-fetch/recipe-spec/recipe/v1alpha1"
 
+	"github.com/tobby-fetch/tobby-fetch/internal/specver"
 	"github.com/tobby-fetch/tobby-fetch/internal/taxonomy"
 )
 
@@ -33,7 +34,8 @@ func LoadRetriever(ctx context.Context, remotes *Remotes, source string) (*spec.
 	if err != nil {
 		return nil, err
 	}
-	return spec.ParseRetriever(raw)
+	r, err := spec.ParseRetriever(raw)
+	return r, specver.Explain(err)
 }
 
 // readRetrieverSource resolves the three source forms. Disambiguation:
