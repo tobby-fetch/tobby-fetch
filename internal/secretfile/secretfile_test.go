@@ -5,6 +5,7 @@ package secretfile
 
 import (
 	"errors"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -227,5 +228,44 @@ func TestWriteKeepsThePreviousSecretWhenTheFlushFails(t *testing.T) {
 	}
 	if len(entries) != 1 {
 		t.Errorf("directory holds %d entries, want only the secret: a temporary copy survived", len(entries))
+	}
+}
+
+// TestMkdirAllNarrowsAnExistingDirectoryItOwns: a directory that already
+// existed and that this process owns is narrowed like a new one — the
+// B-102 tolerance is for a directory another account owns, nothing wider.
+func TestMkdirAllNarrowsAnExistingDirectoryItOwns(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "state")
+	if err := os.Mkdir(dir, 0o755); err != nil { //nolint:gosec // G301: deliberately loose — the fixture is the state MkdirAll must narrow
+		t.Fatal(err)
+	}
+	if err := MkdirAll(dir); err != nil {
+		t.Fatalf("MkdirAll on an existing directory it owns: %v", err)
+	}
+	if runtime.GOOS == "windows" {
+		return // the access list carries the rule there: TestMkdirAllHandsOwnerOnlyDownToItsChildren reads it back
+	}
+	if got := permOf(t, dir); got != DirMode {
+		t.Errorf("directory mode = %04o, want %04o", got, DirMode)
+	}
+}
+
+// TestSetLoggerInstallsAndClears: the serving process installs its
+// logger; nil hands the warning back to slog.Default.
+func TestSetLoggerInstallsAndClears(t *testing.T) {
+	l := slog.New(slog.DiscardHandler)
+	SetLogger(l)
+	warnMu.Lock()
+	got := warnLogger
+	warnMu.Unlock()
+	if got != l {
+		t.Error("SetLogger did not install the logger")
+	}
+	SetLogger(nil)
+	warnMu.Lock()
+	got = warnLogger
+	warnMu.Unlock()
+	if got != nil {
+		t.Error("SetLogger(nil) did not clear the logger")
 	}
 }

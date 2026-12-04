@@ -6,9 +6,11 @@
 package secretfile
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io/fs"
+	"log/slog"
 	"os"
 	"syscall"
 )
@@ -65,23 +67,62 @@ func hardenDir(path string) error {
 //
 // Any other failure — not EPERM, or EPERM on a directory this process
 // owns — is returned as it came.
-func tolerateForeignDir(path string, herr error) (*ForeignDir, error) {
+func tolerateForeignDir(path string, herr error) error {
 	if !errors.Is(herr, syscall.EPERM) {
-		return nil, herr
+		return herr
 	}
 	info, err := os.Stat(path)
 	if err != nil || !info.IsDir() {
-		return nil, herr
+		return herr
 	}
 	uid, gid, ok := dirOwner(info)
 	if !ok || uid == processUID() {
-		return nil, herr
+		return herr
 	}
 	if info.Mode().Perm()&0o002 != 0 {
-		return nil, fmt.Errorf("%w: the directory belongs to uid %d and every account of the host may write into it (mode %s); "+
+		return fmt.Errorf("%w: the directory belongs to uid %d and every account of the host may write into it (mode %s); "+
 			"give it to uid %d (chown) or mount a dedicated volume with fsGroup", herr, uid, octalMode(info.Mode()), processUID())
 	}
-	return &ForeignDir{Path: path, UID: uid, GID: gid, Mode: octalMode(info.Mode()), ProcessUID: processUID()}, nil
+	warnForeignDir(&ForeignDir{Path: path, UID: uid, GID: gid, Mode: octalMode(info.Mode()), ProcessUID: processUID()})
+	return nil
+}
+
+// ForeignDir describes a directory holding secret files that this process
+// uses without owning it, and therefore could not narrow to DirMode.
+type ForeignDir struct {
+	Path       string
+	UID, GID   int
+	Mode       string // octal, setgid and sticky included ("2775")
+	ProcessUID int
+}
+
+// warned holds the directories already reported, under warnMu.
+var warned = map[string]bool{}
+
+// warnForeignDir logs the warning once per directory and process: the
+// state root goes through MkdirAll several times per start, and one line
+// says it.
+func warnForeignDir(fd *ForeignDir) {
+	warnMu.Lock()
+	if warned[fd.Path] {
+		warnMu.Unlock()
+		return
+	}
+	warned[fd.Path] = true
+	l := warnLogger
+	warnMu.Unlock()
+	if l == nil {
+		l = slog.Default()
+	}
+	l.LogAttrs(context.Background(), slog.LevelWarn, "secret directory not owned by this process, used as found",
+		slog.String("path", fd.Path),
+		slog.Int("owner_uid", fd.UID),
+		slog.Int("owner_gid", fd.GID),
+		slog.String("mode", fd.Mode),
+		slog.Int("process_uid", fd.ProcessUID),
+		slog.String("action", fmt.Sprintf("chown the directory to uid %d, or keep it on a dedicated volume mounted with fsGroup; "+
+			"secret files are still written 0600 and the directories Tobby creates 0700", fd.ProcessUID)),
+		slog.String("requirement", "NFR-020"))
 }
 
 // octalMode spells a directory mode the way chmod and ls -n readers
