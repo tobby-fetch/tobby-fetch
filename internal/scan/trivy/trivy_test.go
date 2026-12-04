@@ -1154,3 +1154,45 @@ func TestChannelBinaryTamperedBetweenSynchronizations(t *testing.T) {
 		t.Errorf("an intact unpack was reported as a repair (%d records)", n)
 	}
 }
+
+// TestBinaryDeliveryRefusedIsNotAbsent (B-100): a scanner delivery that is
+// in the store but came through a scope-admitted recipe is reported as
+// refused — naming the recipe and the scope — never as "not there yet",
+// and the absent case keeps its own wording.
+func TestBinaryDeliveryRefusedIsNotAbsent(t *testing.T) {
+	const repo = "tobby/ghcr.io/aquasecurity/trivy"
+	for _, c := range []struct {
+		name   string
+		mut    func(*store.RecipeRecord)
+		absent bool
+		want   []string
+	}{
+		{"absent", nil, true, []string{"no tobby-system delivery"}},
+		{"scope", func(r *store.RecipeRecord) { r.Verified, r.TrustScope = false, "allowUnsigned" },
+			false, []string{"is in the store", "tobby-system", "trust scope allowUnsigned", "not executed"}},
+		{"unverified", func(r *store.RecipeRecord) { r.Verified = false },
+			false, []string{"is in the store", "signature was not verified"}},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			f := newFixture(t, fakeConf{})
+			f.st.records = nil
+			if !c.absent {
+				r := systemRecord(store.IngredientRecord{Name: "trivy", Kind: "FileSet", Repo: repo, Tag: PinnedVersion, Digest: "sha256:aa"})
+				c.mut(&r)
+				f.st.records = append(f.st.records, r)
+			}
+			o := f.opts
+			o.Path, o.Digest, o.GOOS, o.GOARCH = "", "", "linux", "amd64"
+			s := New(&o)
+			if st := s.Refresh(context.Background()); st.Available {
+				t.Fatalf("the scanner is available: %+v", st)
+			}
+			detail := fmt.Sprint(s.Cause().ParamsMap()["detail"])
+			for _, w := range c.want {
+				if !strings.Contains(detail, w) {
+					t.Errorf("detail %q lacks %q", detail, w)
+				}
+			}
+		})
+	}
+}

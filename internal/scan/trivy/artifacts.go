@@ -96,6 +96,18 @@ type refusal struct {
 	At     time.Time
 }
 
+// describe says, in a sentence fragment, why the record is refused.
+func (r *refusal) describe() string {
+	switch r.Reason {
+	case refusedScope:
+		return "admitted under the trust scope " + r.Scope
+	case refusedUnverified:
+		return "whose signature was not verified"
+	default:
+		return "which is not tobby-system"
+	}
+}
+
 // find is locate with, when nothing delivers, the most recent record that
 // names the wanted repository without being admitted to deliver it.
 func find(st Store, explicitRepo, nominalRef string) (best *located, refused *refusal, err error) {

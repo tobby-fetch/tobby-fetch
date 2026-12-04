@@ -461,9 +461,14 @@ func (s *Scanner) locateBinary(ctx context.Context) (*binary, *taxonomy.Error) {
 		if ref == "" {
 			ref = DefaultBinaryRef
 		}
-		loc, err := locate(o.Store, "", ref)
+		loc, refused, err := find(o.Store, "", ref)
 		if err != nil {
 			return unavailable("reading the recipe graph: " + err.Error())
+		}
+		if loc == nil && refused != nil {
+			// B-100: present in the store, refused by provenance — not
+			// "not there yet".
+			return unavailable(fmt.Sprintf("a delivery of %s is in the store, but it came through the recipe %s, %s — the scanner is only taken from tobby-system, signed with a trusted key and outside every trust scope (the binary is not executed)", ref, refused.Recipe, refused.describe()))
 		}
 		if loc == nil {
 			return unavailable(fmt.Sprintf("no tobby-system delivery of %s is in the store yet — synchronize the tobby-system recipe that carries the scanner first, signed and verified (a recipe admitted under a relaxed trust scope never delivers it)", ref))
