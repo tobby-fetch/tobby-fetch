@@ -6,9 +6,11 @@ package cli
 import (
 	"context"
 	"log/slog"
+	"strings"
 	"testing"
 	"time"
 
+	"github.com/tobby-fetch/tobby-fetch/internal/sigverify"
 	"github.com/tobby-fetch/tobby-fetch/internal/tasks"
 )
 
@@ -70,5 +72,27 @@ func TestSyncTriggerCoalesces(t *testing.T) {
 			t.Fatal("tasks never settled")
 		}
 		time.Sleep(10 * time.Millisecond)
+	}
+}
+
+// TestSyncTriggerTextStatesSignaturesNotCopied (B-099): an upstream
+// signature artifact that did not reach the store fails nothing by
+// default, and the text report still says so, item by item.
+func TestSyncTriggerTextStatesSignaturesNotCopied(t *testing.T) {
+	task := &tasks.Task{ID: "tsk_1", Type: tasks.TypeSync, Status: tasks.StatusDone, Items: []tasks.Item{
+		{Name: "cilium@1.20.5/agent", Status: tasks.StatusDone, Signature: &sigverify.Inspection{
+			State: sigverify.StateNone, NotCopied: []string{"bundle sha256:9d7f: artifact blob sha256:aa declares 70000000 bytes, above the 67108864-byte per-blob bound"},
+		}},
+		{Name: "cilium@1.20.5/operator", Status: tasks.StatusDone, Signature: &sigverify.Inspection{State: sigverify.StateNone}},
+	}}
+	var out strings.Builder
+	writeSyncTriggerText(&out, &syncTriggerReport{Instance: "https://tobby.example", Waited: true, Task: task})
+	got := out.String()
+	if !strings.Contains(got, "cilium@1.20.5/agent — signature artifacts not copied: bundle sha256:9d7f") ||
+		!strings.Contains(got, "per-blob bound") {
+		t.Errorf("report does not state the artifact not copied:\n%s", got)
+	}
+	if strings.Contains(got, "operator — signature") {
+		t.Errorf("report flags an item whose signatures all arrived:\n%s", got)
 	}
 }

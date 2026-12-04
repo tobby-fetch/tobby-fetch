@@ -213,9 +213,12 @@ func (e *Engine) promoteIngredient(ctx context.Context, sink *taskSink, logger *
 	if status == importer.StatusUpToDate {
 		// B-081: the content is there; a signature added upstream since
 		// the last cycle may not be.
-		if n := e.pushAttachedSignatures(ctx, logger, local, dst, ing.Digest); e.meters.PushedBytes != nil && n > 0 {
+		n, notPropagated := e.pushAttachedSignatures(ctx, logger, local, dst, ing.Digest)
+		if e.meters.PushedBytes != nil && n > 0 {
 			e.meters.PushedBytes(n)
 		}
+		sig = withNotCopied(sig, notPropagated)
+		res.Signature = sig
 		sink.update(func(t *tasks.Task) bool {
 			item := itemFor(t, itemName)
 			item.Status = tasks.StatusSkipped
@@ -267,12 +270,16 @@ func (e *Engine) promoteIngredient(ctx context.Context, sink *taskSink, logger *
 		return e.pushFailed(sink, logger, rid, ing.Name, err, ing.Ref)
 	}
 	// §12.2: signature artifacts travel with the content they attest.
-	moved += e.pushAttachedSignatures(ctx, logger, local, dst, ing.Digest)
+	n, notPropagated := e.pushAttachedSignatures(ctx, logger, local, dst, ing.Digest)
+	moved += n
+	sig = withNotCopied(sig, notPropagated)
+	res.Signature = sig
 
 	res.PushedBytes = moved
 	sink.update(func(t *tasks.Task) bool {
 		item := itemFor(t, itemName)
 		item.Status = tasks.StatusDone
+		item.Signature = sig
 		item.SizeBytes = moved
 		t.Resolutions = append(t.Resolutions, res)
 		return true
@@ -408,7 +415,7 @@ func (e *Engine) propagateRecipe(ctx context.Context, sink *taskSink, logger *sl
 				}), rid)
 				return false
 			}
-		} else if n := e.pushAttachedSignatures(ctx, logger, local, dst, dgst); e.meters.PushedBytes != nil && n > 0 {
+		} else if n, _ := e.pushAttachedSignatures(ctx, logger, local, dst, dgst); e.meters.PushedBytes != nil && n > 0 {
 			// B-081: the destination holds this exact manifest, so the
 			// signatures attached to its digest are the ones that verify
 			// it there — including one added upstream since it landed.
@@ -450,7 +457,8 @@ func (e *Engine) propagateRecipe(ctx context.Context, sink *taskSink, logger *sl
 	}
 	// FR-034 acceptance: the propagated recipe is verifiable with cosign
 	// at its destination, which requires its signature to travel with it.
-	moved += e.pushAttachedSignatures(ctx, logger, local, dst, dgst)
+	n, _ := e.pushAttachedSignatures(ctx, logger, local, dst, dgst)
+	moved += n
 
 	res.PushedBytes = moved
 	sink.update(func(t *tasks.Task) bool {
@@ -470,6 +478,23 @@ func (e *Engine) propagateRecipe(ctx context.Context, sink *taskSink, logger *sl
 	return true
 }
 
+// withNotCopied returns the verdict sig extended with the signature
+// artifacts that did not travel, as a new value: a recorded verdict is
+// never mutated in place. A nil verdict (the ingredient's location was
+// unknown) becomes an explicit "no verdict taken", so the failure still
+// reaches the item.
+func withNotCopied(sig *sigverify.Inspection, notCopied []string) *sigverify.Inspection {
+	if len(notCopied) == 0 {
+		return sig
+	}
+	in := sigverify.Inspection{State: sigverify.StateUnverifiable, Detail: "no verdict taken"}
+	if sig != nil {
+		in = *sig
+	}
+	in.NotCopied = append(append([]string(nil), in.NotCopied...), notCopied...)
+	return &in
+}
+
 // pushAttachedSignatures copies whatever signature artifacts the local
 // store holds for a subject onto the destination (§12.2, ADR-0007), so
 // that FR-034's acceptance holds where it is checked: the promoted
@@ -485,8 +510,10 @@ func (e *Engine) propagateRecipe(ctx context.Context, sink *taskSink, logger *sl
 // Absence is not an error — the trust decision already ran, twice — and
 // neither is a failure to copy: the content itself has landed, and
 // refusing the whole promotion over a signature artifact would trade a
-// verifiable destination for an empty one. The failure is logged, which
-// is what lets an operator notice a destination that keeps losing them.
+// verifiable destination for an empty one. The failure is logged and
+// returned, one "<layout>: <reason>" per artifact, for the caller to
+// record on the push item (B-099): a destination that keeps losing them
+// must show on the task, not only in the log.
 //
 // It runs on every promotion, the up-to-date ones included (B-081): a
 // subject already at the destination may have been re-signed upstream —
@@ -495,8 +522,7 @@ func (e *Engine) propagateRecipe(ctx context.Context, sink *taskSink, logger *sl
 // layout the store does not hold costs nothing, and one the destination
 // already holds at the same digest costs one HEAD and no write, so the
 // steady state stays write-free (FR-028).
-func (e *Engine) pushAttachedSignatures(ctx context.Context, logger *slog.Logger, local string, dst name.Repository, subjectDigest string) int64 {
-	var moved int64
+func (e *Engine) pushAttachedSignatures(ctx context.Context, logger *slog.Logger, local string, dst name.Repository, subjectDigest string) (moved int64, notPropagated []string) {
 	for _, tag := range signatureTags(subjectDigest) {
 		held, ok := e.store.ResolveTag(ctx, local, tag)
 		if !ok {
@@ -516,9 +542,10 @@ func (e *Engine) pushAttachedSignatures(ctx context.Context, logger *slog.Logger
 			logger.LogAttrs(ctx, slog.LevelWarn, "signature artifact not propagated",
 				slog.String("repository", dst.String()), slog.String("tag", tag),
 				slog.String("error", err.Error()))
+			notPropagated = append(notPropagated, "tag "+tag+": "+err.Error())
 		}
 	}
-	return moved
+	return moved, notPropagated
 }
 
 // signatureTags lists the tags under which a subject's signatures may sit

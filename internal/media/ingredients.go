@@ -59,7 +59,7 @@ func CheckIngredientSignature(ctx context.Context, src sigverify.Manifests, repo
 		return in, nil
 	}
 	params := map[string]string{
-		"recipe": subject, "fingerprints": ingredientFingerprints(in, d), "scope": d.Scope,
+		"recipe": subject, "fingerprints": ingredientFingerprints(&in, d), "scope": d.Scope,
 	}
 	if in.State != sigverify.StateNone {
 		if reserved, reservedTo := SignatureElsewhere(ctx, src, repo, digest, d); reserved != "" {
@@ -77,7 +77,7 @@ func IngredientSubject(name, recipe, repo, digest string) string {
 
 // ingredientFingerprints renders the FR-033 detail of a refused
 // ingredient the way the recipe path renders its own.
-func ingredientFingerprints(in sigverify.Inspection, d TrustDecision) string {
+func ingredientFingerprints(in *sigverify.Inspection, d TrustDecision) string {
 	switch {
 	case d.Keys == nil:
 		// B-068: roots may well be configured, every one reserved to

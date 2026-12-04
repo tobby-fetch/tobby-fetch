@@ -2704,6 +2704,17 @@ components:
             Why the signature is unverifiable when the answer is not a
             question of keys: a malformed artifact, no trust root applying,
             a store that could not be read.
+        not_copied:
+          type: array
+          items: { type: string }
+          description: >-
+            The signature or attestation artifacts the source published
+            for the subject that could not be copied along with it — to the
+            local store on the fetch side, to the destination on the push
+            side (B-099) — each as "<layout>: <reason>": an artifact beyond
+            the size bounds (64 MiB per blob, 256 MiB per artifact), or a
+            source that failed to serve it. The state above is the verdict
+            on what did arrive. Absent when everything arrived.
     Assurance:
       type: object
       description: >-

@@ -6,6 +6,7 @@ package cli
 import (
 	"fmt"
 	"io"
+	"strings"
 	"time"
 
 	"github.com/spf13/cobra"
@@ -175,6 +176,16 @@ func writeSyncTriggerText(w io.Writer, rep *syncTriggerReport) {
 			continue
 		}
 		out("  %-8s %s — %s\n", item.Status, item.Name, item.Error.Code)
+	}
+	// Upstream signature artifacts that did not travel (B-099): not a
+	// failure — the content landed and, by default, an ingredient
+	// signature blocks nothing — but never something only the log says.
+	for i := range t.Items {
+		item := &t.Items[i]
+		if item.Signature == nil || len(item.Signature.NotCopied) == 0 {
+			continue
+		}
+		out("  %-8s %s — signature artifacts not copied: %s\n", item.Status, item.Name, strings.Join(item.Signature.NotCopied, "; "))
 	}
 	if principal := t.Principal(); principal != nil {
 		out("  principal: %s (%s)\n", principal.Code(), className(principal))
