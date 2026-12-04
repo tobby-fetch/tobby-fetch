@@ -211,6 +211,9 @@ func (c *accountsAPI) deleteAccount(w http.ResponseWriter, r *http.Request) {
 // mapping the UI applies, so both surfaces answer the same code for the
 // same request (FR-061).
 func accountProblem(name string, err error) *taxonomy.Error {
+	if e, ok := auth.PolicyProblem(err); ok {
+		return e
+	}
 	switch {
 	case errors.Is(err, auth.ErrLastAdmin):
 		return taxonomy.New(taxonomy.CodeLastAdmin, taxonomy.Params{"name": name})
@@ -392,6 +395,10 @@ func (c *accountsAPI) changePassword(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := c.store.SetPassword(id.Name, req.New, c.now()); err != nil {
+		if e, ok := auth.PolicyProblem(err); ok {
+			fail(e)
+			return
+		}
 		fail(taxonomy.New(taxonomy.CodeInternal, nil).WithCause(err))
 		return
 	}

@@ -46,7 +46,7 @@ func TestSanitizeNextRefusesWhatABrowserReadsAsAnotherHost(t *testing.T) {
 // a successful login answers with is what the browser follows.
 func TestLoginNeverRedirectsOffHost(t *testing.T) {
 	mux := mount(newTestUI(t, false))
-	form := url.Values{"username": {"alexis"}, "password": {"pw-admin"}, "next": {`/\evil.example`}}
+	form := url.Values{"username": {"alexis"}, "password": {"Tb.2026_pw-4dm1n-ok"}, "next": {`/\evil.example`}}
 	r := httptest.NewRequest(http.MethodPost, "/login", strings.NewReader(form.Encode()))
 	r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	w := httptest.NewRecorder()

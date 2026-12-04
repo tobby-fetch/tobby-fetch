@@ -28,6 +28,7 @@
 "banner.trust_relaxed": "La vérification de signature est relâchée par le(s) scope(s) déclaré(s) : {{.Scopes}}. Les recipes admises non signées sont étiquetées sur toutes les surfaces."
 "banner.anonymous_filesets": "FileSets servis sans authentification : {{.Names}}."
 "banner.store_occupancy": "Le store occupe {{.Used}}, au-delà du seuil configuré de {{.Threshold}}. Retirez du contenu, relevez storage.occupancyThreshold, ou agrandissez le volume — une instance qui remplit son volume cesse d'accepter du contenu."
+"banner.weak_password": "Votre mot de passe ne respecte pas la politique de mots de passe de cette instance. Changez-le depuis la page de votre compte (/account) : la politique s'applique désormais à tout nouveau mot de passe."
 
 "error.what_label": "Quoi"
 "error.cause_label": "Cause probable"
@@ -263,6 +264,7 @@
 "admin.th_created": "Créé le"
 "admin.th_lastlogin": "Dernier login"
 "admin.account_self": "vous"
+"admin.account_weak_password": "mot de passe faible"
 "admin.account_role_label": "Rôle de {{.Name}}"
 "admin.account_role_submit": "Appliquer"
 "admin.account_delete": "Supprimer"
@@ -272,6 +274,7 @@
 "admin.account_confirm_label": "Confirmer le mot de passe"
 "admin.account_create_submit": "Créer le compte"
 "admin.account_create_note": "Le mot de passe est haché en argon2id par l'instance ; il n'est jamais stocké en clair ni réaffiché."
+"auth.pw_rules": "Au moins {{.min}} caractères{{if .classes}}, mêlant {{.classes}} classes parmi : minuscules, majuscules, chiffres, symboles{{if .passphrase}} — ou une phrase de passe de {{.passphrase}} caractères ou plus{{end}}{{end}}.{{if .noname}} Sans reprendre le nom du compte.{{end}}"
 "admin.account_delete_title": "Supprimer {{.Name}} ?"
 "admin.account_delete_text": "Le compte est supprimé et ses sessions ouvertes sont déconnectées immédiatement. Le dernier administrateur ne peut pas être supprimé."
 "admin.account_delete_submit": "Supprimer le compte"

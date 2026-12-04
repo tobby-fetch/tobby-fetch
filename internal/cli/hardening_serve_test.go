@@ -30,7 +30,7 @@ import (
 func TestServeHardeningSwitches(t *testing.T) {
 	cfg := serveConfig(t)
 	cfg.Mode = config.ModeMirror
-	admin := remote.WithAuth(&authn.Basic{Username: "admin", Password: "test-password"})
+	admin := remote.WithAuth(&authn.Basic{Username: "admin", Password: "Tb.2026_t3st-p4ssw0rd-ok"}) //nolint:gosec // G101: the throwaway password of a test instance
 	img, err := random.Image(256, 1)
 	if err != nil {
 		t.Fatal(err)
@@ -89,7 +89,7 @@ func TestServeHardeningSwitches(t *testing.T) {
 
 		req, _ := http.NewRequest(http.MethodPost, base+"/api/v1/import", //nolint:noctx // test
 			strings.NewReader(`{"reference":"docker.io/library/redis:8","platforms":[{"name":"linux/amd64","digest":"sha256:`+strings.Repeat("0", 64)+`"}]}`))
-		req.SetBasicAuth("admin", "test-password")
+		req.SetBasicAuth("admin", "Tb.2026_t3st-p4ssw0rd-ok")
 		req.Header.Set("Content-Type", "application/json")
 		resp, err := http.DefaultClient.Do(req)
 		if err != nil {

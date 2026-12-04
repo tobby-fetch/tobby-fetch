@@ -64,6 +64,13 @@ type Account struct {
 	Hash      string    `yaml:"hash"`
 	Created   time.Time `yaml:"created"`
 	LastLogin time.Time `yaml:"lastLogin,omitempty"`
+	// WeakPassword records that the password presented at the last full
+	// verification broke the password policy then in force (auth.password,
+	// FR-075). A policy only judges passwords as they are set, so accounts
+	// created before it — or under a weaker one — are caught here, at the
+	// one other moment the tool sees the password in clear. Cleared by the
+	// next password change. Additive: an older file reads as false.
+	WeakPassword bool `yaml:"weakPassword,omitempty"`
 }
 
 // Token is one static API token (FR-072). Only the SHA-256 of the secret is

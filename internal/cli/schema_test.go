@@ -113,11 +113,11 @@ func TestEveryReportedDocumentMatchesItsSchema(t *testing.T) {
 
 	t.Run("tobby user", func(t *testing.T) {
 		state := t.TempDir()
-		stdout, stderr := runJSON(t, "s3cret-first\n", "user", "add", "alice",
+		stdout, stderr := runJSON(t, "Tb.2026_s3cr3t-f1rst-ok\n", "user", "add", "alice",
 			"--state-root", state, "--password-stdin")
 		assertDocument(t, "tobby user add", stdout, stderr)
 
-		stdout, stderr = runJSON(t, "s3cret-second\n", "user", "passwd", "alice",
+		stdout, stderr = runJSON(t, "Tb.2026_s3cr3t-s3c0nd-ok\n", "user", "passwd", "alice",
 			"--state-root", state, "--password-stdin")
 		assertDocument(t, "tobby user passwd", stdout, stderr)
 

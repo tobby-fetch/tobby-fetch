@@ -130,6 +130,38 @@ Every authenticated account can change its own password, providing the
 current one; success and failure are both audit-logged (FR-077 —
 delivered v0.3.0).
 
+### Password policy
+
+Every password set on a local account — `tobby user add | passwd`,
+`tobby quickstart`, `/admin/accounts`, `/account` and their API mirrors —
+must meet the instance's password policy, configured under `auth.password`.
+A local account is a single authentication factor (whoever holds the
+password holds the role, and the registry and the API accept it on every
+request), so the default is the one a single-factor credential calls for:
+
+| Rule | Default | Why |
+|---|---|---|
+| Minimum length | 15 characters | The floor NIST SP 800-63B rev. 4 sets for a password used as the only factor. Length is what defeats offline guessing. |
+| Maximum length | 128 characters | Long passphrases always fit; argon2id hashes any length at the same cost. |
+| Character classes | 3 of 4 (lower case, upper case, digits, symbols) | Still weighed by the ANSSI password guide and most audit grids. |
+| Passphrase exemption | 24 characters | A password this long is exempt from the class rule: its length alone carries more entropy than composition would add. |
+| Distinct characters | 6 | Refuses `aaaaaaaaaaaaaaa` and `abababababababab`, which pass a length rule and nothing else. |
+| Account name | refused inside the password | Case-insensitive; names shorter than 3 characters are not looked for. |
+| Forbidden list | none | Point `auth.password.forbiddenFile` at a breached-password corpus (one per line); nothing is fetched. |
+
+A refused password answers `TBY-AUTH-020`, naming every rule it broke, on
+every surface; nothing is written. The policy applies when a password is
+set, and existing passwords keep working — but they are judged at every
+sign-in, the one other moment the tool sees them in clear. An account
+whose password breaks the policy in force is flagged: a banner tells its
+holder on every UI page, the accounts screen and `tobby user list` mark
+it, and the instance logs it at sign-in and names it at every startup —
+until the password is changed. Lowering
+any rule below its default is accepted, down to hard floors (8 characters
+minimum, 64 characters accepted at least), and announced by a warning at
+every startup — never silent (FR-075). There is deliberately no periodic
+expiry: NIST and ANSSI both advise against forced rotation.
+
 API tokens carry their own role, are shown once at creation, stored only
 as hashes, and revocable immediately (FR-072). They may carry an expiry
 (R-14), shown in every listing; an expired token is refused with its own

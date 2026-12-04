@@ -33,7 +33,7 @@ func serveConfig(t *testing.T) config.Config {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := store.AddAccount("admin", auth.RoleAdmin, "test-password", time.Now()); err != nil {
+	if err := store.AddAccount("admin", auth.RoleAdmin, "Tb.2026_t3st-p4ssw0rd-ok", time.Now()); err != nil {
 		t.Fatal(err)
 	}
 	return cfg
@@ -147,7 +147,7 @@ func TestRunServeServesRegistry(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	req.SetBasicAuth("admin", "test-password")
+	req.SetBasicAuth("admin", "Tb.2026_t3st-p4ssw0rd-ok")
 	resp, err = http.DefaultClient.Do(req)
 	if err != nil {
 		t.Fatal(err)
@@ -179,7 +179,7 @@ func TestFilesAuthGatesFileSets(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := accounts.AddAccount("lecteur", auth.RoleViewer, "pw-view", time.Now()); err != nil {
+	if err := accounts.AddAccount("lecteur", auth.RoleViewer, "Tb.2026_pw-v13w-ok", time.Now()); err != nil {
 		t.Fatal(err)
 	}
 	authn := &auth.Authenticator{
@@ -223,7 +223,7 @@ func TestFilesAuthGatesFileSets(t *testing.T) {
 		t.Error("missing Basic challenge: apt and dnf would never send credentials")
 	}
 
-	w = call("/files/internal/dists/stable/Release", "lecteur", "pw-view")
+	w = call("/files/internal/dists/stable/Release", "lecteur", "Tb.2026_pw-v13w-ok")
 	if w.Code != http.StatusOK || servedFor != "lecteur" {
 		t.Errorf("viewer read = %d for %q, want 200 for lecteur", w.Code, servedFor)
 	}

@@ -49,34 +49,34 @@ func TestAccountLifecycle(t *testing.T) {
 	if s.HasAccounts() {
 		t.Fatal("fresh store must have no accounts (R-01 gate)")
 	}
-	if err := s.AddAccount("alexis", RoleAdmin, "correct horse", t0); err != nil {
+	if err := s.AddAccount("alexis", RoleAdmin, "Tb.2026_c0rr3ct h0rs3-ok", t0); err != nil {
 		t.Fatal(err)
 	}
-	if err := s.AddAccount("alexis", RoleViewer, "x", t0); !errors.Is(err, ErrExists) {
+	if err := s.AddAccount("alexis", RoleViewer, "Tb.2026_x-pass-ok", t0); !errors.Is(err, ErrExists) {
 		t.Errorf("duplicate account: err = %v, want ErrExists", err)
 	}
 
 	if _, ok := s.VerifyPassword("alexis", "wrong", t0); ok {
 		t.Error("wrong password accepted")
 	}
-	if _, ok := s.VerifyPassword("ghost", "correct horse", t0); ok {
+	if _, ok := s.VerifyPassword("ghost", "Tb.2026_c0rr3ct h0rs3-ok", t0); ok {
 		t.Error("unknown account accepted")
 	}
-	acct, ok := s.VerifyPassword("alexis", "correct horse", t0.Add(time.Hour))
+	acct, ok := s.VerifyPassword("alexis", "Tb.2026_c0rr3ct h0rs3-ok", t0.Add(time.Hour))
 	if !ok || acct.Role != RoleAdmin {
 		t.Fatalf("valid login refused: ok=%v acct=%+v", ok, acct)
 	}
 
-	if err := s.SetPassword("alexis", "new phrase", t0); err != nil {
+	if err := s.SetPassword("alexis", "Tb.2026_n3w phr4s3-ok", t0); err != nil {
 		t.Fatal(err)
 	}
-	if _, ok := s.VerifyPassword("alexis", "correct horse", t0); ok {
+	if _, ok := s.VerifyPassword("alexis", "Tb.2026_c0rr3ct h0rs3-ok", t0); ok {
 		t.Error("old password still accepted after passwd")
 	}
-	if _, ok := s.VerifyPassword("alexis", "new phrase", t0); !ok {
+	if _, ok := s.VerifyPassword("alexis", "Tb.2026_n3w phr4s3-ok", t0); !ok {
 		t.Error("new password refused")
 	}
-	if err := s.SetPassword("ghost", "x", t0); !errors.Is(err, ErrNotFound) {
+	if err := s.SetPassword("ghost", "Tb.2026_x-pass-ok", t0); !errors.Is(err, ErrNotFound) {
 		t.Errorf("passwd on unknown account: err = %v, want ErrNotFound", err)
 	}
 }
@@ -90,7 +90,7 @@ func TestPersistenceAndPermissions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := s.AddAccount("op", RoleOperator, "s3cret", t0); err != nil {
+	if err := s.AddAccount("op", RoleOperator, "Tb.2026_s3cr3t-ok", t0); err != nil {
 		t.Fatal(err)
 	}
 
@@ -98,7 +98,7 @@ func TestPersistenceAndPermissions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if strings.Contains(string(raw), "s3cret") {
+	if strings.Contains(string(raw), "Tb.2026_s3cr3t-ok") {
 		t.Fatal("clear password on disk")
 	}
 	if !strings.Contains(string(raw), "$argon2id$") {
@@ -122,7 +122,7 @@ func TestPersistenceAndPermissions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, ok := s2.VerifyPassword("op", "s3cret", t0); !ok {
+	if _, ok := s2.VerifyPassword("op", "Tb.2026_s3cr3t-ok", t0); !ok {
 		t.Error("reloaded store refuses the password")
 	}
 	accts := s2.Accounts()
@@ -225,10 +225,10 @@ func TestSessionsDeleteOthers(t *testing.T) {
 // lets everything through as "anonymous".
 func TestRegistryMiddleware(t *testing.T) {
 	s := newStore(t)
-	if err := s.AddAccount("viewer", RoleViewer, "pw-v", t0); err != nil {
+	if err := s.AddAccount("viewer", RoleViewer, "Tb.2026_pw-v-ok", t0); err != nil {
 		t.Fatal(err)
 	}
-	if err := s.AddAccount("op", RoleOperator, "pw-o", t0); err != nil {
+	if err := s.AddAccount("op", RoleOperator, "Tb.2026_pw-0-ok", t0); err != nil {
 		t.Fatal(err)
 	}
 	pushSecret, _, err := s.CreateToken("pusher", RoleOperator, t0)
@@ -261,13 +261,13 @@ func TestRegistryMiddleware(t *testing.T) {
 		!strings.Contains(w.Header().Get("WWW-Authenticate"), "Basic") {
 		t.Errorf("anonymous pull: code=%d challenge=%q", w.Code, w.Header().Get("WWW-Authenticate"))
 	}
-	if w := req(http.MethodGet, "viewer", "pw-v", ""); w.Code != http.StatusOK {
+	if w := req(http.MethodGet, "viewer", "Tb.2026_pw-v-ok", ""); w.Code != http.StatusOK {
 		t.Errorf("viewer pull refused: %d", w.Code)
 	}
-	if w := req(http.MethodPut, "viewer", "pw-v", ""); w.Code != http.StatusForbidden {
+	if w := req(http.MethodPut, "viewer", "Tb.2026_pw-v-ok", ""); w.Code != http.StatusForbidden {
 		t.Errorf("viewer push allowed: %d", w.Code)
 	}
-	if w := req(http.MethodPut, "op", "pw-o", ""); w.Code != http.StatusOK {
+	if w := req(http.MethodPut, "op", "Tb.2026_pw-0-ok", ""); w.Code != http.StatusOK {
 		t.Errorf("operator push refused: %d", w.Code)
 	}
 	if lastIdentity.Name != "op" || lastIdentity.Role != RoleOperator {
@@ -303,7 +303,7 @@ func TestRegistryMiddleware(t *testing.T) {
 // is refused with TBY-AUTH-004 (csrf_test.go covers the token cases).
 func TestAPISessionReadOnly(t *testing.T) {
 	s := newStore(t)
-	if err := s.AddAccount("op", RoleOperator, "pw", t0); err != nil {
+	if err := s.AddAccount("op", RoleOperator, "Tb.2026_pw-pass-ok", t0); err != nil {
 		t.Fatal(err)
 	}
 	sessions := NewSessions(time.Hour)
@@ -347,7 +347,7 @@ func TestAccountDeleteAndRole(t *testing.T) {
 		name string
 		role Role
 	}{{"alexis", RoleAdmin}, {"claire", RoleAdmin}, {"lecteur", RoleViewer}} {
-		if err := s.AddAccount(a.name, a.role, "pw-"+a.name, t0); err != nil {
+		if err := s.AddAccount(a.name, a.role, "Tb.2026_pw-pass-ok", t0); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -370,7 +370,7 @@ func TestAccountDeleteAndRole(t *testing.T) {
 	if _, ok := s.Account("lecteur"); ok {
 		t.Error("deleted account still resolves")
 	}
-	if _, ok := s.VerifyPassword("lecteur", "pw-lecteur", t0); ok {
+	if _, ok := s.VerifyPassword("lecteur", "Tb.2026_pw-l3ct3ur-ok", t0); ok {
 		t.Error("deleted account still authenticates")
 	}
 
@@ -397,10 +397,10 @@ func TestAccountDeleteAndRole(t *testing.T) {
 // last one, and not by an administrator demoting itself.
 func TestLastAdminProtected(t *testing.T) {
 	s := newStore(t)
-	if err := s.AddAccount("alexis", RoleAdmin, "pw", t0); err != nil {
+	if err := s.AddAccount("alexis", RoleAdmin, "Tb.2026_pw-pass-ok", t0); err != nil {
 		t.Fatal(err)
 	}
-	if err := s.AddAccount("lecteur", RoleViewer, "pw", t0); err != nil {
+	if err := s.AddAccount("lecteur", RoleViewer, "Tb.2026_pw-pass-ok", t0); err != nil {
 		t.Fatal(err)
 	}
 
@@ -463,7 +463,7 @@ func auditRecords(t *testing.T, raw []byte, action string) []map[string]any {
 // rather than a phantom authentication failure.
 func TestMachineAuthAudited(t *testing.T) {
 	s := newStore(t)
-	if err := s.AddAccount("op", RoleOperator, "pw-o", t0); err != nil {
+	if err := s.AddAccount("op", RoleOperator, "Tb.2026_pw-0-ok", t0); err != nil {
 		t.Fatal(err)
 	}
 	var buf bytes.Buffer
@@ -487,7 +487,7 @@ func TestMachineAuthAudited(t *testing.T) {
 	pull("op", "wrong")    // failure
 	pull("ghost", "wrong") // failure, unknown name
 	for range 5 {
-		pull("op", "pw-o") // one event, four requests of traffic
+		pull("op", "Tb.2026_pw-0-ok") // one event, four requests of traffic
 	}
 
 	failures := auditRecords(t, buf.Bytes(), "auth.authenticate")
@@ -594,7 +594,7 @@ func TestAccountsFileIsOwnerOnly(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := s.AddAccount("admin", RoleAdmin, "secret-password", t0); err != nil {
+	if err := s.AddAccount("admin", RoleAdmin, "Tb.2026_s3cr3t-p4ssw0rd-ok", t0); err != nil {
 		t.Fatal(err)
 	}
 

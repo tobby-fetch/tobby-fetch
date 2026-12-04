@@ -8,6 +8,24 @@ starting with `v0.1.0`.
 
 ## [Unreleased]
 
+### Security
+
+- **Local-account passwords now follow a password policy, secure by
+  default** (`auth.password`, FR-075). A new password must count at least
+  15 characters (NIST SP 800-63B rev. 4 floor for a single factor), mix 3
+  of the 4 character classes unless it is a passphrase of 24 characters or
+  more, use at least 6 distinct characters and not contain the account
+  name; an optional `forbiddenFile` refuses a breached-password list. The
+  rules apply on every surface that sets a password — `tobby user add |
+  passwd`, `tobby quickstart`, `/admin/accounts`, `/account` and their API
+  mirrors — and a refusal answers the new `TBY-AUTH-020`, naming every
+  broken rule. Every rule is configurable; lowering one below its default
+  is logged at startup.
+- **Existing passwords below the policy are flagged at sign-in.** They
+  still work, but the account is bannered in the UI until its password is
+  changed, marked on `/admin/accounts` and in `tobby user list`
+  (`weakPassword`), logged at sign-in and named at every startup.
+
 ### Fixed
 
 - **No image was scanned when `state.root` was relative** (B-101). With

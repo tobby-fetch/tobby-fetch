@@ -164,7 +164,7 @@ func wholeReport() *media.Report {
 func TestPushIsUnreachableUntilVerificationCompletes(t *testing.T) {
 	u, gate := mediaUI(t)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	body := get(t, mux, c, "/media", nil).Body.String()
 	if strings.Contains(body, `action="/media/import"`) {
@@ -209,7 +209,7 @@ func TestPushIsUnreachableUntilVerificationCompletes(t *testing.T) {
 func TestBlockedDeliveryNamesItsOffendingFile(t *testing.T) {
 	u, gate := mediaUI(t)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	const offending = "docker/registry/v2/blobs/sha256/ab/abcd/data"
 	gate.Observe(&media.Report{
@@ -273,7 +273,7 @@ func TestZoneAndStaleRefusalsStateTheCourseOfAction(t *testing.T) {
 		},
 	})
 
-	admin := login(t, mux, "alexis", "pw-admin")
+	admin := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 	body := get(t, mux, admin, "/media", nil).Body.String()
 	for _, want := range []string{
 		// Plain language, not a code alone: the catalog's what / cause /
@@ -292,7 +292,7 @@ func TestZoneAndStaleRefusalsStateTheCourseOfAction(t *testing.T) {
 		t.Error("the waiver does not say it is audited (FR-094)")
 	}
 
-	op := login(t, mux, "op", "pw-op")
+	op := login(t, mux, "op", "Tb.2026_pw-0p-ok")
 	body = get(t, mux, op, "/media", nil).Body.String()
 	if strings.Contains(body, `name="allowZoneMismatch"`) {
 		t.Error("an operator is offered the administrator waiver (FR-054)")
@@ -312,7 +312,7 @@ func TestZoneAndStaleRefusalsStateTheCourseOfAction(t *testing.T) {
 func TestVerificationProgressPollsThenStops(t *testing.T) {
 	u, gate := mediaUI(t)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	release := make(chan struct{})
 	reported := make(chan struct{})
@@ -392,7 +392,7 @@ func TestMediaScreenOnTheSourceSide(t *testing.T) {
 		MediaGate: mediagate.Open(context.Background(), st.Root(), "", slog.New(slog.DiscardHandler)),
 	}, nil)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	body := get(t, mux, c, "/media", nil).Body.String()
 	for _, want := range []string{testMediaZone, "wordpress@6.8.2", "Handing the medium over"} {
@@ -416,7 +416,7 @@ func TestMediaScreenOnTheSourceSide(t *testing.T) {
 func TestMediaScreenNeverClaimsToEstablishAuthenticity(t *testing.T) {
 	u, gate := mediaUI(t)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 	gate.Observe(wholeReport())
 
 	body := get(t, mux, c, "/media", nil).Body.String()
@@ -439,7 +439,7 @@ func TestMediaScreenNeverClaimsToEstablishAuthenticity(t *testing.T) {
 func TestReportDownloadIsNotBoosted(t *testing.T) {
 	u, gate := mediaUI(t)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 	gate.Observe(wholeReport())
 
 	body := get(t, mux, c, "/media", nil).Body.String()
@@ -461,7 +461,7 @@ func TestReportDownloadIsNotBoosted(t *testing.T) {
 func TestMediaWaiversNeedAdmin(t *testing.T) {
 	u, _ := mediaUI(t)
 	mux := mount(u)
-	c := login(t, mux, "op", "pw-op")
+	c := login(t, mux, "op", "Tb.2026_pw-0p-ok")
 	csrf := csrfOf(t, u, c)
 
 	for _, target := range []string{"/media/verify", "/media/import"} {
@@ -486,7 +486,7 @@ func TestMediaWaiversNeedAdmin(t *testing.T) {
 func TestMediaImportEnqueuesTheJourney(t *testing.T) {
 	u, gate := mediaUI(t)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 	gate.Observe(wholeReport())
 
 	w := postForm(t, mux, c, "/media/import",
@@ -521,7 +521,7 @@ func TestMediaVerifyAuditsAnAppliedWaiver(t *testing.T) {
 	logs := &bytes.Buffer{}
 	u, gate := mediaUIWithLogs(t, logs)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 	gate.SetVerify(func(_ context.Context, _ mediagate.Options, _ func(media.Progress)) (*media.Report, error) {
 		return wholeReport(), nil
 	})
@@ -597,7 +597,7 @@ func TestMediaPushRefusesAnInstanceWithNoDestination(t *testing.T) {
 		MediaZone: mediaZoneStub{zone: testMediaZone, noDest: true}, MediaGate: gate,
 	}, &logs)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 	gate.Observe(wholeReport())
 
 	w := postForm(t, mux, c, "/media/import", "csrf="+csrfOf(t, u, c)+"&allowStale=1", nil)

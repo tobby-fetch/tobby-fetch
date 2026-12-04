@@ -311,6 +311,9 @@ func (d *dialogue) createFirstAccount(store *auth.Store, passwordStdin bool) err
 		return err
 	}
 	if err := store.AddAccount(name, auth.RoleAdmin, password, time.Now()); err != nil {
+		if e, ok := auth.PolicyProblem(err); ok {
+			return e
+		}
 		return err
 	}
 	auditLocal(d.cmd, &audit.Event{

@@ -31,10 +31,10 @@ func TestPolicyEndpoint(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := accounts.AddAccount("lecteur", auth.RoleViewer, "pw-view", time.Now()); err != nil {
+	if err := accounts.AddAccount("lecteur", auth.RoleViewer, "Tb.2026_pw-v13w-ok", time.Now()); err != nil {
 		t.Fatal(err)
 	}
-	if err := accounts.AddAccount("chef", auth.RoleAdmin, "pw-admin", time.Now()); err != nil {
+	if err := accounts.AddAccount("chef", auth.RoleAdmin, "Tb.2026_pw-4dm1n-ok", time.Now()); err != nil {
 		t.Fatal(err)
 	}
 	authn := &auth.Authenticator{Store: accounts, Sessions: auth.NewSessions(time.Hour), Logger: slog.New(slog.DiscardHandler)}
@@ -61,7 +61,7 @@ func TestPolicyEndpoint(t *testing.T) {
 	// A viewer: refused, naming the role — the document carries the local
 	// paths of the OpenVEX documents, configuration the admin floor guards.
 	r := httptest.NewRequest(http.MethodGet, "/api/v1/policy", http.NoBody)
-	r.SetBasicAuth("lecteur", "pw-view")
+	r.SetBasicAuth("lecteur", "Tb.2026_pw-v13w-ok")
 	w := httptest.NewRecorder()
 	mux.ServeHTTP(w, r)
 	if w.Code != http.StatusForbidden || !strings.Contains(w.Body.String(), "TBY-AUTH-003") {
@@ -69,7 +69,7 @@ func TestPolicyEndpoint(t *testing.T) {
 	}
 
 	r = httptest.NewRequest(http.MethodGet, "/api/v1/policy", http.NoBody)
-	r.SetBasicAuth("chef", "pw-admin")
+	r.SetBasicAuth("chef", "Tb.2026_pw-4dm1n-ok")
 	w = httptest.NewRecorder()
 	mux.ServeHTTP(w, r)
 	if w.Code != http.StatusOK {

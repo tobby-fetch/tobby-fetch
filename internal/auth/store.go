@@ -48,6 +48,10 @@ type Store struct {
 	verified []verifiedCred
 	// defaultLifetime is auth.tokens.defaultLifetime (R-14). Guarded by mu.
 	defaultLifetime time.Duration
+	// policy is auth.password: the rules every new password meets
+	// (FR-075). Secure by default from Open on — a caller that never
+	// configures it still refuses weak passwords. Guarded by mu.
+	policy PasswordPolicy
 }
 
 // Success caching for password verification.
@@ -142,7 +146,7 @@ func Open(stateRoot string) (*Store, error) {
 	if err := secretfile.MkdirAll(stateRoot); err != nil {
 		return nil, fmt.Errorf("auth: creating state directory: %w", err)
 	}
-	s := &Store{path: filepath.Join(stateRoot, accountsFile), data: fileSchema{Version: 1}}
+	s := &Store{path: filepath.Join(stateRoot, accountsFile), data: fileSchema{Version: 1}, policy: DefaultPasswordPolicy()}
 	raw, err := os.ReadFile(s.path)
 	switch {
 	case errors.Is(err, os.ErrNotExist):
@@ -228,6 +232,15 @@ func (s *Store) AddAccount(name string, role Role, password string, now time.Tim
 	if err := CheckLocalName(name); err != nil {
 		return err
 	}
+	// A taken name is reported before the password is judged: fixing a
+	// password for an account that cannot be created is wasted effort.
+	// The check is repeated under the lock below, after the hash.
+	if _, ok := s.Account(name); ok {
+		return fmt.Errorf("auth: account %q: %w", name, ErrExists)
+	}
+	if err := s.checkPassword(name, password); err != nil {
+		return err
+	}
 	hash, err := hashPassword(password)
 	if err != nil {
 		return err
@@ -296,7 +309,11 @@ func (s *Store) SetRole(name string, role Role) error {
 }
 
 // SetPassword replaces name's password hash.
+// The new password must meet the password policy (ErrPasswordPolicy).
 func (s *Store) SetPassword(name, password string, _ time.Time) error {
+	if err := s.checkPassword(name, password); err != nil {
+		return err
+	}
 	hash, err := hashPassword(password)
 	if err != nil {
 		return err
@@ -306,6 +323,7 @@ func (s *Store) SetPassword(name, password string, _ time.Time) error {
 	for i := range s.data.Accounts {
 		if s.data.Accounts[i].Name == name {
 			s.data.Accounts[i].Hash = hash
+			s.data.Accounts[i].WeakPassword = false // checked by the policy above
 			// The replaced password must stop verifying NOW, not at the
 			// cache TTL (v0.4.2): sessions opened with it are already
 			// closed by the caller (Sessions.DeleteOthers), and a cached
@@ -342,6 +360,11 @@ func (s *Store) VerifyPassword(name, password string, now time.Time) (Account, b
 			return Account{}, false
 		}
 		s.data.Accounts[i].LastLogin = now.UTC()
+		// The password is in clear here and only here after it was set:
+		// judge it against the policy in force, so an account whose
+		// password predates the policy is flagged (cache hits skip this:
+		// the pair was judged when it was cached).
+		s.data.Accounts[i].WeakPassword = s.policy.Check(name, password) != nil
 		_ = s.save() // best effort: a failed timestamp write must not fail the login
 		s.rememberLocked(sum, name, now)
 		return s.data.Accounts[i], true
@@ -428,6 +451,57 @@ const tokenPrefix = "tby_"
 // token could never authorize anything, and creating it is a mistake the
 // caller must hear about (R-14).
 var ErrExpiryPast = errors.New("token expiry is not in the future")
+
+// SetPasswordPolicy sets auth.password, the rules AddAccount and
+// SetPassword enforce. Existing hashes are untouched: the policy applies
+// when a password is set.
+func (s *Store) SetPasswordPolicy(p PasswordPolicy) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.policy = p
+}
+
+// WeakPassword reports whether name's password broke the policy at its
+// last full verification (Account.WeakPassword).
+func (s *Store) WeakPassword(name string) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for i := range s.data.Accounts {
+		if s.data.Accounts[i].Name == name {
+			return s.data.Accounts[i].WeakPassword
+		}
+	}
+	return false
+}
+
+// WeakPasswords lists the accounts flagged by WeakPassword, sorted.
+func (s *Store) WeakPasswords() []string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var names []string
+	for i := range s.data.Accounts {
+		if s.data.Accounts[i].WeakPassword {
+			names = append(names, s.data.Accounts[i].Name)
+		}
+	}
+	sort.Strings(names)
+	return names
+}
+
+// PasswordPolicy reports the policy in force, for the forms that state it.
+func (s *Store) PasswordPolicy() PasswordPolicy {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.policy
+}
+
+// checkPassword applies the policy in force to a new password for name.
+func (s *Store) checkPassword(name, password string) error {
+	s.mu.Lock()
+	p := s.policy
+	s.mu.Unlock()
+	return p.Check(name, password)
+}
 
 // SetDefaultTokenLifetime sets auth.tokens.defaultLifetime (FR-072
 // amendment, R-14): tokens created without an explicit expiry get one

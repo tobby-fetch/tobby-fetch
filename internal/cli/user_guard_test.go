@@ -90,13 +90,13 @@ func TestHostAccountCommandsRefuseALiveTLSInstance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	out, perr := runWithStdin("rotated\n", "user", "passwd", "admin",
+	out, perr := runWithStdin("Tb.2026_r0t4t3d-ok\n", "user", "passwd", "admin",
 		"--state-root", cfg.State.Root, "--password-stdin")
 	if !isTaxonomy(perr, taxonomy.CodeConfigInvalid) ||
 		!strings.Contains(perr.Error(), url) || !strings.Contains(perr.Error(), "Stop the instance") {
 		t.Errorf("user passwd on a live instance = %v (%s), want a TBY-CFG-001 refusal naming %s and the way out", perr, out, url)
 	}
-	_, aerr := runWithStdin("pw\n", "user", "add", "late",
+	_, aerr := runWithStdin("Tb.2026_pw-pass-ok\n", "user", "add", "late",
 		"--state-root", cfg.State.Root, "--password-stdin")
 	if !isTaxonomy(aerr, taxonomy.CodeConfigInvalid) || !strings.Contains(aerr.Error(), "/api/v1/accounts") {
 		t.Errorf("user add on a live instance = %v, want a TBY-CFG-001 refusal naming the API", aerr)
@@ -131,7 +131,7 @@ func TestHostAccountCommandsIgnoreAStaleMarker(t *testing.T) {
 	if err := os.WriteFile(statedir.Path(cfg.State.Root, statedir.Serving), stale, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := runWithStdin("rotated\n", "user", "passwd", "admin",
+	if _, err := runWithStdin("Tb.2026_r0t4t3d-ok\n", "user", "passwd", "admin",
 		"--state-root", cfg.State.Root, "--password-stdin"); err != nil {
 		t.Fatalf("user passwd beside a stale marker = %v, want success", err)
 	}
@@ -139,7 +139,7 @@ func TestHostAccountCommandsIgnoreAStaleMarker(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, ok := s.VerifyPassword("admin", "rotated", time.Now()); !ok {
+	if _, ok := s.VerifyPassword("admin", "Tb.2026_r0t4t3d-ok", time.Now()); !ok {
 		t.Error("the rotated password does not verify")
 	}
 	if got := servedAt(&cfg); got != "" {
@@ -179,11 +179,11 @@ func TestServeRefusesAHeldStateDirectory(t *testing.T) {
 // that does not exist answers TBY-AUTH-010 before asking for anything.
 func TestUnknownAccountPasswdIsTaxonomized(t *testing.T) {
 	cfg := serveConfig(t)
-	if _, err := runWithStdin("pw\n", "user", "passwd", "ghost",
+	if _, err := runWithStdin("Tb.2026_pw-pass-ok\n", "user", "passwd", "ghost",
 		"--state-root", cfg.State.Root, "--password-stdin"); !isTaxonomy(err, taxonomy.CodeAccountUnknown) {
 		t.Errorf("user passwd ghost = %v, want TBY-AUTH-010", err)
 	}
-	if _, err := runWithStdin("pw\n", "user", "add", "admin",
+	if _, err := runWithStdin("Tb.2026_pw-pass-ok\n", "user", "add", "admin",
 		"--state-root", cfg.State.Root, "--password-stdin"); !isTaxonomy(err, taxonomy.CodeAccountExists) {
 		t.Errorf("user add admin twice = %v, want TBY-AUTH-009", err)
 	}

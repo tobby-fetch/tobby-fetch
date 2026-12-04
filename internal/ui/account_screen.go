@@ -31,11 +31,17 @@ type accountData struct {
 	// an identity has no local password, and the form is replaced by a
 	// line saying where its credential lives.
 	Federated string
+	// Policy is the password policy in force, stated under the form so
+	// the rules are known before the first refusal (TBY-AUTH-020).
+	Policy auth.PasswordPolicy
 }
 
 // accountPageData builds the page for the request's identity.
 func (u *UI) accountPageData(r *http.Request, errv *ErrView) *accountData {
 	d := &accountData{Err: errv}
+	if st := u.authn.Store; st != nil {
+		d.Policy = st.PasswordPolicy()
+	}
 	if id, ok := auth.IdentityFrom(r.Context()); ok && (id.Method == auth.MethodOIDC || id.Method == auth.MethodSAML) {
 		d.Federated = u.federatedProviderName(id.Method)
 	}
@@ -86,6 +92,10 @@ func (u *UI) accountPassword(w http.ResponseWriter, r *http.Request) {
 	}
 	if err := st.SetPassword(id.Name, next, u.now()); err != nil {
 		u.auditPassword(r, id.Name, audit.OutcomeFailure)
+		if e, ok := auth.PolicyProblem(err); ok {
+			u.renderAccountError(w, r, e)
+			return
+		}
 		u.render.Error(w, r, taxonomy.New(taxonomy.CodeInternal, nil).WithCause(err))
 		return
 	}

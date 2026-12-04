@@ -51,8 +51,8 @@ func newPlanAPI(t *testing.T, source string) *http.ServeMux {
 		role auth.Role
 		pw   string
 	}{
-		{"lecteur", auth.RoleViewer, "pw-view"},
-		{"op", auth.RoleOperator, "pw-op"},
+		{"lecteur", auth.RoleViewer, "Tb.2026_pw-v13w-ok"},
+		{"op", auth.RoleOperator, "Tb.2026_pw-0p-ok"},
 	} {
 		if err := accounts.AddAccount(a.name, a.role, a.pw, now); err != nil {
 			t.Fatal(err)
@@ -95,7 +95,7 @@ func TestPlanEndpointAnswersTheReport(t *testing.T) {
 	}
 	mux := newPlanAPI(t, path)
 
-	w := call(t, mux, http.MethodPost, "/api/v1/plan", "op", "pw-op", "")
+	w := call(t, mux, http.MethodPost, "/api/v1/plan", "op", "Tb.2026_pw-0p-ok", "")
 	if w.Code != http.StatusOK {
 		t.Fatalf("plan = %d: %s", w.Code, w.Body.String())
 	}
@@ -139,7 +139,7 @@ func TestPlanEndpointAcceptsACandidateDocument(t *testing.T) {
 	mux := newPlanAPI(t, "")
 	body := `{"document":"apiVersion: recipe.tobbyfetch.dev/v1alpha1\nkind: Retriever\nmetadata:\n  name: candidate-zone\nspec:\n  cookbook: 127.0.0.1:1/cookbook\n  recipes:\n    - name: demo\n      version: 1.0.0\n"}`
 
-	w := call(t, mux, http.MethodPost, "/api/v1/plan", "op", "pw-op", body)
+	w := call(t, mux, http.MethodPost, "/api/v1/plan", "op", "Tb.2026_pw-0p-ok", body)
 	if w.Code != http.StatusOK {
 		t.Fatalf("plan = %d: %s", w.Code, w.Body.String())
 	}
@@ -173,7 +173,7 @@ func TestPlanEndpointAcceptsACandidateDocument(t *testing.T) {
 // distinct from a report that says the plan failed.
 func TestPlanEndpointRefusesAMalformedBody(t *testing.T) {
 	mux := newPlanAPI(t, "")
-	w := call(t, mux, http.MethodPost, "/api/v1/plan", "op", "pw-op", "not json")
+	w := call(t, mux, http.MethodPost, "/api/v1/plan", "op", "Tb.2026_pw-0p-ok", "not json")
 	if w.Code != http.StatusUnprocessableEntity {
 		t.Fatalf("malformed body = %d, want 422: %s", w.Code, w.Body.String())
 	}
@@ -193,7 +193,7 @@ func TestPlanEndpointWithoutAPlanner(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := accounts.AddAccount("op", auth.RoleOperator, "pw-op", time.Now()); err != nil {
+	if err := accounts.AddAccount("op", auth.RoleOperator, "Tb.2026_pw-0p-ok", time.Now()); err != nil {
 		t.Fatal(err)
 	}
 	a := api.New(&auth.Authenticator{
@@ -203,7 +203,7 @@ func TestPlanEndpointWithoutAPlanner(t *testing.T) {
 	mux := http.NewServeMux()
 	mux.Handle("/api/v1/", a.Handler())
 
-	w := call(t, mux, http.MethodPost, "/api/v1/plan", "op", "pw-op", "")
+	w := call(t, mux, http.MethodPost, "/api/v1/plan", "op", "Tb.2026_pw-0p-ok", "")
 	if w.Code == http.StatusOK {
 		t.Fatalf("an instance without a planner answered a plan: %s", w.Body.String())
 	}

@@ -60,7 +60,7 @@ func newOperationsAPI(t *testing.T, opts *api.OperationsOptions) *http.ServeMux 
 		name string
 		role auth.Role
 		pass string
-	}{{"lecteur", auth.RoleViewer, "pw-view"}, {"op", auth.RoleOperator, "pw-op"}, {"root", auth.RoleAdmin, "pw-root"}} {
+	}{{"lecteur", auth.RoleViewer, "Tb.2026_pw-v13w-ok"}, {"op", auth.RoleOperator, "Tb.2026_pw-0p-ok"}, {"root", auth.RoleAdmin, "Tb.2026_pw-r00t-ok"}} {
 		if err := accounts.AddAccount(a.name, a.role, a.pass, time.Now()); err != nil {
 			t.Fatal(err)
 		}
@@ -83,7 +83,7 @@ func opCall(mux *http.ServeMux, method, path, user, pass string) *httptest.Respo
 func TestDiagnosticsBundleIsAnAdminDownloadThatNamesTheRequester(t *testing.T) {
 	b := &stubBundles{}
 	mux := newOperationsAPI(t, &api.OperationsOptions{Diagnostics: b})
-	for _, who := range [][2]string{{"lecteur", "pw-view"}, {"op", "pw-op"}} {
+	for _, who := range [][2]string{{"lecteur", "Tb.2026_pw-v13w-ok"}, {"op", "Tb.2026_pw-0p-ok"}} {
 		w := opCall(mux, http.MethodPost, "/api/v1/diagnostics/bundle", who[0], who[1])
 		if w.Code != http.StatusForbidden || !strings.Contains(w.Body.String(), "TBY-AUTH-003") {
 			t.Errorf("%s: %d %s, want the role refusal", who[0], w.Code, w.Body)
@@ -92,7 +92,7 @@ func TestDiagnosticsBundleIsAnAdminDownloadThatNamesTheRequester(t *testing.T) {
 	if len(b.actors) != 0 {
 		t.Fatalf("a bundle was generated for a role below admin: %v", b.actors)
 	}
-	w := opCall(mux, http.MethodPost, "/api/v1/diagnostics/bundle", "root", "pw-root")
+	w := opCall(mux, http.MethodPost, "/api/v1/diagnostics/bundle", "root", "Tb.2026_pw-r00t-ok")
 	if w.Code != http.StatusOK {
 		t.Fatalf("admin: %d %s", w.Code, w.Body)
 	}
@@ -128,7 +128,7 @@ func TestDiagnosticsBundleIsAnAdminDownloadThatNamesTheRequester(t *testing.T) {
 
 func TestDiagnosticsBundleRefusalIsAProblemNotAPartialFile(t *testing.T) {
 	mux := newOperationsAPI(t, &api.OperationsOptions{Diagnostics: &stubBundles{secret: "planted-secret-value"}})
-	w := opCall(mux, http.MethodPost, "/api/v1/diagnostics/bundle", "root", "pw-root")
+	w := opCall(mux, http.MethodPost, "/api/v1/diagnostics/bundle", "root", "Tb.2026_pw-r00t-ok")
 	if w.Code != http.StatusInternalServerError {
 		t.Fatalf("status = %d, want 500", w.Code)
 	}
@@ -143,11 +143,11 @@ func TestDiagnosticsBundleRefusalIsAProblemNotAPartialFile(t *testing.T) {
 		t.Error("the refusal leaks the secret")
 	}
 	mux = newOperationsAPI(t, &api.OperationsOptions{Diagnostics: &stubBundles{fail: errors.New("disk on fire")}})
-	if w := opCall(mux, http.MethodPost, "/api/v1/diagnostics/bundle", "root", "pw-root"); !strings.Contains(w.Body.String(), "TBY-DIA-001") {
+	if w := opCall(mux, http.MethodPost, "/api/v1/diagnostics/bundle", "root", "Tb.2026_pw-r00t-ok"); !strings.Contains(w.Body.String(), "TBY-DIA-001") {
 		t.Errorf("a non-taxonomy failure is not TBY-DIA-001: %s", w.Body)
 	}
 	mux = newOperationsAPI(t, &api.OperationsOptions{})
-	if w := opCall(mux, http.MethodPost, "/api/v1/diagnostics/bundle", "root", "pw-root"); w.Code != http.StatusInternalServerError {
+	if w := opCall(mux, http.MethodPost, "/api/v1/diagnostics/bundle", "root", "Tb.2026_pw-r00t-ok"); w.Code != http.StatusInternalServerError {
 		t.Errorf("no service wired = %d", w.Code)
 	}
 }
@@ -159,12 +159,12 @@ func TestClockEndpointReportsVerdictsToAViewer(t *testing.T) {
 	mux := newOperationsAPI(t, &api.OperationsOptions{Clock: mon, Now: func() time.Time { return now }})
 
 	var empty struct{ Verdicts []map[string]any }
-	w := opCall(mux, http.MethodGet, "/api/v1/clock", "lecteur", "pw-view")
+	w := opCall(mux, http.MethodGet, "/api/v1/clock", "lecteur", "Tb.2026_pw-v13w-ok")
 	if w.Code != http.StatusOK || json.Unmarshal(w.Body.Bytes(), &empty) != nil || empty.Verdicts == nil || len(empty.Verdicts) != 0 {
 		t.Fatalf("no verdict yet: %d %s", w.Code, w.Body)
 	}
 	mon.CheckMedium("med_9", now.Add(48*time.Hour))
-	w = opCall(mux, http.MethodGet, "/api/v1/clock", "lecteur", "pw-view")
+	w = opCall(mux, http.MethodGet, "/api/v1/clock", "lecteur", "Tb.2026_pw-v13w-ok")
 	var doc struct {
 		Verdicts []struct {
 			Anchor      string `json:"anchor"`
@@ -193,10 +193,10 @@ func TestStateEndpointIsAdminAndNeverReturnsContents(t *testing.T) {
 		t.Fatal(err)
 	}
 	mux := newOperationsAPI(t, &api.OperationsOptions{State: func() (*statedir.Inventory, error) { return statedir.Inspect(root) }})
-	if w := opCall(mux, http.MethodGet, "/api/v1/state", "op", "pw-op"); w.Code != http.StatusForbidden {
+	if w := opCall(mux, http.MethodGet, "/api/v1/state", "op", "Tb.2026_pw-0p-ok"); w.Code != http.StatusForbidden {
 		t.Errorf("operator = %d, want 403", w.Code)
 	}
-	w := opCall(mux, http.MethodGet, "/api/v1/state", "root", "pw-root")
+	w := opCall(mux, http.MethodGet, "/api/v1/state", "root", "Tb.2026_pw-r00t-ok")
 	if w.Code != http.StatusOK {
 		t.Fatalf("admin = %d %s", w.Code, w.Body)
 	}
@@ -205,7 +205,7 @@ func TestStateEndpointIsAdminAndNeverReturnsContents(t *testing.T) {
 		t.Errorf("the inventory is missing the file or leaks content: %s", body)
 	}
 	mux = newOperationsAPI(t, &api.OperationsOptions{})
-	if w := opCall(mux, http.MethodGet, "/api/v1/state", "root", "pw-root"); w.Code < 400 || !strings.Contains(w.Body.String(), "TBY-CFG") {
+	if w := opCall(mux, http.MethodGet, "/api/v1/state", "root", "Tb.2026_pw-r00t-ok"); w.Code < 400 || !strings.Contains(w.Body.String(), "TBY-CFG") {
 		t.Errorf("no state directory = %d %s, want a configuration problem", w.Code, w.Body)
 	}
 }

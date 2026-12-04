@@ -299,6 +299,11 @@ type Renderer struct {
 	// Clock holds the clock-plausibility verdicts (FR-096) for the
 	// persistent banner; nil on an instance assembled without one.
 	Clock *clock.Monitor
+	// WeakPassword reports a local account whose password broke the
+	// password policy at its last sign-in (auth.password, FR-075). Read on
+	// every page, so the banner goes away with the password change. Nil
+	// without an account store.
+	WeakPassword func(name string) bool
 }
 
 // NewRenderer parses the embedded templates.
@@ -357,6 +362,16 @@ func (rd *Renderer) view(r *http.Request, data any) *View {
 		v.Banners = append(v.Banners, Banner{
 			Kind: "warning",
 			Text: v.T("banner.anonymous_filesets", "Names", strings.Join(rd.AnonymousFileSets, ", ")),
+		})
+	}
+	// The signed-in local account's own password predates or breaks the
+	// policy: say so to the one person who can fix it, on every page,
+	// until it is changed. Federated identities have no local password.
+	if rd.WeakPassword != nil && v.Identity.Method == auth.MethodBasic && rd.WeakPassword(v.Identity.Name) {
+		v.Banners = append(v.Banners, Banner{
+			Kind: "danger",
+			Code: string(taxonomy.CodePasswordPolicy),
+			Text: v.T("banner.weak_password"),
 		})
 	}
 	v.Banners = append(v.Banners, rd.scanBanners(v)...)

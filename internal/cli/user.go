@@ -68,6 +68,9 @@ type accountReport struct {
 	First     bool   `json:"first,omitempty"`
 	Created   string `json:"created,omitempty"`
 	LastLogin string `json:"lastLogin,omitempty"`
+	// WeakPassword flags an account whose password broke the password
+	// policy at its last sign-in (auth.password, FR-075).
+	WeakPassword bool `json:"weakPassword,omitempty"`
 }
 
 // accountListReport is the machine form of `tobby user list`. An object
@@ -89,6 +92,20 @@ func (f *userFlags) stateRoot(cmd *cobra.Command) (string, error) {
 		return "", fmt.Errorf("state.root is required: set --state-root, %s, or \"state.root:\" in the configuration file", config.EnvStateRoot)
 	}
 	return cfg.State.Root, nil
+}
+
+// applyPasswordPolicy sets the configured auth.password policy on store.
+func (f *userFlags) applyPasswordPolicy(cmd *cobra.Command, store *auth.Store) error {
+	cfg, err := f.loadFor(cmd, config.ScopeState)
+	if err != nil {
+		return err
+	}
+	policy, err := cfg.Auth.Password.PasswordPolicy()
+	if err != nil {
+		return taxonomy.New(taxonomy.CodeConfigInvalid, taxonomy.Params{"detail": err.Error()}).WithCause(err)
+	}
+	store.SetPasswordPolicy(policy)
+	return nil
 }
 
 // stateStore opens the account store for reading.
@@ -131,6 +148,12 @@ func (f *userFlags) lockedStateStore(cmd *cobra.Command, instead string) (store 
 	release = func() { _ = lock.Release() }
 	store, err = auth.Open(root)
 	if err != nil {
+		release()
+		return nil, nil, err
+	}
+	// The host commands set passwords too: they enforce the same policy
+	// as the running instance would (auth.password, FR-075).
+	if err := f.applyPasswordPolicy(cmd, store); err != nil {
 		release()
 		return nil, nil, err
 	}
@@ -203,6 +226,9 @@ instance first.`,
 				case errors.Is(err, auth.ErrExists):
 					return taxonomy.New(taxonomy.CodeAccountExists, taxonomy.Params{"name": name})
 				}
+				if e, ok := auth.PolicyProblem(err); ok {
+					return e
+				}
 				return err
 			}
 			auditLocal(cmd, &audit.Event{
@@ -263,6 +289,9 @@ POST /api/v1/account/password.`,
 				if errors.Is(err, auth.ErrNotFound) {
 					return taxonomy.New(taxonomy.CodeAccountUnknown, taxonomy.Params{"name": args[0]})
 				}
+				if e, ok := auth.PolicyProblem(err); ok {
+					return e
+				}
 				return err
 			}
 			auditLocal(cmd, &audit.Event{
@@ -298,7 +327,7 @@ func newUserListCmd() *cobra.Command {
 			if flags.report.json() {
 				list := accountListReport{Accounts: []accountReport{}}
 				for _, a := range store.Accounts() {
-					row := accountReport{Name: a.Name, Role: string(a.Role), Created: a.Created.Format(time.RFC3339)}
+					row := accountReport{Name: a.Name, Role: string(a.Role), Created: a.Created.Format(time.RFC3339), WeakPassword: a.WeakPassword}
 					if !a.LastLogin.IsZero() {
 						row.LastLogin = a.LastLogin.Format(time.RFC3339)
 					}
@@ -307,13 +336,17 @@ func newUserListCmd() *cobra.Command {
 				return writeJSON(cmd, list)
 			}
 			w := tabwriter.NewWriter(cmd.OutOrStdout(), 0, 0, 2, ' ', 0)
-			_, _ = fmt.Fprintln(w, "NAME\tROLE\tCREATED\tLAST LOGIN")
+			_, _ = fmt.Fprintln(w, "NAME\tROLE\tCREATED\tLAST LOGIN\tPASSWORD")
 			for _, a := range store.Accounts() {
 				last := "-"
 				if !a.LastLogin.IsZero() {
 					last = a.LastLogin.Format(time.RFC3339)
 				}
-				_, _ = fmt.Fprintf(w, "%s\t%s\t%s\t%s\n", a.Name, a.Role, a.Created.Format(time.RFC3339), last)
+				pw := "-"
+				if a.WeakPassword {
+					pw = "below policy"
+				}
+				_, _ = fmt.Fprintf(w, "%s\t%s\t%s\t%s\t%s\n", a.Name, a.Role, a.Created.Format(time.RFC3339), last, pw)
 			}
 			return w.Flush()
 		},

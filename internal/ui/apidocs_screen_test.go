@@ -16,7 +16,7 @@ import (
 func TestAPIDocsScreen(t *testing.T) {
 	u := newTestUI(t, false)
 	mux := mount(u)
-	c := login(t, mux, "lecteur", "pw-view") // readable by every role
+	c := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok") // readable by every role
 
 	r := httptest.NewRequest(http.MethodGet, "/api-docs", http.NoBody)
 	r.AddCookie(c)

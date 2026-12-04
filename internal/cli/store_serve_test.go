@@ -78,7 +78,7 @@ func apiCall(t *testing.T, method, target string) (status int, payload []byte) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	req.SetBasicAuth("admin", "test-password")
+	req.SetBasicAuth("admin", "Tb.2026_t3st-p4ssw0rd-ok")
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
 		t.Fatal(err)
@@ -220,7 +220,7 @@ func TestInstanceVerifiesItsStoreThroughTheAPIAndTheScreen(t *testing.T) {
 	// The screen: signed in like an operator, reading the same report.
 	jar, _ := cookiejar.New(nil)
 	client := &http.Client{Jar: jar}
-	resp, err := client.PostForm(base+"/login", url.Values{"username": {"admin"}, "password": {"test-password"}, "next": {"/"}})
+	resp, err := client.PostForm(base+"/login", url.Values{"username": {"admin"}, "password": {"Tb.2026_t3st-p4ssw0rd-ok"}, "next": {"/"}})
 	if err != nil {
 		t.Fatal(err)
 	}

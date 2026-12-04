@@ -17,4 +17,10 @@ regexes = [
     # blocks and undecodable DER. Deliberately narrow — a PEM carrying any
     # real body still trips the rule.
     '''BEGIN [A-Z ]*PRIVATE KEY-----(\\n|\n)AAAA(\\n|\n)-----END''',
+    # Throwaway passwords of test fixtures. Since the password policy
+    # (auth.password) refuses short single-class passwords, fixtures use
+    # compliant ones in one recognisable shape: "Tb.2026_" + a leet-spelled
+    # word + "-ok", e.g. Tb.2026_pw-4dm1n-ok. Deliberately narrow: a value
+    # outside this shape still trips the rules.
+    '''Tb\.2026_[0-9A-Za-z -]{1,40}-ok''',
 ]

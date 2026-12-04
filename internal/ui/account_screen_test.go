@@ -25,7 +25,7 @@ import (
 func TestAccountScreen(t *testing.T) {
 	u := newTestUI(t, false)
 	mux := mount(u)
-	c := login(t, mux, "lecteur", "pw-view")
+	c := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 
 	w := adminGet(t, mux, c, "/account")
 	if w.Code != http.StatusOK {
@@ -34,9 +34,11 @@ func TestAccountScreen(t *testing.T) {
 	body := w.Body.String()
 	for _, want := range []string{
 		"lecteur", "viewer", // profile card
-		`action="/account/password"`, // password form
-		`hx-history="false"`,         // secret screen excluded from history cache
-		`href="/account"`,            // user-menu entry
+		`action="/account/password"`,          // password form
+		`hx-history="false"`,                  // secret screen excluded from history cache
+		`href="/account"`,                     // user-menu entry
+		`minlength="15"`,                      // password policy, enforced by the browser too
+		"At least 15 characters, mixing 3 of", // and stated before the first refusal
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("account page misses %q", want)
@@ -54,11 +56,11 @@ func TestAccountScreen(t *testing.T) {
 func TestAccountPasswordChange(t *testing.T) {
 	u := newTestUI(t, false)
 	mux := mount(u)
-	acting := login(t, mux, "lecteur", "pw-view")
-	other := login(t, mux, "lecteur", "pw-view")
+	acting := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
+	other := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 
 	w := adminPost(t, u, mux, acting, "/account/password", url.Values{
-		"current": {"pw-view"}, "new": {"pw-next"}, "confirm": {"pw-next"},
+		"current": {"Tb.2026_pw-v13w-ok"}, "new": {"Tb.2026_pw-n3xt-ok"}, "confirm": {"Tb.2026_pw-n3xt-ok"},
 	})
 	if w.Code != http.StatusOK {
 		t.Fatalf("password change = %d: %s", w.Code, w.Body.String())
@@ -66,10 +68,10 @@ func TestAccountPasswordChange(t *testing.T) {
 	if !strings.Contains(w.Body.String(), "t-toast--success") {
 		t.Error("password change misses the confirmation toast")
 	}
-	if _, ok := u.authn.Store.VerifyPassword("lecteur", "pw-next", t0); !ok {
+	if _, ok := u.authn.Store.VerifyPassword("lecteur", "Tb.2026_pw-n3xt-ok", t0); !ok {
 		t.Error("new password does not verify after the change")
 	}
-	if _, ok := u.authn.Store.VerifyPassword("lecteur", "pw-view", t0); ok {
+	if _, ok := u.authn.Store.VerifyPassword("lecteur", "Tb.2026_pw-v13w-ok", t0); ok {
 		t.Error("old password still verifies after the change")
 	}
 
@@ -82,7 +84,7 @@ func TestAccountPasswordChange(t *testing.T) {
 	}
 
 	// The new password signs in (login fails the test otherwise).
-	login(t, mux, "lecteur", "pw-next")
+	login(t, mux, "lecteur", "Tb.2026_pw-n3xt-ok")
 }
 
 // TestAccountPasswordWrongCurrent: a wrong current password re-renders the
@@ -90,10 +92,10 @@ func TestAccountPasswordChange(t *testing.T) {
 func TestAccountPasswordWrongCurrent(t *testing.T) {
 	u := newTestUI(t, false)
 	mux := mount(u)
-	c := login(t, mux, "lecteur", "pw-view")
+	c := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 
 	w := adminPost(t, u, mux, c, "/account/password", url.Values{
-		"current": {"nope"}, "new": {"pw-next"}, "confirm": {"pw-next"},
+		"current": {"nope"}, "new": {"Tb.2026_pw-n3xt-ok"}, "confirm": {"Tb.2026_pw-n3xt-ok"},
 	})
 	if w.Code != http.StatusUnprocessableEntity || !strings.Contains(w.Body.String(), "TBY-AUTH-006") {
 		t.Errorf("wrong current = %d, want taxonomized 422; body misses TBY-AUTH-006", w.Code)
@@ -101,7 +103,7 @@ func TestAccountPasswordWrongCurrent(t *testing.T) {
 	if !strings.Contains(w.Body.String(), `action="/account/password"`) {
 		t.Error("failure does not re-render the form")
 	}
-	if _, ok := u.authn.Store.VerifyPassword("lecteur", "pw-view", t0); !ok {
+	if _, ok := u.authn.Store.VerifyPassword("lecteur", "Tb.2026_pw-v13w-ok", t0); !ok {
 		t.Error("password changed despite the refused current password")
 	}
 }
@@ -111,19 +113,19 @@ func TestAccountPasswordWrongCurrent(t *testing.T) {
 func TestAccountPasswordInvalidNew(t *testing.T) {
 	u := newTestUI(t, false)
 	mux := mount(u)
-	c := login(t, mux, "lecteur", "pw-view")
+	c := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 
 	for name, form := range map[string]url.Values{
-		"empty":     {"current": {"pw-view"}, "new": {""}, "confirm": {""}},
-		"identical": {"current": {"pw-view"}, "new": {"pw-view"}, "confirm": {"pw-view"}},
-		"mismatch":  {"current": {"pw-view"}, "new": {"pw-a"}, "confirm": {"pw-b"}},
+		"empty":     {"current": {"Tb.2026_pw-v13w-ok"}, "new": {""}, "confirm": {""}},
+		"identical": {"current": {"Tb.2026_pw-v13w-ok"}, "new": {"Tb.2026_pw-v13w-ok"}, "confirm": {"Tb.2026_pw-v13w-ok"}},
+		"mismatch":  {"current": {"Tb.2026_pw-v13w-ok"}, "new": {"Tb.2026_pw-4-ok"}, "confirm": {"Tb.2026_pw-b-ok"}},
 	} {
 		w := adminPost(t, u, mux, c, "/account/password", form)
 		if w.Code != http.StatusUnprocessableEntity || !strings.Contains(w.Body.String(), "TBY-AUTH-007") {
 			t.Errorf("%s new password = %d, want taxonomized 422 TBY-AUTH-007", name, w.Code)
 		}
 	}
-	if _, ok := u.authn.Store.VerifyPassword("lecteur", "pw-view", t0); !ok {
+	if _, ok := u.authn.Store.VerifyPassword("lecteur", "Tb.2026_pw-v13w-ok", t0); !ok {
 		t.Error("password changed despite the rejected submissions")
 	}
 }
@@ -133,10 +135,10 @@ func TestAccountPasswordInvalidNew(t *testing.T) {
 func TestAccountPasswordRequiresCSRF(t *testing.T) {
 	u := newTestUI(t, false)
 	mux := mount(u)
-	c := login(t, mux, "lecteur", "pw-view")
+	c := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 
 	r := httptest.NewRequest(http.MethodPost, "/account/password",
-		strings.NewReader("current=pw-view&new=pw-next&confirm=pw-next"))
+		strings.NewReader("current=Tb.2026_pw-v13w-ok&new=Tb.2026_pw-n3xt-ok&confirm=Tb.2026_pw-n3xt-ok"))
 	r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	r.AddCookie(c)
 	w := httptest.NewRecorder()
@@ -144,7 +146,7 @@ func TestAccountPasswordRequiresCSRF(t *testing.T) {
 	if w.Code != http.StatusForbidden || !strings.Contains(w.Body.String(), "TBY-AUTH-004") {
 		t.Errorf("change without csrf = %d, want taxonomized 403", w.Code)
 	}
-	if _, ok := u.authn.Store.VerifyPassword("lecteur", "pw-view", t0); !ok {
+	if _, ok := u.authn.Store.VerifyPassword("lecteur", "Tb.2026_pw-v13w-ok", t0); !ok {
 		t.Error("password changed despite the CSRF refusal")
 	}
 }
@@ -157,7 +159,7 @@ func TestAccountPasswordAudited(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := accounts.AddAccount("lecteur", auth.RoleViewer, "pw-view", t0); err != nil {
+	if err := accounts.AddAccount("lecteur", auth.RoleViewer, "Tb.2026_pw-v13w-ok", t0); err != nil {
 		t.Fatal(err)
 	}
 	authn := &auth.Authenticator{
@@ -169,13 +171,13 @@ func TestAccountPasswordAudited(t *testing.T) {
 	u := New(authn, slog.New(slog.NewJSONHandler(&buf, nil)),
 		&Options{Version: "0.3.0-test", Mode: "mirror"})
 	mux := mount(u)
-	c := login(t, mux, "lecteur", "pw-view")
+	c := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 
 	adminPost(t, u, mux, c, "/account/password", url.Values{
-		"current": {"nope"}, "new": {"pw-next"}, "confirm": {"pw-next"},
+		"current": {"nope"}, "new": {"Tb.2026_pw-n3xt-ok"}, "confirm": {"Tb.2026_pw-n3xt-ok"},
 	})
 	adminPost(t, u, mux, c, "/account/password", url.Values{
-		"current": {"pw-view"}, "new": {"pw-next"}, "confirm": {"pw-next"},
+		"current": {"Tb.2026_pw-v13w-ok"}, "new": {"Tb.2026_pw-n3xt-ok"}, "confirm": {"Tb.2026_pw-n3xt-ok"},
 	})
 
 	var outcomes []string
@@ -203,7 +205,7 @@ func TestAccountPasswordAudited(t *testing.T) {
 func TestAccountUIAPIParity(t *testing.T) {
 	u := newTestUI(t, false)
 	uiMux := mount(u)
-	c := login(t, uiMux, "lecteur", "pw-view")
+	c := login(t, uiMux, "lecteur", "Tb.2026_pw-v13w-ok")
 
 	restAPI := api.New(u.authn, slog.New(slog.DiscardHandler))
 	api.RegisterAccounts(restAPI, u.authn.Store)
@@ -213,7 +215,7 @@ func TestAccountUIAPIParity(t *testing.T) {
 	apiChange := func(body string) *httptest.ResponseRecorder {
 		r := httptest.NewRequest(http.MethodPost, "/api/v1/account/password", strings.NewReader(body))
 		r.Header.Set("Content-Type", "application/json")
-		r.SetBasicAuth("lecteur", "pw-view")
+		r.SetBasicAuth("lecteur", "Tb.2026_pw-v13w-ok")
 		w := httptest.NewRecorder()
 		apiMux.ServeHTTP(w, r)
 		return w
@@ -221,9 +223,9 @@ func TestAccountUIAPIParity(t *testing.T) {
 
 	// Wrong current password: same code, same 422, both surfaces.
 	wUI := adminPost(t, u, uiMux, c, "/account/password", url.Values{
-		"current": {"nope"}, "new": {"pw-a"}, "confirm": {"pw-a"},
+		"current": {"nope"}, "new": {"Tb.2026_pw-4-ok"}, "confirm": {"Tb.2026_pw-4-ok"},
 	})
-	wAPI := apiChange(`{"current":"nope","new":"pw-a"}`)
+	wAPI := apiChange(`{"current":"nope","new":"Tb.2026_pw-4-ok"}`)
 	if wUI.Code != http.StatusUnprocessableEntity || wAPI.Code != http.StatusUnprocessableEntity {
 		t.Errorf("wrong current: ui=%d api=%d, want 422 on both", wUI.Code, wAPI.Code)
 	}
@@ -239,18 +241,18 @@ func TestAccountUIAPIParity(t *testing.T) {
 
 	// Invalid new password: same code on both surfaces.
 	wUI = adminPost(t, u, uiMux, c, "/account/password", url.Values{
-		"current": {"pw-view"}, "new": {"pw-view"}, "confirm": {"pw-view"},
+		"current": {"Tb.2026_pw-v13w-ok"}, "new": {"Tb.2026_pw-v13w-ok"}, "confirm": {"Tb.2026_pw-v13w-ok"},
 	})
-	wAPI = apiChange(`{"current":"pw-view","new":"pw-view"}`)
+	wAPI = apiChange(`{"current":"Tb.2026_pw-v13w-ok","new":"Tb.2026_pw-v13w-ok"}`)
 	if !strings.Contains(wUI.Body.String(), "TBY-AUTH-007") || !strings.Contains(wAPI.Body.String(), "TBY-AUTH-007") {
 		t.Errorf("invalid-new codes diverge: ui=%d api=%d", wUI.Code, wAPI.Code)
 	}
 
 	// Success on the API mirror with the same rules as the screen.
-	if w := apiChange(`{"current":"pw-view","new":"pw-b"}`); w.Code != http.StatusNoContent {
+	if w := apiChange(`{"current":"Tb.2026_pw-v13w-ok","new":"Tb.2026_pw-b-ok"}`); w.Code != http.StatusNoContent {
 		t.Fatalf("api change = %d: %s", w.Code, w.Body.String())
 	}
-	if _, ok := u.authn.Store.VerifyPassword("lecteur", "pw-b", t0); !ok {
+	if _, ok := u.authn.Store.VerifyPassword("lecteur", "Tb.2026_pw-b-ok", t0); !ok {
 		t.Error("api-changed password does not verify")
 	}
 }

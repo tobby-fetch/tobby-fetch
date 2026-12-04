@@ -19,7 +19,7 @@ import (
 func throttledAuthenticator(t *testing.T) (a *Authenticator, advance func(d time.Duration)) {
 	t.Helper()
 	s := newStore(t)
-	if err := s.AddAccount("viewer", RoleViewer, "pw-v", t0); err != nil {
+	if err := s.AddAccount("viewer", RoleViewer, "Tb.2026_pw-v-ok", t0); err != nil {
 		t.Fatal(err)
 	}
 	var mu sync.Mutex
@@ -61,7 +61,7 @@ func TestFailedAuthenticationIsThrottledPerOrigin(t *testing.T) {
 	}
 
 	// A success on a fresh origin spends nothing.
-	if w := req("198.51.100.7", "viewer", "pw-v"); w.Code != http.StatusOK {
+	if w := req("198.51.100.7", "viewer", "Tb.2026_pw-v-ok"); w.Code != http.StatusOK {
 		t.Fatalf("valid credential = %d, want 200", w.Code)
 	}
 	// The full failure budget answers 401 — honest mistakes never see 429.
@@ -80,19 +80,19 @@ func TestFailedAuthenticationIsThrottledPerOrigin(t *testing.T) {
 	if got := w.Header().Get("Retry-After"); got != RetryAfter {
 		t.Errorf("Retry-After = %q, want %q", got, RetryAfter)
 	}
-	if w := req("198.51.100.7", "viewer", "pw-v"); w.Code != http.StatusTooManyRequests {
+	if w := req("198.51.100.7", "viewer", "Tb.2026_pw-v-ok"); w.Code != http.StatusTooManyRequests {
 		t.Errorf("valid credential from a throttled origin = %d, want 429 (nothing is verified)", w.Code)
 	}
 
 	// Another origin is untouched: budgets are per origin, like FR-094
 	// audit origins.
-	if w := req("203.0.113.9", "viewer", "pw-v"); w.Code != http.StatusOK {
+	if w := req("203.0.113.9", "viewer", "Tb.2026_pw-v-ok"); w.Code != http.StatusOK {
 		t.Errorf("another origin = %d, want 200", w.Code)
 	}
 
 	// The budget refills with time: one attempt per failureRefill.
 	advance(failureRefill)
-	if w := req("198.51.100.7", "viewer", "pw-v"); w.Code != http.StatusOK {
+	if w := req("198.51.100.7", "viewer", "Tb.2026_pw-v-ok"); w.Code != http.StatusOK {
 		t.Errorf("after one refill period = %d, want 200", w.Code)
 	}
 }

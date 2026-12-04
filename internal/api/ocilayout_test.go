@@ -63,7 +63,7 @@ func newLayoutAPI(t *testing.T) (mux *http.ServeMux, st *store.Store) {
 		t.Fatal(err)
 	}
 	now := time.Date(2026, 8, 26, 9, 0, 0, 0, time.UTC)
-	if err := accounts.AddAccount("root", auth.RoleAdmin, "pw-admin", now); err != nil {
+	if err := accounts.AddAccount("root", auth.RoleAdmin, "Tb.2026_pw-4dm1n-ok", now); err != nil {
 		t.Fatal(err)
 	}
 	authn := &auth.Authenticator{
@@ -88,7 +88,7 @@ func TestLayoutPlanEndpointReportsThePreFlightNumbers(t *testing.T) {
 	mux, _ := newLayoutAPI(t)
 	dir := t.TempDir()
 
-	w := call(t, mux, http.MethodPost, "/api/v1/oci-layout/plan", "root", "pw-admin",
+	w := call(t, mux, http.MethodPost, "/api/v1/oci-layout/plan", "root", "Tb.2026_pw-4dm1n-ok",
 		`{"output":"`+filepath.ToSlash(filepath.Join(dir, "payload.tar"))+`"}`)
 	if w.Code != http.StatusOK {
 		t.Fatalf("plan = %d: %s", w.Code, w.Body.String())
@@ -121,7 +121,7 @@ func TestLayoutExportEndpointAnswersATask(t *testing.T) {
 	mux, _ := newLayoutAPI(t)
 	out := filepath.Join(t.TempDir(), "payload.tar")
 
-	w := call(t, mux, http.MethodPost, "/api/v1/oci-layout/export", "root", "pw-admin",
+	w := call(t, mux, http.MethodPost, "/api/v1/oci-layout/export", "root", "Tb.2026_pw-4dm1n-ok",
 		`{"output":"`+filepath.ToSlash(out)+`","format":"directory"}`)
 	if w.Code != http.StatusCreated {
 		t.Fatalf("export = %d: %s", w.Code, w.Body.String())
@@ -153,12 +153,12 @@ func TestLayoutExportEndpointAnswersATask(t *testing.T) {
 // refusal reaches the caller as a problem document, not a bare 500.
 func TestLayoutImportEndpointRefusesAnUnreadableSource(t *testing.T) {
 	mux, _ := newLayoutAPI(t)
-	if w := call(t, mux, http.MethodPost, "/api/v1/oci-layout/import", "root", "pw-admin",
+	if w := call(t, mux, http.MethodPost, "/api/v1/oci-layout/import", "root", "Tb.2026_pw-4dm1n-ok",
 		`{"input":""}`); w.Code != http.StatusUnprocessableEntity {
 		t.Fatalf("empty input = %d: %s", w.Code, w.Body.String())
 	}
 	missing := filepath.Join(t.TempDir(), "nowhere.tar")
-	w := call(t, mux, http.MethodPost, "/api/v1/oci-layout/import", "root", "pw-admin",
+	w := call(t, mux, http.MethodPost, "/api/v1/oci-layout/import", "root", "Tb.2026_pw-4dm1n-ok",
 		`{"input":"`+filepath.ToSlash(missing)+`"}`)
 	if w.Code != http.StatusCreated {
 		// The path is checked by the runner, not by the endpoint: the
@@ -176,7 +176,7 @@ func TestLayoutImportEndpointRefusesAnUnreadableSource(t *testing.T) {
 func TestStoreResetEndpointKeepsItsTypedConfirmation(t *testing.T) {
 	mux, st := newLayoutAPI(t)
 
-	w := call(t, mux, http.MethodPost, "/api/v1/store/reset", "root", "pw-admin", `{"confirmation":"yes"}`)
+	w := call(t, mux, http.MethodPost, "/api/v1/store/reset", "root", "Tb.2026_pw-4dm1n-ok", `{"confirmation":"yes"}`)
 	entry, _ := taxonomy.Lookup(taxonomy.CodeResetConfirmation)
 	if w.Code != entry.HTTPStatus {
 		t.Fatalf("wrong confirmation = %d, want %d: %s", w.Code, entry.HTTPStatus, w.Body.String())
@@ -186,7 +186,7 @@ func TestStoreResetEndpointKeepsItsTypedConfirmation(t *testing.T) {
 		t.Fatalf("the refused reset touched the store: %v, %v", repos, err)
 	}
 
-	w = call(t, mux, http.MethodPost, "/api/v1/store/reset", "root", "pw-admin",
+	w = call(t, mux, http.MethodPost, "/api/v1/store/reset", "root", "Tb.2026_pw-4dm1n-ok",
 		`{"confirmation":"`+interop.ConfirmationPhrase+`"}`)
 	if w.Code != http.StatusOK {
 		t.Fatalf("reset = %d: %s", w.Code, w.Body.String())

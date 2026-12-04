@@ -53,7 +53,7 @@ func newIntegrityAPI(t *testing.T, v api.IntegrityVerifier) *http.ServeMux {
 		name string
 		role auth.Role
 		pass string
-	}{{"lecteur", auth.RoleViewer, "pw-view"}, {"op", auth.RoleOperator, "pw-op"}} {
+	}{{"lecteur", auth.RoleViewer, "Tb.2026_pw-v13w-ok"}, {"op", auth.RoleOperator, "Tb.2026_pw-0p-ok"}} {
 		if err := accounts.AddAccount(a.name, a.role, a.pass, time.Now()); err != nil {
 			t.Fatal(err)
 		}
@@ -72,7 +72,7 @@ func TestStoreVerifyEnqueuesATaskAndRefusesASecond(t *testing.T) {
 	v := &stubIntegrity{}
 	mux := newIntegrityAPI(t, v)
 
-	w := mediaCall(t, mux, http.MethodPost, "/api/v1/store/verify", "op", "pw-op", "")
+	w := mediaCall(t, mux, http.MethodPost, "/api/v1/store/verify", "op", "Tb.2026_pw-0p-ok", "")
 	if w.Code != http.StatusCreated {
 		t.Fatalf("POST /api/v1/store/verify = %d (%s), want 201", w.Code, w.Body)
 	}
@@ -92,7 +92,7 @@ func TestStoreVerifyEnqueuesATaskAndRefusesASecond(t *testing.T) {
 		t.Errorf("the service was started with %v: the requester and the client origin must both reach it", v.started)
 	}
 
-	w = mediaCall(t, mux, http.MethodPost, "/api/v1/store/verify", "op", "pw-op", "")
+	w = mediaCall(t, mux, http.MethodPost, "/api/v1/store/verify", "op", "Tb.2026_pw-0p-ok", "")
 	if w.Code != http.StatusConflict {
 		t.Fatalf("second POST = %d, want 409", w.Code)
 	}
@@ -112,7 +112,7 @@ func TestStoreVerificationServesTheLastReport(t *testing.T) {
 	v := &stubIntegrity{}
 	mux := newIntegrityAPI(t, v)
 
-	w := mediaCall(t, mux, http.MethodGet, "/api/v1/store/verification", "lecteur", "pw-view", "")
+	w := mediaCall(t, mux, http.MethodGet, "/api/v1/store/verification", "lecteur", "Tb.2026_pw-v13w-ok", "")
 	if w.Code != http.StatusOK {
 		t.Fatalf("GET = %d, want 200 for a viewer", w.Code)
 	}
@@ -132,7 +132,7 @@ func TestStoreVerificationServesTheLastReport(t *testing.T) {
 			Params: map[string]string{"expected": "sha256:aa", "actual": "sha256:bb"},
 		}},
 	}}
-	w = mediaCall(t, mux, http.MethodGet, "/api/v1/store/verification", "lecteur", "pw-view", "")
+	w = mediaCall(t, mux, http.MethodGet, "/api/v1/store/verification", "lecteur", "Tb.2026_pw-v13w-ok", "")
 	var got struct {
 		TaskID       string            `json:"task_id"`
 		Status       tasks.Status      `json:"status"`
@@ -153,8 +153,8 @@ func TestStoreVerificationServesTheLastReport(t *testing.T) {
 func TestStoreVerifyOnAnInstanceWithoutAQueueSaysSo(t *testing.T) {
 	mux := newIntegrityAPI(t, nil)
 	for _, c := range []struct{ method, path, user, pass string }{
-		{http.MethodGet, "/api/v1/store/verification", "lecteur", "pw-view"},
-		{http.MethodPost, "/api/v1/store/verify", "op", "pw-op"},
+		{http.MethodGet, "/api/v1/store/verification", "lecteur", "Tb.2026_pw-v13w-ok"},
+		{http.MethodPost, "/api/v1/store/verify", "op", "Tb.2026_pw-0p-ok"},
 	} {
 		w := mediaCall(t, mux, c.method, c.path, c.user, c.pass, "")
 		var problem taxonomy.Problem

@@ -67,7 +67,7 @@ CANARY=tbc-m7e-canary
 ADMIN=root
 ADMIN_PW="m7e-crucible-admin-pw"
 READER=reader
-READER_PW="m7e-crucible-reader-pw"
+READER_PW="m7e-crucible-lecture-pw"
 # The NFR-021 pages, by intention; ":table" where the page's point is one.
 REQUIRED="try/install-and-start,passthrough/deploy,reference/configuration:table,passthrough/operate,air-gap/media-workflow,air-gap/import-destination,security/model,security/content-trust,security/threat-model,security/input-validation:table,passthrough/monitoring,reference/metrics-logs,passthrough/backup-rebuild,reference/troubleshooting,recipes/emergency-path"
 cleanup() {

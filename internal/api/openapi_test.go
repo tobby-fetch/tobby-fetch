@@ -170,7 +170,7 @@ func TestOpenAPIEndpoint(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := accounts.AddAccount("lecteur", auth.RoleViewer, "pw-view", time.Now()); err != nil {
+	if err := accounts.AddAccount("lecteur", auth.RoleViewer, "Tb.2026_pw-v13w-ok", time.Now()); err != nil {
 		t.Fatal(err)
 	}
 	authn := &auth.Authenticator{
@@ -192,7 +192,7 @@ func TestOpenAPIEndpoint(t *testing.T) {
 	}
 
 	r = httptest.NewRequest(http.MethodGet, "/api/v1/openapi.yaml", http.NoBody)
-	r.SetBasicAuth("lecteur", "pw-view")
+	r.SetBasicAuth("lecteur", "Tb.2026_pw-v13w-ok")
 	w = httptest.NewRecorder()
 	mux.ServeHTTP(w, r)
 	if w.Code != http.StatusOK {

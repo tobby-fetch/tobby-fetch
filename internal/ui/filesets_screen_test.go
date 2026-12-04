@@ -110,7 +110,7 @@ func sourceTree(t *testing.T) (root, source string) {
 func TestFileSetsScreenOffersNoUploadControl(t *testing.T) {
 	u := newFileSetsUI(t)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	r := httptest.NewRequest(http.MethodGet, "/filesets", http.NoBody)
 	r.AddCookie(c)
@@ -138,7 +138,7 @@ func TestFileSetsScreenMarksManualImports(t *testing.T) {
 	root, source := sourceTree(t)
 	u := newFileSetsUI(t, root)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	if w := postPack(t, u, mux, c, url.Values{
 		"source": {source}, "name": {"debs"}, "version": {"1.0.0"},
@@ -172,7 +172,7 @@ func TestFileSetsPackSuccessStateSaysUnsignedAndHowToServeIt(t *testing.T) {
 	root, source := sourceTree(t)
 	u := newFileSetsUI(t, root)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	w := postPack(t, u, mux, c, url.Values{
 		"source": {source}, "name": {"debs"}, "version": {"1.0.0"},
@@ -203,7 +203,7 @@ func TestFileSetsPackConfinedToPackRoots(t *testing.T) {
 	t.Run("no configured root", func(t *testing.T) {
 		u := newFileSetsUI(t)
 		mux := mount(u)
-		c := login(t, mux, "alexis", "pw-admin")
+		c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 		r := httptest.NewRequest(http.MethodGet, "/filesets", http.NoBody)
 		r.AddCookie(c)
@@ -224,7 +224,7 @@ func TestFileSetsPackConfinedToPackRoots(t *testing.T) {
 	t.Run("a path outside the roots", func(t *testing.T) {
 		u := newFileSetsUI(t, t.TempDir())
 		mux := mount(u)
-		c := login(t, mux, "alexis", "pw-admin")
+		c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 		w := postPack(t, u, mux, c, url.Values{
 			"source": {source}, "name": {"debs"}, "version": {"1.0.0"},
 		})
@@ -244,7 +244,7 @@ func TestFileSetsPackRefusalKeepsTheSubmission(t *testing.T) {
 	}
 	u := newFileSetsUI(t, root)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	w := postPack(t, u, mux, c, url.Values{
 		"source": {source}, "name": {"debs"}, "version": {"1.0.0"},
@@ -267,7 +267,7 @@ func TestFileSetsScreenIsReadableByAViewerWhoCannotPack(t *testing.T) {
 	root, _ := sourceTree(t)
 	u := newFileSetsUI(t, root)
 	mux := mount(u)
-	c := login(t, mux, "lecteur", "pw-view")
+	c := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 
 	r := httptest.NewRequest(http.MethodGet, "/filesets", http.NoBody)
 	r.AddCookie(c)

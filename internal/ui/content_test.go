@@ -98,7 +98,7 @@ func get(t *testing.T, mux *http.ServeMux, c *http.Cookie, target string, hdr ma
 func TestContentListRendersSeededStore(t *testing.T) {
 	u := newTestUIWithStore(t, false, seedContentStore(t))
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	w := get(t, mux, c, "/content", nil)
 	if w.Code != http.StatusOK {
@@ -125,7 +125,7 @@ func TestContentListRendersSeededStore(t *testing.T) {
 func TestContentSearchFilters(t *testing.T) {
 	u := newTestUIWithStore(t, false, seedContentStore(t))
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	w := get(t, mux, c, "/content?q=coredns", nil)
 	body := w.Body.String()
@@ -170,7 +170,7 @@ func TestContentSearchFilters(t *testing.T) {
 func TestContentRepoAndManifestPages(t *testing.T) {
 	u := newTestUIWithStore(t, false, seedContentStore(t))
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	w := get(t, mux, c, "/content/docker.io/bitnami/wordpress", nil)
 	if w.Code != http.StatusOK {
@@ -217,7 +217,7 @@ func TestContentRepoAndManifestPages(t *testing.T) {
 func TestContentNotFoundTaxonomized(t *testing.T) {
 	u := newTestUIWithStore(t, false, seedContentStore(t))
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	for _, target := range []string{
 		"/content/ghost.example.com/nothing",
@@ -244,7 +244,7 @@ func TestContentUIAPIParity(t *testing.T) {
 	st := seedContentStore(t)
 	u := newTestUIWithStore(t, false, st)
 	uiMux := mount(u)
-	c := login(t, uiMux, "alexis", "pw-admin")
+	c := login(t, uiMux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	restAPI := api.New(u.authn, slog.New(slog.DiscardHandler))
 	api.RegisterContent(restAPI, st, nil)
@@ -254,7 +254,7 @@ func TestContentUIAPIParity(t *testing.T) {
 	const query = "?q=wordpress&kind=HelmChart"
 
 	r := httptest.NewRequest(http.MethodGet, "/api/v1/content"+query, http.NoBody)
-	r.SetBasicAuth("lecteur", "pw-view") // viewer suffices for reading
+	r.SetBasicAuth("lecteur", "Tb.2026_pw-v13w-ok") // viewer suffices for reading
 	wAPI := httptest.NewRecorder()
 	apiMux.ServeHTTP(wAPI, r)
 	if wAPI.Code != http.StatusOK {
@@ -294,13 +294,13 @@ func TestContentEmptyStoreGatedByRole(t *testing.T) {
 	u := newTestUI(t, false) // empty store
 	mux := mount(u)
 
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 	w := get(t, mux, c, "/content", nil)
 	if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), `href="/import"`) {
 		t.Errorf("admin empty state: code=%d, misses the import CTA", w.Code)
 	}
 
-	cv := login(t, mux, "lecteur", "pw-view")
+	cv := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 	w = get(t, mux, cv, "/content", nil)
 	body := w.Body.String()
 	if strings.Contains(body, `href="/import"`) {
@@ -316,7 +316,7 @@ func TestContentEmptyStoreGatedByRole(t *testing.T) {
 func TestDashboardStoreTile(t *testing.T) {
 	u := newTestUIWithStore(t, false, seedContentStore(t))
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	w := get(t, mux, c, "/?tile=store", map[string]string{"HX-Request": "true"})
 	if w.Code != http.StatusOK {

@@ -102,7 +102,7 @@ func TestPlanScreenDoesNotPlanOnPageLoad(t *testing.T) {
 	p := &stubPlanner{plan: samplePlan()}
 	u := newPlanUI(t, p)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	w := get(t, mux, c, "/recipes/plan", nil)
 	if w.Code != http.StatusOK {
@@ -127,7 +127,7 @@ func TestPlanScreenRendersTheReport(t *testing.T) {
 	p := &stubPlanner{plan: samplePlan()}
 	u := newPlanUI(t, p)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	w := postForm(t, mux, c, "/recipes/plan", "csrf="+csrfOf(t, u, c)+"&retriever=&document=", nil)
 	if w.Code != http.StatusOK {
@@ -179,7 +179,7 @@ func TestPlanScreenIsBilingual(t *testing.T) {
 	p := &stubPlanner{plan: samplePlan()}
 	u := newPlanUI(t, p)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	for lang, want := range map[string]string{
 		"en": "Changes planned",
@@ -214,7 +214,7 @@ func TestPlanScreenRendersARefusal(t *testing.T) {
 	p := &stubPlanner{plan: plan}
 	u := newPlanUI(t, p)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	w := postForm(t, mux, c, "/recipes/plan", "csrf="+csrfOf(t, u, c), nil)
 	if w.Code != http.StatusOK {
@@ -239,7 +239,7 @@ func TestPlanScreenRendersARefusal(t *testing.T) {
 func TestPlanScreenWithoutAPlannerSaysSo(t *testing.T) {
 	u := newTestUIWithOptions(t, &Options{RetrieverSource: "./retriever.yaml"}, nil)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	if w := get(t, mux, c, "/recipes/plan", nil); w.Code != http.StatusOK {
 		t.Fatalf("plan screen = %d, want 200 even without a planner", w.Code)

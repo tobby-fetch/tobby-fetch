@@ -131,7 +131,7 @@ func TestCSRFOnEveryStateChangingRoute(t *testing.T) {
 // attacker — is stopped by the origin check alone.
 func TestLoginRefusesCrossOrigin(t *testing.T) {
 	mux := mount(newTestUI(t, false))
-	r := httptest.NewRequest(http.MethodPost, "/login", strings.NewReader("username=alexis&password=pw-admin&next=%2F"))
+	r := httptest.NewRequest(http.MethodPost, "/login", strings.NewReader("username=alexis&password=Tb.2026_pw-4dm1n-ok&next=%2F"))
 	r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	r.Header.Set("Sec-Fetch-Site", "cross-site")
 	w := httptest.NewRecorder()

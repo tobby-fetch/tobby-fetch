@@ -142,7 +142,7 @@ func provenanceAPI(t *testing.T, p *provenanceStore, sw hardening.Switches, logs
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := accounts.AddAccount("chef", auth.RoleAdmin, "pw-admin", time.Now()); err != nil {
+	if err := accounts.AddAccount("chef", auth.RoleAdmin, "Tb.2026_pw-4dm1n-ok", time.Now()); err != nil {
 		t.Fatal(err)
 	}
 	logger := slog.New(slog.NewJSONHandler(logs, nil))
@@ -182,7 +182,7 @@ func (c catalogOf) Provenance(string) string { return fileserve.FromSeed }
 func chefDo(t *testing.T, mux *http.ServeMux, method, target, body string) *httptest.ResponseRecorder {
 	t.Helper()
 	r := httptest.NewRequest(method, target, strings.NewReader(body))
-	r.SetBasicAuth("chef", "pw-admin")
+	r.SetBasicAuth("chef", "Tb.2026_pw-4dm1n-ok")
 	if body != "" {
 		r.Header.Set("Content-Type", "application/json")
 	}

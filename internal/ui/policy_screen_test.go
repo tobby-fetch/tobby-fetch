@@ -40,7 +40,7 @@ func TestPolicyScreen(t *testing.T) {
 	})
 	u := newTestUIWithOptions(t, &Options{Policy: src}, nil)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 	for lang, wants := range map[string][]string{
 		"en": {"Content policy", `data-policy-exception="CVE-2024-11111"`, `data-policy-state="active"`, "recipe", "wordpress",
 			`data-policy-exception="CVE-2024-22222"`, `data-policy-state="expired"`, `data-policy-state="unbounded"`, "TBY-SCN-028",
@@ -66,7 +66,7 @@ func TestPolicyScreen(t *testing.T) {
 func TestScanReportMarkers(t *testing.T) {
 	u, q, _ := newTestUIWithQueue(t)
 	mux := mount(u)
-	c := login(t, mux, "lecteur", "pw-view")
+	c := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 	digest := "sha256:" + strings.Repeat("a", 64)
 	score := 9.8
 	now := time.Now()

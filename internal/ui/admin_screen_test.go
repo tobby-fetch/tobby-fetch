@@ -46,12 +46,12 @@ func adminPost(t *testing.T, u *UI, mux *http.ServeMux, c *http.Cookie, target s
 // get the taxonomized 403 naming the required role (UI-SPEC §5.9).
 func TestAdminAccountsGating(t *testing.T) {
 	u := newTestUI(t, false)
-	if err := u.authn.Store.AddAccount("op", auth.RoleOperator, "pw-op", t0); err != nil {
+	if err := u.authn.Store.AddAccount("op", auth.RoleOperator, "Tb.2026_pw-0p-ok", t0); err != nil {
 		t.Fatal(err)
 	}
 	mux := mount(u)
 
-	for user, pass := range map[string]string{"op": "pw-op", "lecteur": "pw-view"} {
+	for user, pass := range map[string]string{"op": "Tb.2026_pw-0p-ok", "lecteur": "Tb.2026_pw-v13w-ok"} {
 		c := login(t, mux, user, pass)
 		w := adminGet(t, mux, c, "/admin/accounts")
 		if w.Code != http.StatusForbidden || !strings.Contains(w.Body.String(), "TBY-AUTH-003") {
@@ -68,7 +68,7 @@ func TestAdminAccountsGating(t *testing.T) {
 func TestAdminAccountsScreen(t *testing.T) {
 	u := newTestUI(t, false)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	w := adminGet(t, mux, c, "/admin/accounts")
 	if w.Code != http.StatusOK {
@@ -101,7 +101,7 @@ var secretRe = regexp.MustCompile(`tby_[A-Za-z0-9_-]+`)
 func TestTokenCreateSecretShownOnce(t *testing.T) {
 	u := newTestUI(t, false)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	w := adminPost(t, u, mux, c, "/admin/accounts/tokens",
 		url.Values{"name": {"ci-import"}, "role": {"operator"}})
@@ -146,7 +146,7 @@ func TestTokenCreateSecretShownOnce(t *testing.T) {
 func TestTokenRevoke(t *testing.T) {
 	u := newTestUI(t, false)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	w := adminPost(t, u, mux, c, "/admin/accounts/tokens",
 		url.Values{"name": {"old-ci"}, "role": {"viewer"}})
@@ -185,7 +185,7 @@ func TestTokenRevoke(t *testing.T) {
 func TestTokenMutationsRequireCSRF(t *testing.T) {
 	u := newTestUI(t, false)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	r := httptest.NewRequest(http.MethodPost, "/admin/accounts/tokens",
 		strings.NewReader("name=x&role=viewer"))
@@ -208,11 +208,11 @@ func TestTokenMutationsRequireCSRF(t *testing.T) {
 func TestAdminAccountCreate(t *testing.T) {
 	u := newTestUI(t, false)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	w := adminPost(t, u, mux, c, "/admin/accounts", url.Values{
 		"name": {"claire"}, "role": {"operator"},
-		"password": {"pw-claire"}, "confirm": {"pw-claire"},
+		"password": {"Tb.2026_pw-cl41r3-ok"}, "confirm": {"Tb.2026_pw-cl41r3-ok"},
 	})
 	if w.Code != http.StatusOK {
 		t.Fatalf("account create = %d: %s", w.Code, w.Body.String())
@@ -227,11 +227,11 @@ func TestAdminAccountCreate(t *testing.T) {
 	if !ok || acct.Role != auth.RoleOperator {
 		t.Fatalf("created account = %+v ok=%v", acct, ok)
 	}
-	if strings.Contains(acct.Hash, "pw-claire") || !strings.HasPrefix(acct.Hash, "$argon2id$") {
+	if strings.Contains(acct.Hash, "Tb.2026_pw-cl41r3-ok") || !strings.HasPrefix(acct.Hash, "$argon2id$") {
 		t.Errorf("password not hashed by the tool: %q", acct.Hash)
 	}
 	// The account works end to end: it signs in with its own role.
-	newCookie := login(t, mux, "claire", "pw-claire")
+	newCookie := login(t, mux, "claire", "Tb.2026_pw-cl41r3-ok")
 	if w := adminGet(t, mux, newCookie, "/import"); w.Code != http.StatusOK {
 		t.Errorf("the new operator cannot reach /import: %d", w.Code)
 	}
@@ -245,13 +245,13 @@ func TestAdminAccountCreate(t *testing.T) {
 func TestAdminAccountCreateRejected(t *testing.T) {
 	u := newTestUI(t, false)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	for name, form := range map[string]url.Values{
-		"empty name":     {"name": {""}, "role": {"viewer"}, "password": {"pw"}, "confirm": {"pw"}},
-		"unknown role":   {"name": {"x"}, "role": {"root"}, "password": {"pw"}, "confirm": {"pw"}},
+		"empty name":     {"name": {""}, "role": {"viewer"}, "password": {"Tb.2026_pw-pass-ok"}, "confirm": {"Tb.2026_pw-pass-ok"}},
+		"unknown role":   {"name": {"x"}, "role": {"root"}, "password": {"Tb.2026_pw-pass-ok"}, "confirm": {"Tb.2026_pw-pass-ok"}},
 		"empty password": {"name": {"x"}, "role": {"viewer"}, "password": {""}, "confirm": {""}},
-		"mismatch":       {"name": {"x"}, "role": {"viewer"}, "password": {"pw-a"}, "confirm": {"pw-b"}},
+		"mismatch":       {"name": {"x"}, "role": {"viewer"}, "password": {"Tb.2026_pw-4-ok"}, "confirm": {"Tb.2026_pw-b-ok"}},
 	} {
 		w := adminPost(t, u, mux, c, "/admin/accounts", form)
 		if w.Code != http.StatusUnprocessableEntity || !strings.Contains(w.Body.String(), "TBY-AUTH-008") {
@@ -263,7 +263,7 @@ func TestAdminAccountCreateRejected(t *testing.T) {
 	}
 
 	w := adminPost(t, u, mux, c, "/admin/accounts", url.Values{
-		"name": {"lecteur"}, "role": {"viewer"}, "password": {"pw"}, "confirm": {"pw"},
+		"name": {"lecteur"}, "role": {"viewer"}, "password": {"Tb.2026_pw-pass-ok"}, "confirm": {"Tb.2026_pw-pass-ok"},
 	})
 	if w.Code != http.StatusConflict || !strings.Contains(w.Body.String(), "TBY-AUTH-009") {
 		t.Errorf("duplicate login = %d, want taxonomized 409 TBY-AUTH-009", w.Code)
@@ -275,8 +275,8 @@ func TestAdminAccountCreateRejected(t *testing.T) {
 func TestAdminAccountRoleChange(t *testing.T) {
 	u := newTestUI(t, false)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
-	victim := login(t, mux, "lecteur", "pw-view")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
+	victim := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 
 	w := adminPost(t, u, mux, c, "/admin/accounts/role",
 		url.Values{"name": {"lecteur"}, "role": {"operator"}})
@@ -290,7 +290,7 @@ func TestAdminAccountRoleChange(t *testing.T) {
 		t.Errorf("the promoted account kept its old session: %d", w.Code)
 	}
 	// Signing in again carries the new role.
-	fresh := login(t, mux, "lecteur", "pw-view")
+	fresh := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 	if w := adminGet(t, mux, fresh, "/import"); w.Code != http.StatusOK {
 		t.Errorf("the promoted operator cannot reach /import: %d", w.Code)
 	}
@@ -313,8 +313,8 @@ func TestAdminAccountRoleChange(t *testing.T) {
 func TestAdminAccountDelete(t *testing.T) {
 	u := newTestUI(t, false)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
-	victim := login(t, mux, "lecteur", "pw-view")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
+	victim := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 
 	w := adminPost(t, u, mux, c, "/admin/accounts/delete", url.Values{"name": {"lecteur"}})
 	if w.Code != http.StatusOK {
@@ -329,7 +329,7 @@ func TestAdminAccountDelete(t *testing.T) {
 	if w := adminGet(t, mux, victim, "/account"); w.Code != http.StatusSeeOther {
 		t.Errorf("the deleted account kept browsing on its session: %d", w.Code)
 	}
-	if _, ok := u.authn.Store.VerifyPassword("lecteur", "pw-view", t0); ok {
+	if _, ok := u.authn.Store.VerifyPassword("lecteur", "Tb.2026_pw-v13w-ok", t0); ok {
 		t.Error("the deleted account still authenticates")
 	}
 
@@ -345,7 +345,7 @@ func TestAdminAccountDelete(t *testing.T) {
 func TestAdminLastAdminRefused(t *testing.T) {
 	u := newTestUI(t, false)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	w := adminPost(t, u, mux, c, "/admin/accounts/delete", url.Values{"name": {"alexis"}})
 	if w.Code != http.StatusConflict || !strings.Contains(w.Body.String(), "TBY-AUTH-011") {
@@ -366,7 +366,7 @@ func TestAdminLastAdminRefused(t *testing.T) {
 
 	// With a second administrator the same operations go through.
 	if w := adminPost(t, u, mux, c, "/admin/accounts", url.Values{
-		"name": {"claire"}, "role": {"admin"}, "password": {"pw-c"}, "confirm": {"pw-c"},
+		"name": {"claire"}, "role": {"admin"}, "password": {"Tb.2026_pw-c-ok"}, "confirm": {"Tb.2026_pw-c-ok"},
 	}); w.Code != http.StatusOK {
 		t.Fatalf("creating the second admin = %d", w.Code)
 	}
@@ -383,10 +383,10 @@ func TestAdminAccountAudited(t *testing.T) {
 	var buf bytes.Buffer
 	u := newTestUIWithOptions(t, &Options{Store: openTestStore(t)}, &buf)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	adminPost(t, u, mux, c, "/admin/accounts", url.Values{
-		"name": {"claire"}, "role": {"viewer"}, "password": {"pw-c"}, "confirm": {"pw-c"},
+		"name": {"claire"}, "role": {"viewer"}, "password": {"Tb.2026_pw-c-ok"}, "confirm": {"Tb.2026_pw-c-ok"},
 	})
 	adminPost(t, u, mux, c, "/admin/accounts/role", url.Values{"name": {"claire"}, "role": {"operator"}})
 	adminPost(t, u, mux, c, "/admin/accounts/delete", url.Values{"name": {"claire"}})
@@ -434,7 +434,7 @@ func TestAdminAccountAudited(t *testing.T) {
 func TestAdminAccountsScreenControls(t *testing.T) {
 	u := newTestUI(t, false)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	body := adminGet(t, mux, c, "/admin/accounts").Body.String()
 	for _, want := range []string{

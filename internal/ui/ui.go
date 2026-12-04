@@ -264,6 +264,9 @@ func New(authn *auth.Authenticator, logger *slog.Logger, opts *Options) *UI {
 	}
 	render.Scan = opts.Scan
 	render.Clock = opts.Clock
+	if authn.Store != nil {
+		render.WeakPassword = authn.Store.WeakPassword
+	}
 	return &UI{
 		render:            render,
 		authn:             authn,
@@ -660,6 +663,16 @@ func (u *UI) loginSubmit(w http.ResponseWriter, r *http.Request) {
 	// Break-glass visibility (FR-078): with a federated method enabled, a
 	// local sign-in gets its own record on top of the ordinary one.
 	u.authn.LocalUnderFederation(r.Context(), acct.Name, audit.SurfaceUI, origin)
+	// A password below the policy still signs in — refusing it would lock
+	// out an instance whose accounts all predate the policy — but it is
+	// never silent (FR-075): logged here, bannered on every page, flagged
+	// on the accounts screen until it is changed.
+	if acct.WeakPassword {
+		u.logger.LogAttrs(r.Context(), slog.LevelWarn, "password below the password policy",
+			slog.String("account", acct.Name),
+			slog.String("effect", "signed in; the account is asked to change its password"),
+			slog.String("requirement", "FR-075"))
+	}
 	http.Redirect(w, r, next, http.StatusSeeOther) //nolint:gosec // G710: next went through sanitizeNext, which only keeps a same-host path (B-033)
 }
 

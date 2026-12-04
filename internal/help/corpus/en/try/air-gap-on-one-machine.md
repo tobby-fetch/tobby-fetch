@@ -83,7 +83,7 @@ In the first terminal, create its admin account — it reads the password
 from one line on stdin — and start it:
 
 ```sh
-echo 'choose-a-password' | tobby user add admin --state-root ./state-source --password-stdin
+echo 'choose-a-long-passphrase-here' | tobby user add admin --state-root ./state-source --password-stdin
 tobby serve --config source.yaml
 ```
 
@@ -144,7 +144,7 @@ trust:
 Create its account and start it, in the first terminal:
 
 ```sh
-echo 'choose-a-password' | tobby user add admin --state-root ./state-destination --password-stdin
+echo 'choose-a-long-passphrase-here' | tobby user add admin --state-root ./state-destination --password-stdin
 tobby serve --config destination.yaml
 ```
 

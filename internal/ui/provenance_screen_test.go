@@ -104,7 +104,7 @@ func provenanceUI(t *testing.T, sw hardening.Switches, logs *lockedLog) (*UI, *s
 func TestContentBrowserShowsProvenance(t *testing.T) {
 	u, _ := provenanceUI(t, hardening.Switches{}, nil)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	body := get(t, mux, c, "/content", nil).Body.String()
 	for _, want := range []string{
@@ -157,7 +157,7 @@ func TestImportScreenDisabledWhenHardened(t *testing.T) {
 	}
 	u.queue = q
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	w := get(t, mux, c, "/import?ref=docker.io/library/redis:8", nil)
 	body := w.Body.String()
@@ -199,7 +199,7 @@ func TestFileSetsPackDisabledWhenHardened(t *testing.T) {
 	logs := &lockedLog{}
 	u, st := provenanceUI(t, hardening.Switches{DisableUnitImport: true}, logs)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	body := get(t, mux, c, "/filesets", nil).Body.String()
 	for _, want := range []string{`data-hardening="disableUnitImport"`, `disabled aria-describedby="pack-hardened"`} {
@@ -234,7 +234,7 @@ func TestLayoutImportDisabledWhenHardened(t *testing.T) {
 	u.queue = q
 	u.interop = interop.New(st, q, "", slog.New(slog.DiscardHandler))
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 
 	body := get(t, mux, c, "/admin/oci-layout", nil).Body.String()
 	for _, want := range []string{`data-hardening="disableUnitImport"`, `disabled aria-describedby="layout-import-hardened"`} {
@@ -269,7 +269,7 @@ func TestLayoutImportDisabledWhenHardened(t *testing.T) {
 func TestContentBrowserStatesReadOnlyRegistry(t *testing.T) {
 	u, _ := provenanceUI(t, hardening.Switches{DisableRegistryPush: true}, nil)
 	mux := mount(u)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 	for _, target := range []string{"/content", "/content/docker.io/bitnamicharts/wordpress"} {
 		body := get(t, mux, c, target, nil).Body.String()
 		if !strings.Contains(body, `data-hardening="disableRegistryPush"`) || !strings.Contains(body, "hardening.disableRegistryPush") {

@@ -205,6 +205,10 @@ codes:
     offline: "yes"
     blocks: "the creation of that account or token"
 
+  TBY-AUTH-020:
+    offline: "yes"
+    blocks: "every password change and account creation that carries it, on every surface; existing passwords keep working"
+
   TBY-CFG-001:
     offline: "yes"
     blocks: "the whole instance (startup refusal) or the command that loaded the configuration"

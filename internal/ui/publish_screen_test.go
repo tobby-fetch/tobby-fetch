@@ -43,7 +43,7 @@ func TestPublishScreenPrefillsTheDestination(t *testing.T) {
 		Publisher:   &stubPublisher{},
 	}, nil)
 	mux := mount(u)
-	c := login(t, mux, "op", "pw-op")
+	c := login(t, mux, "op", "Tb.2026_pw-0p-ok")
 
 	w := get(t, mux, c, "/recipes/publish", nil)
 	if w.Code != http.StatusOK {
@@ -68,7 +68,7 @@ func TestPublishScreenPrefillsTheDestination(t *testing.T) {
 func TestPublishScreenInertWithoutAPublisher(t *testing.T) {
 	u := newTestUIWithOptions(t, &Options{}, nil)
 	mux := mount(u)
-	c := login(t, mux, "op", "pw-op")
+	c := login(t, mux, "op", "Tb.2026_pw-0p-ok")
 
 	body := get(t, mux, c, "/recipes/publish", nil).Body.String()
 	if !strings.Contains(body, "disabled") {
@@ -87,7 +87,7 @@ func TestPublishSubmitShowsTheDigestAndTheSigningLine(t *testing.T) {
 	logs := &strings.Builder{}
 	u := newTestUIWithOptions(t, &Options{Publisher: pub}, logs)
 	mux := mount(u)
-	c := login(t, mux, "op", "pw-op")
+	c := login(t, mux, "op", "Tb.2026_pw-0p-ok")
 
 	form := url.Values{
 		"csrf":      {csrfOf(t, u, c)},
@@ -136,7 +136,7 @@ func TestPublishSubmitReportsTheNoOp(t *testing.T) {
 	}}
 	u := newTestUIWithOptions(t, &Options{Publisher: pub}, nil)
 	mux := mount(u)
-	c := login(t, mux, "op", "pw-op")
+	c := login(t, mux, "op", "Tb.2026_pw-0p-ok")
 
 	form := "csrf=" + csrfOf(t, u, c) + "&reference=registry.example.com%2Fcookbook%2Fwordpress%3A6.8.2&document=" + url.QueryEscape(sampleRecipe)
 	body := postForm(t, mux, c, "/recipes/publish", form, nil).Body.String()
@@ -182,7 +182,7 @@ func TestPublishRefusalsAreLegible(t *testing.T) {
 			logs := &strings.Builder{}
 			u := newTestUIWithOptions(t, &Options{Publisher: &stubPublisher{err: tc.err}}, logs)
 			mux := mount(u)
-			c := login(t, mux, "op", "pw-op")
+			c := login(t, mux, "op", "Tb.2026_pw-0p-ok")
 			form := "csrf=" + csrfOf(t, u, c) + "&reference=registry.example.com%2Fcookbook%2Fwordpress%3A6.8.2&document=" + url.QueryEscape(sampleRecipe)
 			w := postForm(t, mux, c, "/recipes/publish", form, nil)
 			if w.Code != tc.status {
@@ -212,7 +212,7 @@ func TestPublishTransportFailureIsNamed(t *testing.T) {
 		Publisher: &stubPublisher{err: errors.New("dial tcp: i/o timeout")},
 	}, nil)
 	mux := mount(u)
-	c := login(t, mux, "op", "pw-op")
+	c := login(t, mux, "op", "Tb.2026_pw-0p-ok")
 	form := "csrf=" + csrfOf(t, u, c) + "&reference=registry.example.com%2Fcookbook%2Fwordpress%3A6.8.2&document=" + url.QueryEscape(sampleRecipe)
 	w := postForm(t, mux, c, "/recipes/publish", form, nil)
 	body := w.Body.String()
@@ -228,7 +228,7 @@ func TestPublishRejectsAnEmptySubmission(t *testing.T) {
 	pub := &stubPublisher{}
 	u := newTestUIWithOptions(t, &Options{Publisher: pub}, nil)
 	mux := mount(u)
-	c := login(t, mux, "op", "pw-op")
+	c := login(t, mux, "op", "Tb.2026_pw-0p-ok")
 
 	w := postForm(t, mux, c, "/recipes/publish", "csrf="+csrfOf(t, u, c)+"&reference=&document=", nil)
 	if w.Code != http.StatusUnprocessableEntity || !strings.Contains(w.Body.String(), "TBY-VAL-001") {
@@ -245,11 +245,11 @@ func TestPublishLinkedFromTheRecipesScreen(t *testing.T) {
 	u := newTestUIWithOptions(t, &Options{Publisher: &stubPublisher{}}, nil)
 	mux := mount(u)
 
-	c := login(t, mux, "op", "pw-op")
+	c := login(t, mux, "op", "Tb.2026_pw-0p-ok")
 	if !strings.Contains(get(t, mux, c, "/recipes", nil).Body.String(), `href="/recipes/publish"`) {
 		t.Error("/recipes does not link to the publication screen for an operator")
 	}
-	cv := login(t, mux, "lecteur", "pw-view")
+	cv := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 	if strings.Contains(get(t, mux, cv, "/recipes", nil).Body.String(), `href="/recipes/publish"`) {
 		t.Error("/recipes offers the publication screen to a viewer")
 	}

@@ -54,8 +54,8 @@ func auditLines(raw []byte, action string) []map[string]any {
 // expiry; a session kept active survives the same delay.
 func TestIdleSessionExpires(t *testing.T) {
 	u, mux, now, buf := clockedUI(t, 30*time.Minute)
-	idle := login(t, mux, "alexis", "pw-admin")
-	active := login(t, mux, "lecteur", "pw-view")
+	idle := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
+	active := login(t, mux, "lecteur", "Tb.2026_pw-v13w-ok")
 
 	for range 4 { // 4 × 20 min of activity on one session only
 		*now = now.Add(20 * time.Minute)
@@ -128,7 +128,7 @@ func TestLoginPageWithoutExpiryMarker(t *testing.T) {
 // lifetime.
 func TestTokenLifetimeForm(t *testing.T) {
 	u, mux, now, _ := clockedUI(t, time.Hour)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 	post := func(form url.Values) *httptest.ResponseRecorder {
 		sess, ok := u.authn.Sessions.Get(c.Value, *now)
 		if !ok {
@@ -173,7 +173,7 @@ func TestTokenLifetimeForm(t *testing.T) {
 		t.Errorf("listing misses the expiry column or the default-lifetime hint")
 	}
 	*now = t0.Add(3 * 24 * time.Hour)
-	c = login(t, mux, "alexis", "pw-admin")
+	c = login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 	body = adminGet(t, mux, c, "/admin/accounts").Body.String()
 	if !strings.Contains(body, ">expired<") {
 		t.Error("an expired token is not marked expired in the listing")
@@ -185,7 +185,7 @@ func TestTokenLifetimeForm(t *testing.T) {
 // URL — through the sign-in page with TBY-AUTH-005.
 func TestPollingDoesNotKeepTheSessionAlive(t *testing.T) {
 	_, mux, now, buf := clockedUI(t, 30*time.Minute)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 	poll := func() *httptest.ResponseRecorder {
 		r := httptest.NewRequest(http.MethodGet, "/tasks/badge", http.NoBody)
 		r.Header.Set("HX-Request", "true")
@@ -213,7 +213,7 @@ func TestPollingDoesNotKeepTheSessionAlive(t *testing.T) {
 	}
 
 	// A user's own htmx request (no background marker) still renews.
-	c = login(t, mux, "alexis", "pw-admin")
+	c = login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 	for range 3 {
 		*now = now.Add(20 * time.Minute)
 		r := httptest.NewRequest(http.MethodGet, "/tasks", http.NoBody)
@@ -236,7 +236,7 @@ func TestPollingDoesNotKeepTheSessionAlive(t *testing.T) {
 // is not an expiry.
 func TestEveryPollOfAnExpiredTabExplainsTheExpiry(t *testing.T) {
 	_, mux, now, _ := clockedUI(t, 5*time.Minute)
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 	*now = now.Add(6 * time.Minute)
 	want := "/login?next=" + url.QueryEscape("/tasks/tsk_1") + "&expired=1"
 	poll := func(path string, cookie *http.Cookie, bg bool) *httptest.ResponseRecorder {

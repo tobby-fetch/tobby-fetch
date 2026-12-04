@@ -116,7 +116,7 @@ tobby quickstart
 The same setup, non-interactive (the password is one line on stdin):
 
 ```sh
-echo 'choose-a-password' | tobby quickstart --mode passthrough --password-stdin
+echo 'choose-a-long-passphrase-here' | tobby quickstart --mode passthrough --password-stdin
 tobby serve --config ./tobby.yaml
 ```
 

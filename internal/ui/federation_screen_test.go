@@ -100,7 +100,7 @@ func TestLoginPageSaysProviderIsDown(t *testing.T) {
 		t.Errorf("federated sign-in while down: %d, want 502 TBY-AUTH-016", w.Code)
 	}
 
-	c := login(t, mux, "alexis", "pw-admin")
+	c := login(t, mux, "alexis", "Tb.2026_pw-4dm1n-ok")
 	if r := adminGet(t, mux, c, "/admin/accounts"); r.Code != http.StatusOK {
 		t.Errorf("the local administrator cannot work while the provider is down: %d", r.Code)
 	}
@@ -200,7 +200,7 @@ func TestFederatedSessionHasNoLocalPassword(t *testing.T) {
 	if !strings.Contains(body, "data-account-federated") || strings.Contains(body, `name="current"`) {
 		t.Error("the account screen of a federated session offers a local password form")
 	}
-	form := url.Values{"current": {"pw-admin"}, "new": {"x"}, "confirm": {"x"}, "csrf": {sess.CSRF}}
+	form := url.Values{"current": {"Tb.2026_pw-4dm1n-ok"}, "new": {"x"}, "confirm": {"x"}, "csrf": {sess.CSRF}}
 	r := httptest.NewRequest(http.MethodPost, "/account/password", strings.NewReader(form.Encode()))
 	r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	r.AddCookie(c)

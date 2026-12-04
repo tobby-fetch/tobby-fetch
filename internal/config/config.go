@@ -465,6 +465,9 @@ type Auth struct {
 	Session AuthSession `yaml:"session"`
 	// Tokens configures static-token expiry (FR-072 amendment, R-14).
 	Tokens AuthTokens `yaml:"tokens"`
+	// Password is the policy every local-account password meets
+	// (FR-075): secure by default, raised or lowered here only.
+	Password AuthPassword `yaml:"password"`
 	// OIDC and SAML are the federated methods (FR-070, FR-071), both
 	// disabled by default; the local methods stay usable beside them
 	// (FR-078).
