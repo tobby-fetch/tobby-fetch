@@ -17,6 +17,21 @@ const helpReady = `location.pathname === "/help" && ` +
 	`document.querySelector(".t-help-grid") !== null && ` +
 	`document.querySelector(".t-helpsec") !== null`
 
+// jumpDone is the moment the anchor verdict may be read: the document
+// finished loading, and two frames went by.
+//
+// Its markup alone is not that moment. The parser builds the whole help
+// page — the anchored section and location.hash included — while the
+// render-blocking stylesheets are still in flight, and the browser
+// performs the jump to the fragment only once they are applied, since
+// there is no layout to scroll before that. The reader sees nothing in
+// between (nothing is painted before the stylesheets either), but a
+// predicate over the DOM does: on a loaded runner it caught the page at
+// scrollY 0 a moment before the jump and reported B-004 where there was
+// none. The defect under test is unaffected: a boosted swap never jumps,
+// however long one waits.
+const jumpDone = `document.readyState === "complete"`
+
 // landedOn is the predicate for "the browser performed the jump to this
 // anchor": the page scrolled, and the anchored element is in the viewport.
 //
@@ -65,7 +80,8 @@ func TestErrorHelpAnchorLandsOnItsSection(t *testing.T) {
 
 	s.click(t, "following the help link of the error block", link)
 	s.wait(t, "the help page is loaded on its anchor",
-		helpReady+` && location.hash === "#`+code+`"`)
+		helpReady+` && location.hash === "#`+code+`" && `+jumpDone)
+	s.settle(t)
 
 	// The section exists — that much a server test proves. What only a
 	// browser can say is whether the reader is looking at it.
@@ -97,7 +113,8 @@ func TestGuideCrossPageAnchorLandsOnItsHeading(t *testing.T) {
 
 	s.click(t, "following the cross-page anchor "+target, link)
 	s.wait(t, "the target guide is loaded on its anchor",
-		`document.querySelector(".t-doc-body") !== null && location.href.endsWith(`+jsString(target)+`)`)
+		`document.querySelector(".t-doc-body") !== null && location.href.endsWith(`+jsString(target)+`) && `+jumpDone)
+	s.settle(t)
 
 	_, frag, _ := strings.Cut(target, "#")
 	if why := s.evalString(t, "checking the reader landed on the target heading", landedOn("#"+frag)); why != "" {
